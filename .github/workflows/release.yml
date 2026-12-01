@@ -19,9 +19,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # macos-26 是 arm64 镜像，公共池经常排队超时（job 未获 runner 被取消）。
-        # Intel 是独立容量池；electron-builder 在 Intel 上同样产出 x64/arm64 双架构包。
-        os: [macos-15-intel, windows-latest, ubuntu-latest]
+        # macos-26（arm64）公共池经常排队超时（job 未获 runner 被取消）；
+        # macos-15-intel 虽秒起，但 Xcode 16.4 的 actool 低于 electron-builder 26 的
+        # Icon Composer 要求（actool >= 26）。macos-26-intel = Intel 独立容量池 + Xcode 26。
+        os: [macos-26-intel, windows-latest, ubuntu-latest]
     permissions:
       contents: write
 
