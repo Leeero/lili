@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.2
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.1...v2.0.2)
+
+### 🩹 修复问题
+
+- **tray:** 菜单栏图标在其他应用全屏时无法弹出操作菜单 ([1435387](https://github.com/Leeero/lili/commit/1435387))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.1
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.0...v2.0.1)
