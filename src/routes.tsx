@@ -19,6 +19,7 @@ const Search = lazy(() => import("./pages/search"));
 const Settings = lazy(() => import("./pages/settings"));
 const SocialPage = lazy(() => import("./pages/social"));
 const TrackDetail = lazy(() => import("./pages/track-detail"));
+const TrayMenu = lazy(() => import("./pages/tray-menu"));
 const UserProfile = lazy(() => import("./pages/user-profile"));
 const Folder = lazy(() => import("./pages/video-collection"));
 
@@ -115,6 +116,11 @@ const routes: RouteObject[] = [
   {
     path: "mini-player",
     element: <MiniPlayer />,
+  },
+  {
+    // macOS 菜单栏的自绘菜单窗口（跨全屏 Space）。独立上下文，不继承壳层。
+    path: "tray-menu",
+    element: <TrayMenu />,
   },
 ];
 

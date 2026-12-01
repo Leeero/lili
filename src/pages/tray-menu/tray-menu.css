@@ -1,0 +1,86 @@
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+#root {
+  background: transparent;
+}
+
+/*
+ * 窗口尺寸 = 内容 + 四周留白（主进程的 SHADOW_PAD）：
+ * CSS 阴影必须画在窗口内部，否则会被窗口边界裁掉。
+ */
+.trayMenuViewport {
+  box-sizing: border-box;
+  padding: 14px;
+}
+
+.trayMenuPanel {
+  box-sizing: border-box;
+  width: 240px;
+  padding: 5px;
+  border-radius: 10px;
+  background: rgb(var(--lili-surface-canvas));
+  box-shadow:
+    0 10px 30px rgb(0 0 0 / 24%),
+    0 0 0 0.5px rgb(0 0 0 / 12%),
+    inset 0 0 0 0.5px rgb(255 255 255 / 8%);
+  color: rgb(var(--lili-text-primary));
+  font-size: 13px;
+  line-height: 1;
+}
+
+.trayMenuItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.trayMenuItem:disabled {
+  color: rgb(var(--lili-text-tertiary));
+}
+
+.trayMenuItem:hover:not(:disabled) {
+  background: rgb(var(--lili-accent));
+  color: rgb(var(--lili-accent-ink));
+}
+
+/* 首行「当前曲目」：信息行，比可点项轻一档 */
+.trayMenuItem--info {
+  height: 24px;
+  font-size: 12px;
+}
+
+.trayMenuItemLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.trayMenuCheck {
+  flex-shrink: 0;
+}
+
+.trayMenuSeparator {
+  height: 1px;
+  margin: 4px 6px;
+  background: rgb(var(--lili-text-primary) / 10%);
+}

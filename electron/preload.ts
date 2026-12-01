@@ -194,6 +194,26 @@ const api: ElectronAPI = {
   clearMediaDownloadTaskList: () => ipcRenderer.invoke(channel.download.clear),
   // 切换开发者工具
   toggleDevTools: () => ipcRenderer.send(channel.window.toggleDevTools),
+  // 订阅主进程下发的菜单内容快照（仅 macOS 自绘菜单窗口使用）
+  onTrayMenuSnapshot: cb => {
+    const handler = (_: Electron.IpcRendererEvent, items: TrayMenuItemModel[]) => {
+      try {
+        cb(items);
+      } catch (error) {
+        console.error("[preload] tray menu snapshot callback failed:", error);
+      }
+    };
+
+    ipcRenderer.on(channel.trayMenu.snapshot, handler);
+
+    return () => ipcRenderer.removeListener(channel.trayMenu.snapshot, handler);
+  },
+  // 触发一条菜单动作（主进程按白名单校验后派发）
+  triggerTrayMenuAction: actionId => ipcRenderer.send(channel.trayMenu.action, actionId),
+  // 上报菜单内容高度，主进程据此调整窗口尺寸
+  setTrayMenuHeight: height => ipcRenderer.send(channel.trayMenu.resize, height),
+  // 关闭自绘菜单（Esc 或失焦）
+  closeTrayMenu: () => ipcRenderer.send(channel.trayMenu.close),
 };
 
 contextBridge.exposeInMainWorld("electron", api);

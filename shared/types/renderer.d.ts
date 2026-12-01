@@ -98,6 +98,14 @@ declare global {
     onWindowFullScreenChange: (cb: (isFullScreen: boolean) => void) => VoidFunction;
     /** 切换开发者工具 */
     toggleDevTools: () => void;
+    /** 订阅菜单内容快照（macOS 自绘菜单窗口） */
+    onTrayMenuSnapshot: (cb: (items: TrayMenuItemModel[]) => void) => VoidFunction;
+    /** 触发一条菜单动作（主进程按白名单校验后派发） */
+    triggerTrayMenuAction: (actionId: TrayMenuActionId) => void;
+    /** 上报菜单内容高度，主进程据此调整窗口尺寸 */
+    setTrayMenuHeight: (height: number) => void;
+    /** 关闭自绘菜单 */
+    closeTrayMenu: () => void;
     /** 获取下载任务列表 */
     getMediaDownloadTaskList: () => Promise<MediaDownloadTask[]>;
     /** 同步下载任务列表 */

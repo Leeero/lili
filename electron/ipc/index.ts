@@ -2,6 +2,7 @@ import type { IpcHandlerProps } from "./types";
 
 import { configureTrustedIpc } from "../security/ipc";
 import { registerPowerEvents } from "../system/power-events";
+import { registerTrayMenuIpc } from "../windows/tray-menu";
 import { registerAppHandlers } from "./app";
 import { registerCookieIpcHandlers } from "./cookie";
 import { registerDialogHandlers } from "./dialog";
@@ -27,5 +28,6 @@ export function registerIpcHandlers(props: IpcHandlerProps) {
   registerLyricsHandlers();
   registerLocalMusicHandlers();
   registerPlayerStatusIpc();
+  registerTrayMenuIpc();
   registerPowerEvents(props);
 }

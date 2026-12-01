@@ -1,6 +1,7 @@
 import { addToast } from "@heroui/react";
 
 import { toggleMiniMode } from "@/common/utils/mini-player";
+import { isAuxiliaryWindow } from "@/common/utils/window-role";
 import { openLoginModal } from "@/store/login-modal";
 import { useModalStore } from "@/store/modal";
 import { useMusicFavStore } from "@/store/music-fav";
@@ -63,11 +64,12 @@ export const openFavoriteForCurrentTrack = () => {
  * 统一的播放命令分发器：主进程（macOS 菜单栏 / Windows 托盘 / 任务栏缩略按钮）、
  * 全局快捷键、应用内快捷键三路命令都收敛到这里执行。
  *
- * 迷你窗口是独立的 JS 上下文（自己的 store 与 audio），不应响应命令 ——
- * 否则托盘切歌时迷你窗口也会去拉流播放，出现双声道。命令一律由主窗口处理。
+ * 独立窗口（迷你播放器、托盘菜单）是独立的 JS 上下文（自己的 store 与 audio），
+ * 不应响应命令 —— 否则托盘切歌时它们也会去拉流播放，出现双声道。
+ * 命令一律由主窗口处理。
  */
 export const runPlayerCommand = (command: PlayerCommand) => {
-  if (window.location.hash.includes("mini-player")) {
+  if (isAuxiliaryWindow()) {
     return;
   }
 

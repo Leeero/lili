@@ -42,6 +42,7 @@ const installBrowserElectronStub = () => {
     onDownloadAppProgress: () => () => undefined,
     onPlayerCommand: () => () => undefined,
     onShortcutCommand: () => () => undefined,
+    onTrayMenuSnapshot: () => () => undefined,
     onUpdateAvailable: () => () => undefined,
     onWindowFullScreenChange: () => () => undefined,
     onWindowMaximizeChange: () => () => undefined,

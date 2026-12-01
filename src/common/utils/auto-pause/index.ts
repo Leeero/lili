@@ -5,6 +5,7 @@ import { useAutoPauseStore } from "@/store/auto-pause";
 import { usePlayList } from "@/store/play-list";
 import { useSettings } from "@/store/settings";
 
+import { isAuxiliaryWindow } from "../window-role";
 import { watchAudioOutputs } from "./audio-device-watch";
 import { fadeOutAndPause } from "./fade";
 import { shouldPauseForReason, type AutoPauseReason } from "./policy";
@@ -18,8 +19,6 @@ const RETURN_HINT_WINDOW_MS = 5 * 60_000;
 
 const noop = () => undefined;
 
-const isMiniWindow = () => window.location.hash.includes("mini-player");
-
 /**
  * 「自动暂停」编排器。
  *
@@ -27,10 +26,11 @@ const isMiniWindow = () => window.location.hash.includes("mini-player");
  * 真正暂停复用 `usePlayList.pause()`，因此托盘菜单、mediaSession、播放栏
  * 都会沿既有状态链路自动同步，不需要新增状态通道。
  *
- * 只在主窗口启动：音频永远在主窗口渲染进程里，迷你窗口再挂一份只会产生幽灵暂停。
+ * 只在主窗口启动：音频永远在主窗口渲染进程里，迷你窗口 / 托盘菜单窗口再挂一份
+ * 只会产生幽灵暂停。
  */
 export function startAutoPauseBridge(): VoidFunction {
-  if (typeof window === "undefined" || isMiniWindow()) {
+  if (typeof window === "undefined" || isAuxiliaryWindow()) {
     return noop;
   }
 

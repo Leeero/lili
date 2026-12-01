@@ -66,6 +66,16 @@ export const channel = {
     scan: "local-music:scan",
     deleteFile: "local-music:delete-file",
   },
+  trayMenu: {
+    // 主进程 -> 渲染端：菜单内容快照（ShellMenuItemModel[]），每次弹出前下发
+    snapshot: "tray-menu:snapshot",
+    // 渲染端 -> 主进程：用户点了哪一项（ShellMenuActionId）
+    action: "tray-menu:action",
+    // 渲染端 -> 主进程：内容高度变化，主进程据此调整窗口尺寸
+    resize: "tray-menu:resize",
+    // 渲染端 -> 主进程：Esc 关闭菜单
+    close: "tray-menu:close",
+  },
   window: {
     toggleMini: "window:toggle-mini",
     minimize: "window:minimize",

@@ -12,6 +12,7 @@ import { getPlayerStatus, subscribePlayerStatus } from "../ipc/player-status";
 import { destroyMiniPlayer } from "../mini-player";
 import { IconBase } from "../utils";
 import { buildShellMenuTemplate } from "./shell-menu";
+import { destroyTrayMenu, prepareTrayMenu, toggleTrayMenu } from "./tray-menu";
 
 interface Props {
   getMainWindow: () => BrowserWindow | null;
@@ -128,9 +129,12 @@ function createTray({ getMainWindow, onExit }: Props) {
 
   const rebuildMenu = () => {
     if (!tray) return;
+    // macOS 走自绘菜单窗口（tray-menu.ts）：原生 NSMenu 无法覆盖别的应用的全屏 Space，
+    // 一旦 setContextMenu，点击会被系统接管、click 事件不再触发，所以这里必须留空。
+    if (process.platform === "darwin") return;
     try {
       // Linux 下必须使用 setContextMenu 才能正常弹出菜单（尤其是 Wayland/AppIndicator 环境）
-      // macOS/Windows 也推荐使用 setContextMenu，系统会自动处理点击行为
+      // Windows 同样用原生托盘菜单，系统会自动处理点击行为
       tray.setContextMenu(Menu.buildFromTemplate(buildShellMenuTemplate(getPlayerStatus(), actions)));
     } catch (err) {
       log.error("[tray] rebuild menu failed:", err);
@@ -150,6 +154,23 @@ function createTray({ getMainWindow, onExit }: Props) {
   tray = new Tray(loadTrayIcon());
   tray.setToolTip("lili");
 
+  // macOS：预热自绘菜单窗口，首次点击即可展开，并让跨 Space 声明在启动阶段完成
+  // （setVisibleOnAllWorkspaces 会触发一次进程类型转换，放在启动时用户无感）
+  if (process.platform === "darwin") {
+    prepareTrayMenu();
+    const toggleMenu = () => {
+      if (!tray) return;
+      try {
+        log.info("[tray] status item click");
+        toggleTrayMenu(tray.getBounds(), actions);
+      } catch (err) {
+        log.error("[tray] toggle menu failed:", err);
+      }
+    };
+    tray.on("click", toggleMenu);
+    tray.on("right-click", toggleMenu);
+  }
+
   rebuildMenu();
   unsubscribeStatus = subscribePlayerStatus(() => {
     rebuildMenu();
@@ -157,7 +178,7 @@ function createTray({ getMainWindow, onExit }: Props) {
   });
 
   // 左键单击（仅 Windows/Linux）：显示主窗口；若迷你窗口已显示，则关闭它
-  // macOS 上 setContextMenu 会让左键弹出菜单，不能再叠加窗口切换行为
+  // macOS 上点击弹出的是自绘菜单，不能再叠加窗口切换行为
   if (process.platform !== "darwin") {
     tray.on("click", () => {
       destroyMiniPlayer();
@@ -189,6 +210,7 @@ function destroyTray() {
     }
     tray = null;
   }
+  destroyTrayMenu();
 }
 
 export { createTray, destroyTray };

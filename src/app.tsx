@@ -11,6 +11,7 @@ import { getCookitFromBSite } from "./common/utils/cookie";
 import { isPlayerCommand, runPlayerCommand } from "./common/utils/player-command";
 import { startPlayerStatusBridge } from "./common/utils/player-status-bridge";
 import { mapKeyToElectronAccelerator } from "./common/utils/shortcut";
+import { isAuxiliaryWindow } from "./common/utils/window-role";
 import Fallback from "./components/error-fallback";
 import Theme from "./components/theme";
 import routes from "./routes";
@@ -37,9 +38,14 @@ export function App() {
   const navigate = useNavigate();
   const setUpdate = useAppUpdateStore(s => s.setUpdate);
 
+  // 独立窗口（迷你播放器 / 托盘菜单）只渲染自己的内容，不跑应用级副作用：
+  // 拉 cookie 会写全局 store，快捷键监听会与菜单的键盘导航打架
+  const auxiliary = typeof window === "undefined" ? false : isAuxiliaryWindow();
+
   useEffect(() => {
+    if (auxiliary) return;
     getCookitFromBSite();
-  }, []);
+  }, [auxiliary]);
 
   useEffect(() => {
     if (window.electron && window.electron.navigate) {
@@ -75,6 +81,8 @@ export function App() {
 
   // 监听应用内快捷键
   useEffect(() => {
+    if (auxiliary) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       // 忽略在输入框中的按键
       const target = e.target as HTMLElement;
@@ -96,7 +104,7 @@ export function App() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
+  }, [auxiliary]);
 
   useEffect(() => {
     const removeListener = window.electron.onUpdateAvailable(updateInfo => {

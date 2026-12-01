@@ -83,10 +83,12 @@ const LIBRARY_SEGMENTS: TopbarSegment[] = [
  *
  * `/mini-player` 是双形态顶层路由：360×140 Electron 小窗自行排版；宽窗口的系统集成页
  * 在页面内部组合标准 AppShell。这里保留 `bare`，用于声明独立小窗不继承主窗口常驻层。
+ * `/tray-menu` 是 macOS 菜单栏的自绘菜单窗口，同样是独立上下文。
  */
 export const SHELL_CHROME_BY_ROUTE: Readonly<Record<string, ShellChrome>> = {
   "/now-playing": "immersive",
   "/mini-player": "bare",
+  "/tray-menu": "bare",
 };
 
 /**

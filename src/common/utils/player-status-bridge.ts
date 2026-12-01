@@ -1,10 +1,13 @@
 import { usePlayList } from "@/store/play-list";
 
+import { isAuxiliaryWindow } from "./window-role";
+
 /**
  * 播放状态桥：把主窗口的播放状态快照推送给主进程，
  * 供 macOS 菜单栏 / Windows 托盘菜单展示当前歌名、播放/暂停标签与静音勾选态。
  *
- * - 只在主窗口启动：迷你窗口是独立 JS 上下文，且它本身就是被同步的一方；
+ * - 只在主窗口启动：迷你窗口与托盘菜单窗口是独立 JS 上下文，store 是空的，
+ *   推上去会把真实的播放状态覆盖成「未在播放」；
  * - 订阅播放列表 store，相关字段变化时才推送，避免高频 timeupdate 刷屏。
  */
 export function startPlayerStatusBridge(): () => void {
@@ -12,8 +15,7 @@ export function startPlayerStatusBridge(): () => void {
     return () => undefined;
   }
 
-  // 迷你窗口不推送（与 toggleMiniMode 的窗口判定保持一致）
-  if (window.location.hash.includes("mini-player")) {
+  if (isAuxiliaryWindow()) {
     return () => undefined;
   }
 
