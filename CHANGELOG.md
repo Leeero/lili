@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.4
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.3...v2.0.4)
+
+### 📦 Build
+
+- **release:** MacOS runner 改用 macos-26-intel 满足 actool 26 ([903404f](https://github.com/Leeero/lili/commit/903404f))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.3
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.2...v2.0.3)
