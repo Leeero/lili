@@ -610,6 +610,34 @@ describe("design system components", () => {
     expect(container.querySelector('section[aria-label="播放器"]')).toHaveTextContent("播放控制");
   });
 
+  test("窗口重新获得焦点后，Chromium 自动落到第一个可聚焦元素的焦点会被清掉", async () => {
+    const container = await render(
+      <AppShell topbar={<div>顶栏</div>}>
+        <div>页面内容</div>
+      </AppShell>,
+    );
+
+    const link = container.querySelector(".shell4188-skip-link") as HTMLAnchorElement | null;
+    expect(link).not.toBeNull();
+
+    // 真实顺序（Electron 38 / macOS 实测）：window 的 focus 事件先到，此时
+    // activeElement 还是 body；跳转链接的 focusin 随后才被 Chromium 补上。
+    // 同步检查看不到链接，所以兜底必须排到下一个任务。
+    act(() => {
+      window.dispatchEvent(new Event("focus"));
+    });
+    expect(document.activeElement).not.toBe(link);
+
+    link!.focus();
+    expect(document.activeElement).toBe(link);
+
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    });
+
+    expect(document.activeElement).not.toBe(link);
+  });
+
   test("PageHeader 的迁移别名（description / actions）仍然可用", async () => {
     const container = await render(
       <PageHeader title="音乐库" description="收藏的音乐" actions={<button type="button">播放</button>} />,
