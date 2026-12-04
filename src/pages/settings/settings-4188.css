@@ -1,0 +1,288 @@
+/**
+ * 设置页（4188）。
+ *
+ * 页面语法对齐已实现的发现音乐 / 下载管理页：页头 + 下划线分类 + 全幅分组行，
+ * 不套卡片、不做第二根竖导航。颜色与几何只消费 `--lili-4188-*` 令牌。
+ */
+
+.settings4188-page {
+  /* HeroUI 默认主色是蓝色；设置页内的开关/勾选/焦点环统一收敛到 4188 紫色。 */
+  --heroui-primary: 256.6 82.7% 75.1%;
+  --heroui-primary-foreground: 0 0% 100%;
+  --heroui-focus: 256.6 82.7% 75.1%;
+
+  width: 100%;
+  max-width: 1080px;
+  padding: 8px 14px 48px 0;
+}
+
+.settings4188-sections {
+  display: block;
+}
+
+.settings4188-section + .settings4188-section,
+.settings4188-sections + .settings4188-section {
+  margin-top: 38px;
+}
+
+/* 分类是内容区的下划线 tab；窄屏横向滚动，不把页面撑出水平溢出。 */
+.settings4188-tabs {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.settings4188-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.settings4188-section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  gap: 24px;
+}
+
+.settings4188-section-copy {
+  min-width: 0;
+}
+
+.settings4188-section-copy h2 {
+  margin: 0;
+  color: var(--lili-4188-text-primary);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.settings4188-section-desc {
+  margin: 4px 0 0;
+  color: var(--lili-4188-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settings4188-section-actions {
+  flex: none;
+  padding-top: 2px;
+}
+
+.settings4188-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.settings4188-section-body {
+  min-width: 0;
+}
+
+.settings4188-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  align-items: center;
+  min-height: 66px;
+  padding: 12px 0;
+  gap: 32px;
+}
+
+.settings4188-row + .settings4188-row {
+  border-top: 1px solid var(--lili-4188-border);
+}
+
+.settings4188-row.is-wide {
+  grid-template-columns: minmax(0, 1fr) 420px;
+}
+
+.settings4188-row.is-align-start {
+  align-items: start;
+}
+
+.settings4188-row-text {
+  min-width: 0;
+}
+
+.settings4188-row-title {
+  color: var(--lili-4188-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.settings4188-row-desc {
+  margin-top: 2px;
+  color: var(--lili-4188-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.settings4188-row-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.settings4188-row.is-align-start .settings4188-row-control {
+  align-items: flex-start;
+}
+
+.settings4188-empty-note {
+  margin: 0;
+  color: var(--lili-4188-text-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.settings4188-license {
+  display: flex;
+  flex-direction: column;
+  padding-top: 4px;
+  gap: 8px;
+}
+
+.settings4188-license code {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--lili-4188-border);
+  border-radius: var(--lili-4188-radius-md);
+  color: var(--lili-4188-text-secondary);
+  background: var(--lili-4188-surface);
+  font-family: var(--lili-4188-font-numeric);
+  font-size: 13px;
+}
+
+/* 下拉/输入：只统一外观，交互与键盘行为仍由 HeroUI 提供。 */
+.settings4188-page [data-slot="trigger"] {
+  border: 1px solid var(--lili-4188-border);
+  border-radius: var(--lili-4188-radius-md);
+  color: var(--lili-4188-text-primary);
+  background: var(--lili-4188-surface-elevated);
+  box-shadow: none;
+}
+
+.settings4188-page [data-slot="trigger"]:hover {
+  background: var(--lili-4188-surface-hover);
+}
+
+.settings4188-page [data-slot="input-wrapper"] {
+  border: 1px solid var(--lili-4188-border);
+  border-radius: var(--lili-4188-radius-md);
+  background: var(--lili-4188-surface-elevated);
+  box-shadow: none;
+}
+
+.settings4188-page [data-slot="input-wrapper"]:focus-within {
+  border-color: var(--lili-4188-focus);
+  box-shadow: 0 0 0 3px var(--lili-4188-action-soft);
+}
+
+.settings4188-page [data-slot="value"] {
+  color: var(--lili-4188-text-primary);
+}
+
+/* 我的音乐显示：勾选组是整块内容，不套 280px 控件列。 */
+.settings4188-library-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.settings4188-library-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.settings4188-library-group-title {
+  flex: none;
+  width: 120px;
+  padding-top: 6px;
+  color: var(--lili-4188-text-primary);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* 快捷键表：表头弱化，行用细线分隔，与曲目表同一读法。 */
+.settings4188-shortcut {
+  width: 100%;
+  padding-bottom: 8px;
+  overflow-x: auto;
+}
+
+.settings4188-shortcut-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 200px;
+  min-width: 620px;
+  gap: 16px;
+}
+
+.settings4188-shortcut-head {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--lili-4188-border);
+  color: var(--lili-4188-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.settings4188-shortcut-row {
+  align-items: start;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--lili-4188-border);
+}
+
+.settings4188-shortcut-name {
+  padding-top: 8px;
+  color: var(--lili-4188-text-primary);
+  font-size: 14px;
+}
+
+.settings4188-shortcut-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+@media (width <= 640px) {
+  .settings4188-page {
+    max-width: none;
+    padding: 4px 0 32px;
+  }
+
+  .settings4188-section + .settings4188-section,
+  .settings4188-sections + .settings4188-section {
+    margin-top: 28px;
+  }
+
+  .settings4188-tabs {
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+
+  .settings4188-section-copy h2 {
+    font-size: 18px;
+  }
+
+  .settings4188-row,
+  .settings4188-row.is-wide {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    min-height: 0;
+    padding: 14px 0;
+    gap: 12px;
+  }
+
+  .settings4188-row-control {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .settings4188-library-group {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .settings4188-library-group-title {
+    width: auto;
+    padding-top: 0;
+  }
+}

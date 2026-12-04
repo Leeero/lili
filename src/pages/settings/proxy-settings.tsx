@@ -46,7 +46,7 @@ const ProxyEditor = ({ value, onApply }: { value: ProxySettings; onApply: (value
   };
 
   return (
-    <div className="w-full space-y-5">
+    <div className="w-full max-w-[520px] space-y-5">
       <div className="w-[240px] max-sm:w-full">
         <Select
           disallowEmptySelection

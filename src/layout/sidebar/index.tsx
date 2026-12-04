@@ -16,8 +16,6 @@ import clx from "classnames";
 import { PRIMARY_NAV_ITEMS, resolvePrimaryNavHref } from "@/layout/route-shell";
 import { useSettings } from "@/store/settings";
 
-import ProfileMenu from "./profile-menu";
-
 interface SidebarProps {
   pathname: string;
 }
@@ -56,7 +54,7 @@ const PRIMARY: NavItem[] = PRIMARY_NAV_ITEMS.map(item => ({
  *
  * 此前「内容与应用」把播放队列、观看历史、关注与动态、设置硬塞进同一个兜底
  * 标签，语义含糊；这里按「浏览发现 / 我的库 / 个人记录」重新分区。设置不再
- * 混进内容分组，单独固定在账户卡上方（见 `SETTINGS`）。
+ * 混进内容分组，单独固定在侧栏底部（见 `SETTINGS`）；账户入口已迁到顶栏。
  */
 const SECTIONS: NavSection[] = [
   {
@@ -77,7 +75,7 @@ const SECTIONS: NavSection[] = [
   },
 ];
 
-/** 应用级入口：不随内容分组，固定在侧栏底部账户卡上方。 */
+/** 应用级入口：不随内容分组，固定在侧栏底部。 */
 const SETTINGS: NavItem = { label: "设置", href: "/settings", icon: RiSettings3Line };
 
 const isActive = (pathname: string, href: string) => {
@@ -128,7 +126,6 @@ const Sidebar = ({ pathname }: SidebarProps) => {
         <div className="shell4188-sidebar-rule" />
         {renderItem(SETTINGS)}
       </div>
-      <ProfileMenu />
     </aside>
   );
 };

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
+import { RiArrowLeftSLine } from "@remixicon/react";
 import clx from "classnames";
 
 import WindowAction from "@/components/window-action";
 
 import AppUpdateNotify from "./app-update";
+import ProfileMenu from "./profile-menu";
 import SearchField from "./search-field";
 
 const platform = window.electron.getPlatform();
@@ -17,11 +18,11 @@ interface TopBarProps {
 }
 
 /**
- * 4188 顶栏：历史导航、居中全局搜索与窗口操作。
+ * 4188 顶栏：返回、居中全局搜索、账户入口与窗口操作。
  *
- * 顶栏**不渲染导航**：一级导航由侧栏承接，账户入口由侧栏底部的账户卡承接。
- * 此前这里收过 `segments` / `activeSegmentKey` 却只把它们写成 `data-*` 属性
- * （没有任何消费者），与侧栏的导航表并存成双份事实源，已移除。
+ * 顶栏**不渲染一级导航**（由侧栏承接）；搜索框右侧是更新提示、账户入口与
+ * 窗口操作。此前这里收过 `segments` / `activeSegmentKey` 却只把它们写成
+ * `data-*` 属性（没有任何消费者），与侧栏的导航表并存成双份事实源，已移除。
  */
 const TopBar = ({ note }: TopBarProps) => {
   const navigate = useNavigate();
@@ -34,13 +35,11 @@ const TopBar = ({ note }: TopBarProps) => {
         <button type="button" aria-label="返回上一页" onClick={() => navigate(-1)}>
           <RiArrowLeftSLine size={23} />
         </button>
-        <button type="button" aria-label="前进下一页" onClick={() => navigate(1)}>
-          <RiArrowRightSLine size={23} />
-        </button>
       </div>
       <SearchField onFocusChange={setIsSearchFocused} className="shell4188-search window-no-drag" />
       <div className="shell4188-topbar-actions window-no-drag">
         <AppUpdateNotify />
+        <ProfileMenu />
         {["linux", "windows"].includes(platform) && <WindowAction />}
       </div>
     </div>

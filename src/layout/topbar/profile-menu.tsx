@@ -2,7 +2,7 @@ import { useNavigate } from "react-router";
 
 import { Dropdown, DropdownItem, DropdownMenu, DropdownTrigger, addToast, type DropdownItemProps } from "@heroui/react";
 import {
-  RiArrowRightSLine,
+  RiArrowDownSLine,
   RiExternalLinkLine,
   RiFeedbackLine,
   RiLoginCircleLine,
@@ -23,11 +23,10 @@ import { useToken } from "@/store/token";
 import { useUser } from "@/store/user";
 
 /**
- * 侧栏账户区（4188 设计稿的账户入口）。
+ * 顶栏账户入口（搜索框右侧）。
  *
- * 4188 设计稿中账户区只在侧栏底部，顶栏不设头像。这里把原顶栏头像菜单的
- * 账户与应用操作（登录、个人资料、刷新数据、问题反馈、退出登录）并入侧栏
- * 账户卡的弹出菜单；关注与动态、观看历史、设置等导航入口仍由侧栏导航项
+ * 账户与应用操作（登录、个人资料、刷新数据、问题反馈、退出登录）都收在
+ * 这个弹出菜单里；关注与动态、观看历史、设置等导航入口仍由侧栏导航项
  * 承接，不在菜单中重复。
  *
  * 登录弹窗**不在这里**：它挂在 `Layout`，由 `useLoginModal` 开关，这样各页
@@ -156,19 +155,24 @@ const ProfileMenu = () => {
         shouldBlockScroll={false}
         triggerScaleOnOpen={false}
         radius="md"
-        placement="top-start"
+        placement="bottom-end"
         classNames={{
           content: "min-w-[180px]",
         }}
       >
         <DropdownTrigger>
-          <button type="button" className="shell4188-profile" aria-label="账户菜单">
+          <button
+            type="button"
+            className="shell4188-profile"
+            aria-label="账户菜单"
+            title={user?.isLogin ? user.uname : "未登录"}
+          >
             {user?.face ? <img src={user.face} alt="" /> : <span className="shell4188-avatar-fallback">B</span>}
             <span className="shell4188-profile-copy">
               <strong>{user?.isLogin ? user.uname : "未登录"}</strong>
               <small>{user?.isLogin ? "Bilibili 账户" : "登录后同步内容"}</small>
             </span>
-            <RiArrowRightSLine size={20} />
+            <RiArrowDownSLine size={16} className="shell4188-profile-chevron" />
           </button>
         </DropdownTrigger>
         <DropdownMenu aria-label="账户操作" variant="flat" items={items}>

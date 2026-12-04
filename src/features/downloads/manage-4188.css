@@ -1,8 +1,7 @@
 /* stylelint-disable no-descending-specificity -- 下载任务与设置表单共享原生控件。 */
 
 /* 滚动条预留：右侧留 14px（同 discover/chart，ScrollContainer 滚动条覆盖右边缘）。 */
-.manage4188-page,
-.settings4188-page {
+.manage4188-page {
   width: 100%;
   padding: 8px 14px 48px 0;
 }
@@ -224,36 +223,6 @@
   gap: 6px;
 }
 
-.settings4188-page {
-  max-width: 1280px;
-  margin: 0 auto;
-}
-
-.settings4188-nav {
-  padding: 7px;
-  border: 1px solid var(--lili-4188-border);
-  border-radius: var(--lili-4188-radius-md);
-  background: var(--lili-4188-surface);
-}
-
-.settings4188-nav-item[aria-current="page"] {
-  color: var(--lili-4188-text-primary) !important;
-  background: var(--lili-4188-action-soft) !important;
-  box-shadow: inset 3px 0 0 var(--lili-4188-action);
-}
-
-.settings4188-card {
-  border-color: var(--lili-4188-border) !important;
-  border-radius: var(--lili-4188-radius-card) !important;
-  background: var(--lili-4188-surface) !important;
-  box-shadow: none !important;
-}
-
-.settings4188-content h2 {
-  color: var(--lili-4188-text-primary);
-  font-size: 18px;
-}
-
 @media (width<=980px) {
   .manage4188-task {
     grid-template-columns: minmax(0, 1fr) minmax(180px, 260px);
@@ -265,18 +234,6 @@
 }
 
 @media (width<=640px) {
-  .settings4188-nav {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-  }
-
-  .settings4188-nav-item {
-    width: auto !important;
-    flex: 0 0 auto;
-    white-space: nowrap;
-  }
-
   .manage4188-bar {
     align-items: flex-start;
     flex-direction: column;
