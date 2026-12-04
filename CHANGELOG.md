@@ -10,6 +10,22 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.5
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.4...v2.0.5)
+
+### 🚀 新功能
+
+- **ui:** 重做设置页并将账户入口收敛到顶栏 ([cd84e3b](https://github.com/Leeero/lili/commit/cd84e3b))
+
+### 🩹 修复问题
+
+- **shell:** 清掉托盘唤起主窗口时跳转链接的误聚焦 ([5dd7564](https://github.com/Leeero/lili/commit/5dd7564))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.4
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.3...v2.0.4)
