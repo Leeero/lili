@@ -158,29 +158,36 @@
   margin: 0 12px 10px;
 }
 
+/* 账户入口：顶栏搜索框右侧的胶囊。窄屏只留头像，避免挤占搜索位。 */
 .shell4188-profile {
   display: flex;
   align-items: center;
   flex: none;
-  min-width: 0;
-  height: 58px;
-  margin-top: auto;
-  padding: 14px 10px 0;
-  gap: 11px;
-  border: 0;
-  border-top: 1px solid var(--lili-4188-border);
+  max-width: 220px;
+  height: 44px;
+  padding: 4px 10px 4px 4px;
+  gap: 9px;
+  border: 1px solid var(--lili-4188-border);
+  border-radius: var(--lili-4188-radius-pill);
   color: var(--lili-4188-text-primary);
-  background: transparent;
+  background: var(--lili-4188-surface-elevated);
   text-align: left;
   cursor: pointer;
+  transition:
+    background-color var(--lili-4188-duration-fast) var(--lili-4188-ease-standard),
+    border-color var(--lili-4188-duration-fast) var(--lili-4188-ease-standard);
+}
+
+.shell4188-profile:hover {
+  background: var(--lili-4188-surface-hover);
 }
 
 .shell4188-profile img,
 .shell4188-avatar-fallback {
   display: grid;
   flex: none;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   overflow: hidden;
   place-items: center;
   border-radius: var(--lili-4188-radius-pill);
@@ -192,6 +199,7 @@
   display: grid;
   min-width: 0;
   flex: 1;
+  line-height: 1.2;
 }
 
 .shell4188-profile-copy strong,
@@ -203,12 +211,32 @@
 
 .shell4188-profile-copy strong {
   font-size: 13px;
+  font-weight: 500;
 }
 
 .shell4188-profile-copy small {
-  margin-top: 3px;
+  margin-top: 2px;
   color: var(--lili-4188-text-secondary);
   font-size: 11px;
+}
+
+.shell4188-profile-chevron {
+  flex: none;
+  color: var(--lili-4188-text-secondary);
+}
+
+@media (width <= 1280px) {
+  .shell4188-profile {
+    width: 44px;
+    max-width: none;
+    padding: 4px;
+    justify-content: center;
+  }
+
+  .shell4188-profile-copy,
+  .shell4188-profile-chevron {
+    display: none;
+  }
 }
 
 .shell4188-sidebar.is-collapsed .shell4188-brand {
@@ -217,8 +245,7 @@
   text-align: center;
 }
 
-.shell4188-sidebar.is-collapsed .shell4188-nav-item,
-.shell4188-sidebar.is-collapsed .shell4188-profile {
+.shell4188-sidebar.is-collapsed .shell4188-nav-item {
   justify-content: center;
   padding-inline: 0;
 }
@@ -686,16 +713,13 @@
     text-align: center;
   }
 
-  .shell4188-sidebar .shell4188-nav-item,
-  .shell4188-sidebar .shell4188-profile {
+  .shell4188-sidebar .shell4188-nav-item {
     justify-content: center;
     padding-inline: 0;
   }
 
   .shell4188-sidebar .shell4188-nav-item span,
-  .shell4188-sidebar .shell4188-sidebar-label,
-  .shell4188-sidebar .shell4188-profile-copy,
-  .shell4188-sidebar .shell4188-profile > svg {
+  .shell4188-sidebar .shell4188-sidebar-label {
     display: none;
   }
 
@@ -829,7 +853,7 @@
     right: 10px;
   }
 
-  .shell4188-topbar-actions > :not(:last-child) {
+  .shell4188-topbar-actions > :not(.shell4188-profile) {
     display: none;
   }
 

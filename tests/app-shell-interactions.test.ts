@@ -89,10 +89,11 @@ describe("壳层状态", () => {
     expect(shellCss).toContain("@media (width <= 640px)");
     expect(shellCss).toContain("--lili-4188-sidebar-compact-width");
     expect(shellCss).toContain("width: calc(100% - 55px)");
-    // 4188 设计稿顶栏只有返回/前进/搜索；账户入口唯一落在侧栏账户区。
+    // 账户入口在搜索框右侧的顶栏操作区；侧栏不再保留账户卡。
     expect(topbarSource).not.toContain("<AvatarMenu");
+    expect(topbarSource).toContain("<ProfileMenu");
     const sidebarSource = readFileSync(path.resolve(process.cwd(), "src/layout/sidebar/index.tsx"), "utf8");
-    expect(sidebarSource).toContain("<ProfileMenu");
+    expect(sidebarSource).not.toContain("<ProfileMenu");
   });
 
   test("原生滚动容器与 OverlayScrollbars 使用同一套桌面主题", () => {

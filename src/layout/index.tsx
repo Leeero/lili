@@ -51,8 +51,7 @@ const LoginHost = () => {
  *      仍有导航与登录可用。整页兜底属于应用级边界，见 `app.tsx`。
  *
  * 一级导航落在侧栏（`layout/sidebar`，数据源是 `route-shell.ts` 的
- * `PRIMARY_NAV_ITEMS`），账户入口在侧栏底部的账户卡；顶栏只有返回 / 前进 / 搜索，
- * 壳层不持有第二份导航声明。
+ * `PRIMARY_NAV_ITEMS`），账户入口在顶栏搜索框右侧；壳层不持有第二份导航声明。
  */
 const Layout = () => {
   const updateUser = useUser(state => state.updateUser);

@@ -9,6 +9,8 @@ import { useFavoritesStore } from "@/store/favorite";
 import { useSettings } from "@/store/settings";
 import { useUser } from "@/store/user";
 
+import { SettingsSection } from "./settings-layout";
+
 interface LibrarySettingsProps {
   control: Control<AppSettings>;
 }
@@ -34,9 +36,9 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
   const itemCount = groups.created.length + groups.followed.length;
 
   const renderGroup = (groupName: string, tiles: LibraryTile[], withBadge = false) => (
-    <div key={groupName} className="flex w-full items-start gap-6 max-sm:flex-col">
-      <div className="text-medium w-36 shrink-0 font-medium">{groupName}</div>
-      <div className="max-w-[480px]">
+    <div key={groupName} className="settings4188-library-group">
+      <div className="settings4188-library-group-title">{groupName}</div>
+      <div className="max-w-[480px] min-w-0">
         <Controller
           control={control}
           name="hiddenLibraryKeys"
@@ -73,29 +75,25 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h2>我的音乐显示</h2>
-        <p className="text-default-500 mt-1 text-sm">
-          选择在「我的音乐」页展示的播放列表与收藏内容；取消勾选的条目不再出现在该页，也不参与全部播放
+    <SettingsSection
+      title="我的音乐显示"
+      description="选择在「我的音乐」页展示的播放列表与收藏内容；取消勾选的条目不再出现在该页，也不参与全部播放"
+      rows={false}
+    >
+      {itemCount === 0 ? (
+        <p className="settings4188-empty-note">
+          {user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后同步 B 站收藏，即可在此选择展示内容。"}
         </p>
-      </div>
-      <div className="w-full space-y-8">
-        {itemCount === 0 ? (
-          <p className="text-default-500 text-sm">
-            {user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后同步 B 站收藏，即可在此选择展示内容。"}
-          </p>
-        ) : (
-          <>
-            {renderGroup("我创建的", groups.created, true)}
-            {renderGroup("我追的", groups.followed, true)}
-            {groups.local.length > 0 && (
-              <p className="text-default-500 text-sm">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
-            )}
-          </>
-        )}
-      </div>
-    </div>
+      ) : (
+        <div className="settings4188-library-groups">
+          {renderGroup("我创建的", groups.created, true)}
+          {renderGroup("我追的", groups.followed, true)}
+          {groups.local.length > 0 && (
+            <p className="settings4188-empty-note">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
+          )}
+        </div>
+      )}
+    </SettingsSection>
   );
 };
 

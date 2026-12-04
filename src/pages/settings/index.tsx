@@ -2,23 +2,16 @@ import React, { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate, useSearchParams } from "react-router";
 
-import { Card, CardBody } from "@heroui/react";
-import {
-  RiDownloadCloud2Line,
-  RiInformationLine,
-  RiKeyboardLine,
-  RiMusic2Line,
-  RiSettings3Line,
-  RiToolsLine,
-} from "@remixicon/react";
 import { useShallow } from "zustand/react/shallow";
 
 import ScrollContainer from "@/components/scroll-container";
 import { useAppUpdateStore } from "@/store/app-update";
 import { useSettings } from "@/store/settings";
+import { SegmentedControl, type SegmentItem } from "@/ui/primitives/segmented-control";
 
 import LibrarySettings from "./library-settings";
 import ProxySettings from "./proxy-settings";
+import { SettingsSection } from "./settings-layout";
 import ShortcutSettingsPage from "./shortcut-settings";
 import { SystemSettingsTab } from "./system-settings";
 
@@ -170,118 +163,67 @@ const SETTINGS_TABS = ["general", "playback", "download", "shortcut", "advanced"
 type SettingsTab = (typeof SETTINGS_TABS)[number];
 
 const SETTINGS_NAV_ITEMS = [
-  { key: "general", label: "常规", icon: RiSettings3Line },
-  { key: "playback", label: "播放", icon: RiMusic2Line },
-  { key: "download", label: "下载与本地", icon: RiDownloadCloud2Line },
-  { key: "shortcut", label: "快捷键", icon: RiKeyboardLine },
-  { key: "advanced", label: "高级", icon: RiToolsLine },
-  { key: "about", label: "关于", icon: RiInformationLine },
-] as const satisfies ReadonlyArray<{ key: SettingsTab; label: string; icon: React.ComponentType<{ size?: number }> }>;
+  { key: "general", label: "常规" },
+  { key: "playback", label: "播放" },
+  { key: "download", label: "下载与本地" },
+  { key: "shortcut", label: "快捷键" },
+  { key: "advanced", label: "高级" },
+  { key: "about", label: "关于" },
+] as const satisfies ReadonlyArray<{ key: SettingsTab; label: string }>;
 
 const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
   const system = useSystemSettingsForm();
-  const navigate = useNavigate();
+
+  const tabItems: SegmentItem[] = SETTINGS_NAV_ITEMS.map(item => ({
+    key: item.key,
+    label: item.label,
+    href: `/settings?tab=${item.key}`,
+  }));
 
   const renderContent = () => {
     switch (selectedTab) {
       case "general":
         return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="gap-8 p-6">
-              <SystemSettingsTab {...system} section="general" />
-              <div className="border-divider border-t pt-6">
-                <LibrarySettings control={system.control} />
-              </div>
-            </CardBody>
-          </Card>
+          <>
+            <SystemSettingsTab {...system} section="general" />
+            <LibrarySettings control={system.control} />
+          </>
         );
       case "playback":
-        return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="p-6">
-              <SystemSettingsTab {...system} section="playback" />
-            </CardBody>
-          </Card>
-        );
+        return <SystemSettingsTab {...system} section="playback" />;
       case "download":
         return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="p-6">
-              <SystemSettingsTab {...system} section="download" />
-              <p className="text-default-500 border-divider mt-6 border-t pt-5 text-sm">
-                本地音乐目录仍在“本地音乐”页面中管理，已有目录配置保持不变。
-              </p>
-            </CardBody>
-          </Card>
+          <>
+            <SystemSettingsTab {...system} section="download" />
+            <p className="settings4188-empty-note mt-6">
+              本地音乐目录仍在「本地音乐」页面中管理，已有目录配置保持不变。
+            </p>
+          </>
         );
       case "shortcut":
-        return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="p-6">
-              <ShortcutSettingsPage />
-            </CardBody>
-          </Card>
-        );
+        return <ShortcutSettingsPage />;
       case "advanced":
         return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="gap-5 p-6">
-              <div>
-                <h2>网络代理</h2>
-                <p className="text-default-500 mt-1 text-sm">为应用访问在线服务配置代理连接</p>
-              </div>
-              <ProxySettings control={system.control} />
-            </CardBody>
-          </Card>
+          <SettingsSection title="网络代理" description="为应用访问在线服务配置代理连接" rows={false}>
+            <ProxySettings control={system.control} />
+          </SettingsSection>
         );
       case "about":
-        return (
-          <Card shadow="none" className="settings4188-card border-divider bg-content1/70 border">
-            <CardBody className="p-6">
-              <SystemSettingsTab {...system} section="about" />
-            </CardBody>
-          </Card>
-        );
+        return <SystemSettingsTab {...system} section="about" />;
     }
   };
 
   return (
-    <ScrollContainer enableBackToTop className="h-full w-full">
+    <ScrollContainer enableBackToTop resetOnChange={selectedTab} className="h-full w-full">
       <div className="settings4188-page">
-        <h1 className="sr-only">设置</h1>
-        <div className="flex w-full items-start max-md:flex-col">
-          <nav
-            aria-label="设置分类"
-            className="settings4188-nav sticky top-4 flex w-44 shrink-0 flex-col gap-1 max-md:static max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:pb-2"
-          >
-            {SETTINGS_NAV_ITEMS.map(item => {
-              const Icon = item.icon;
-              const isSelected = selectedTab === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  aria-current={isSelected ? "page" : undefined}
-                  className={`settings4188-nav-item flex h-11 w-full items-center gap-3 rounded-lg px-3 text-left text-sm transition-colors max-md:w-auto max-md:min-w-fit ${
-                    isSelected
-                      ? "bg-default-200 text-foreground font-medium"
-                      : "text-default-500 hover:bg-default-100 hover:text-foreground"
-                  }`}
-                  onClick={() => navigate(`/settings?tab=${item.key}`)}
-                >
-                  <Icon size={19} />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
-          </nav>
-          <main
-            key={selectedTab}
-            className="settings4188-content min-w-0 flex-1 px-7 max-md:w-full max-md:px-0 max-md:pt-5"
-          >
-            {renderContent()}
-          </main>
-        </div>
+        <SegmentedControl
+          className="settings4188-tabs mb-[26px] max-md:mb-[20px]"
+          label="设置分类"
+          items={tabItems}
+          activeKey={selectedTab}
+          variant="underline"
+        />
+        {renderContent()}
       </div>
     </ScrollContainer>
   );
