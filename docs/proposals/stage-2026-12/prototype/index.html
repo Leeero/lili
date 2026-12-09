@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>lili ·「场灯」交互与视觉重构原型</title>
+    <link rel="stylesheet" href="css/tokens.css?v=25" />
+    <link rel="stylesheet" href="css/app.css?v=25" />
+    <link rel="stylesheet" href="css/stage.css?v=25" />
+    <link rel="stylesheet" href="css/pages.css?v=25" />
+  </head>
+  <body>
+    <!-- 演示条：原型外壳，不属于设计本身。按 H 隐藏。 -->
+    <div id="demo" class="demo">
+      <span class="demo-brand">lili「场灯」原型</span>
+      <label
+        >屏幕
+        <select id="demo-screen"></select>
+      </label>
+      <label
+        >状态
+        <select id="demo-state">
+          <option value="default">默认</option>
+          <option value="empty">空</option>
+          <option value="loading">加载中</option>
+          <option value="error">错误</option>
+          <option value="guest">未登录</option>
+        </select>
+      </label>
+      <label
+        >显示样式
+        <select id="demo-mode">
+          <option value="list">列表</option>
+          <option value="grid">网格</option>
+          <option value="compact">紧凑</option>
+        </select>
+      </label>
+      <label
+        >灯光
+        <select id="demo-lights">
+          <option value="house">场灯（默认）</option>
+          <option value="dark">暗场（舞台独占）</option>
+          <option value="work">工作灯（舞台收起）</option>
+        </select>
+      </label>
+      <label
+        >窗口
+        <select id="demo-size">
+          <option value="1280">1280 × 800</option>
+          <option value="1200">1200 × 800（最小）</option>
+          <option value="narrow">860 × 800（窄窗）</option>
+        </select>
+      </label>
+      <span class="demo-hint">双击行播放 · 空格播放/暂停 · ⌘K 搜索 · H 隐藏演示条</span>
+    </div>
+
+    <div id="frame" class="frame">
+      <div id="win" class="win">
+        <nav id="rail" class="rail" aria-label="主导航"></nav>
+        <main id="browse" class="browse"></main>
+        <aside id="stage" class="stage" aria-label="舞台"></aside>
+        <div id="strip" class="strip"></div>
+        <div id="overlay"></div>
+      </div>
+    </div>
+
+    <script src="js/data.js?v=25"></script>
+    <script src="js/icons.js?v=25"></script>
+    <script src="js/ui.js?v=25"></script>
+    <script src="js/stage.js?v=25"></script>
+    <script src="js/screens.js?v=25"></script>
+    <script src="js/screens2.js?v=25"></script>
+    <script src="js/app.js?v=25"></script>
+  </body>
+</html>
