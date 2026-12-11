@@ -87,6 +87,11 @@
           top +
           `<div class="browse-scroll">${L.state("guest", { title: "登录后查看关注与动态", desc: "你关注的创作者和他们的最新投稿会出现在这里。", actions: L.btn("登录", "login", { cls: "btn-lamp", icon: "login" }) })}</div>`
         );
+      if (st === "expired")
+        return (
+          top +
+          `<div class="browse-scroll">${L.state("error", { title: "登录已失效", desc: "关注列表与动态需要有效的登录状态。", actions: L.btn("重新登录", "login", { cls: "btn-lamp", icon: "login" }) + L.btn("重新加载", "retry") })}</div>`
+        );
       const head = L.pageHead({
         title: "我的关注",
         sub:
@@ -193,6 +198,12 @@
       const S = L.S;
       const c = L.creator(S.crId);
       const top = L.topbar();
+      if (S.blocked)
+        return (
+          top +
+          `<div class="browse-scroll"><div class="cr-head">${L.avatar(c.name, c.hue)}<div><h1 class="cr-name"><span>${esc(c.name)}</span>${L.tag("已拉黑", "tag-bad")}</h1><p class="cr-sign">已拉黑这位创作者，内容与页签不再显示。</p></div></div>
+          <div class="state"><div class="state-ic">${ic("lock")}</div><h3 class="state-title">看不到这位创作者的内容</h3><p class="state-desc">取消拉黑需要在 B 站客户端操作，完成后回到这里刷新。</p><div class="state-actions">${L.btn("刷新数据", "refreshData", { cls: "btn-lamp" })}${L.btn("在 B 站打开", "openB", { data: ' data-id="t1"', icon: "external" })}</div></div></div>`
+        );
       if (st === "loading") return top + `<div class="browse-scroll">${L.state("loading", { n: 6 })}</div>`;
       if (st === "error")
         return (
@@ -298,6 +309,11 @@
         <span class="sp"></span>
         <div class="search" style="max-width:220px;margin:0">${ic("search")}<input class="search-in" id="hq" type="search" placeholder="搜索标题或创作者" value="${esc(S.hQ)}" aria-label="搜索历史" /></div>
       </div>`;
+      if (st === "expired")
+        return (
+          top +
+          `<div class="browse-scroll">${head}${tools}${L.state("error", { title: "登录已失效", desc: "B 站历史需要有效的登录状态。", actions: L.btn("重新登录", "login", { cls: "btn-lamp", icon: "login" }) + L.btn("重新加载", "retry") })}</div>`
+        );
       if (st === "loading")
         return top + `<div class="browse-scroll">${head}${tools}${L.state("loading", { n: 7 })}</div>`;
       if (st === "error")
@@ -397,6 +413,11 @@ Required Notice: Copyright (c) 2022–2025 wood3n</div>
           <table class="keys"><thead><tr><th>功能</th><th>应用内快捷键</th><th>全局快捷键</th><th></th></tr></thead><tbody>
           ${L.settings.shortcut.rows.map(r => `<tr><td>${r[0]}</td><td><span class="keycap">${r[1]}</span></td><td><span class="keycap">${r[2]}</span></td><td style="text-align:right"><button class="link edit" data-act="keyEdit">${S.keyEdit === r[0] ? "按下新的组合键…" : "修改"}</button></td></tr>`).join("")}
           </tbody></table>
+          ${
+            S.keyEdit
+              ? `<div class="key-capture ${S.keyConflict ? "is-bad" : ""}"><div class="t">正在录制「${esc(S.keyEdit)}」的快捷键</div><div class="d">${S.keyConflict ? "该组合键已被「下一首」占用，请换一个组合键。" : "直接按下新的组合键；Esc 取消，冲突会在这里提示。"}</div></div>`
+              : ""
+          }
           <div class="set-row" style="border:0"><div><div class="t">启用全局快捷键</div><div class="d">关闭后，应用未在前台时快捷键不生效</div></div><div class="ctl">${L.sw(!!S.cfg.globalKeys, "cfg", "globalKeys")}</div></div>
           <p class="d" style="color:var(--paper-3);font-size:12px">搜索框聚焦：⌘K（固定，不在列表中）</p>
         </section>`;
@@ -406,12 +427,27 @@ Required Notice: Copyright (c) 2022–2025 wood3n</div>
           .join("");
         if (tab === "download") body += `<p class="sec-count">本地音乐目录在「本地音乐」页面管理。</p>`;
         if (tab === "advanced")
-          body += `<div class="page-actions">${L.btn("撤销修改", "proxyRevert", { cls: "btn-ghost" })}${L.btn("应用代理设置", "proxyApply", { cls: "btn-lamp" })}</div>`;
+          body += `${
+            S.proxyApplied
+              ? `<div class="set-note">已应用：当前通过 127.0.0.1:7890（HTTP）访问在线服务。修改配置后需要重新应用。</div>`
+              : ""
+          }<div class="page-actions">${L.btn("撤销修改", "proxyRevert", { cls: "btn-ghost", disabled: !S.proxyApplied })}${L.btn("应用代理设置", "proxyApply", { cls: "btn-lamp" })}</div>`;
         if (tab === "general" && st === "guest") body = L.guestBar("登录后才能同步「我的音乐显示」的勾选状态。") + body;
       }
       return (
         top +
         `<div class="browse-scroll">${L.pageHead({ title: "设置" })}<div class="set-wrap">${nav}<div>${body}</div></div></div>`
+      );
+    },
+  };
+
+  L.screens.notfound = {
+    label: "404",
+    group: "系统",
+    render() {
+      return (
+        L.topbar() +
+        `<div class="browse-scroll">${L.state("empty", { icon: "alert", title: "这个页面不存在", desc: "链接可能已失效，或者内容已被删除。", actions: L.btn("回到发现音乐", "go", { data: ' data-to="discover"', cls: "btn-lamp" }) + L.btn("搜索音乐", "focusSearch") })}</div>`
       );
     },
   };

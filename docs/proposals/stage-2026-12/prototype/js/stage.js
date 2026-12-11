@@ -19,8 +19,12 @@
 
   /* 舞台光的色相：取自当前封面 */
   L.applyTint = t => {
-    const hue = t ? t.h : 212;
-    document.documentElement.style.setProperty("--tint", `${hue} 58% 54%`);
+    // 取不到封面主色（无封面 / 取色失败）时回退到低饱和中性光，不让舞台变色。
+    if (!t || t.noTint || !Number.isFinite(t.h)) {
+      document.documentElement.style.setProperty("--tint", "212 20% 55%");
+      return;
+    }
+    document.documentElement.style.setProperty("--tint", `${t.h} 58% 54%`);
   };
 
   /* ── 舞台 ───────────────────────────────────────────── */
@@ -49,7 +53,8 @@
     const isDark = mode === "dark";
     const local = t.src === "local";
     const part = t.parts > 1 ? S.part : 0;
-    el.className = "stage" + (isDark ? " show-" + S.panel : "");
+    el.className =
+      "stage" + (isDark ? " show-" + S.panel : "") + (isDark && S.video && !S.videoPanel ? " video-on" : "");
     el.setAttribute("data-mode", mode);
 
     const title = t.parts > 1 && t.partTitles ? t.partTitles[Math.min(part, t.partTitles.length - 1)] : t.t;
@@ -57,7 +62,7 @@
     const q = local ? "本地文件" : t.q === "lossless" ? "无损" : "标准音质";
 
     const lights = isDark
-      ? `<span class="sp"></span>${t.src === "local" ? "" : L.ib("video", "stageVideo", { title: S.video ? "显示封面" : "显示视频画面", on: S.video })}${L.ib("mini", "mini", { title: "迷你播放器" })}<span class="demo-sep"></span>${L.ib("collapse", "lights", { data: ' data-to="house"', title: "回到场灯（显示浏览区）" })}`
+      ? `<span class="sp"></span>${S.video ? L.ib("lyrics", "videoPanel", { title: S.videoPanel ? "收起歌词与队列" : "展开歌词与队列", on: S.videoPanel }) : ""}${t.src === "local" ? "" : L.ib("video", "stageVideo", { title: S.video ? "显示封面" : "显示视频画面", on: S.video })}${L.ib("mini", "mini", { title: "迷你播放器" })}<span class="demo-sep"></span>${L.ib("collapse", "lights", { data: ' data-to="house"', title: "回到场灯（显示浏览区）" })}`
       : `<span class="stage-status">${S.playing ? "正在播放" : "已暂停"}</span><span class="sp"></span>${L.ib("expand", "lights", { data: ' data-to="dark"', title: "暗场（舞台独占整窗）" })}${L.ib("collapse", "lights", { data: ' data-to="work"', title: "收起舞台（工作灯）" })}`;
 
     const cover = S.video

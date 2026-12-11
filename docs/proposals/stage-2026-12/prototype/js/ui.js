@@ -17,6 +17,9 @@
   L.cover = (t, cls, style) => {
     const h = Number.isFinite(t.h) ? t.h : 210;
     const h2 = Number.isFinite(t.h2) ? t.h2 : (h + 44) % 360;
+    if (t.noCover) {
+      return `<div class="cover cover-empty ${cls || ""}" style="${style || ""}" role="img" aria-label="${L.esc(t.t)}：无封面"><span>无封面</span></div>`;
+    }
     return `<div class="cover ${cls || ""}" data-shape="${(t.seed || 0) % 4}" style="--h:${h};--h2:${h2};${style || ""}" role="img" aria-label="${L.esc(t.t)} 封面"></div>`;
   };
 

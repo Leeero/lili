@@ -776,3 +776,17 @@
 .tray-item.sel {
   background: var(--ink-4);
 }
+
+/* 视频模式：右侧面板收为抽屉，由舞台右上角按钮唤出 */
+.stage[data-mode="dark"].video-on .stage-body {
+  grid-column: 1 / -1;
+}
+
+.stage[data-mode="dark"].video-on .stage-cover {
+  width: min(100%, 760px);
+}
+
+.stage[data-mode="dark"].video-on .panel-scroll,
+.stage[data-mode="dark"].video-on .dark-cols {
+  display: none;
+}

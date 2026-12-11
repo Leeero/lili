@@ -37,6 +37,8 @@
     "verify:reference": "bash tools/design-fidelity/run.sh --reference-only",
     "verify:literals": "node tools/design-fidelity/check-literals.mjs",
     "verify:phase-drift": "node tools/design-fidelity/check-phase-drift.mjs",
+    "capture:stage": "node tools/design-fidelity/stage/capture.mjs --out tools/design-fidelity/stage/out/ref-a",
+    "verify:stage": "bash tools/design-fidelity/stage/run.sh",
     "knip": "knip --no-exit-code --max-show-issues 5 --reporter github-actions",
     "release": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail",
     "release:beta": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease beta",

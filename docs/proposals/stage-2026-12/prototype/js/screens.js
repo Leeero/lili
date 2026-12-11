@@ -169,6 +169,11 @@
           top +
           `<div class="browse-scroll">${L.state("guest", { title: "登录后查看我的音乐", desc: "你创建的收藏夹、合集和系列会以播放列表的形式出现在这里。", actions: L.btn("登录", "login", { cls: "btn-lamp", icon: "login" }) })}</div>`
         );
+      if (st === "expired")
+        return (
+          top +
+          `<div class="browse-scroll">${L.state("error", { title: "登录已失效", desc: "B 站账户的登录状态已过期，收藏夹暂时无法读取。", actions: L.btn("重新登录", "login", { cls: "btn-lamp", icon: "login" }) + L.btn("重新加载", "retry") })}</div>`
+        );
       if (st === "loading")
         return (
           top +
@@ -281,6 +286,11 @@
         return (
           top +
           `<div class="browse-scroll">${L.state("guest", { title: "登录后查看这个播放列表", desc: "收藏夹、合集和系列来自你的 B 站账户。", actions: L.btn("登录", "login", { cls: "btn-lamp", icon: "login" }) })}</div>`
+        );
+      if (st === "expired")
+        return (
+          top +
+          `<div class="browse-scroll">${L.state("error", { title: "登录已失效", desc: "这个播放列表来自你的 B 站账户，登录状态过期后无法读取。", actions: L.btn("重新登录", "login", { cls: "btn-lamp", icon: "login" }) + L.btn("重新加载", "retry") })}</div>`
         );
 
       let list = p.tracks.map(id => L.anyTrack(id));

@@ -100,6 +100,22 @@
     }),
     T("t27", "晴天娃娃", "c5", 183, 88000, 44),
     T("t28", "最后一班渡轮", "c8", 293, 322000, 120, { q: "lossless" }),
+    T("t29", "把整个夏天装进一台旧收音机里（Live at 海边天台 · 2026 重制版）", "c3", 512, 128400000, 330, {
+      noCover: true,
+      date: "2026-08-02",
+    }),
+    T("t30", "无题（未命名 demo）", "c7", 91, 1200, 262, { noCover: true, noTint: true, date: "2026-11-30" }),
+    T("t31", "长夜漫游指南：从第一班末班车到清晨六点的便利店", "c1", 366, 98765432, 60, {
+      parts: 5,
+      partTitles: [
+        "长夜漫游指南（一）",
+        "长夜漫游指南（二）",
+        "长夜漫游指南（三）",
+        "长夜漫游指南（四）",
+        "长夜漫游指南（五）",
+      ],
+      date: "2026-07-18",
+    }),
   ];
   L.track = id => L.tracks.find(t => t.id === id) || L.tracks[0];
 
@@ -242,7 +258,21 @@
       }),
     ],
   };
-  L.playlist = id => [...L.playlists.created, ...L.playlists.followed].find(p => p.id === id) || L.playlists.created[0];
+  /* 设计验收样本：长标题、无封面、超大播放量、多分P。只在参考图与压测里使用。 */
+  L.stressPlaylist = {
+    id: "pStress",
+    title: "长标题与极端数据（设计验收样本）",
+    n: 3,
+    kind: "fav",
+    pub: "公开",
+    desc: "检查截断、无封面占位、超大播放量与多分P排版。",
+    hue: 30,
+    owner: "我",
+    tracks: ["t29", "t30", "t31"],
+  };
+  L.playlist = id =>
+    [...L.playlists.created, ...L.playlists.followed].find(p => p.id === id) ||
+    (id === "pStress" ? L.stressPlaylist : L.playlists.created[0]);
 
   /* B 站历史（不是「最近常听」） */
   L.history = [

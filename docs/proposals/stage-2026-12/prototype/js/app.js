@@ -26,6 +26,11 @@
     panel: "lyrics",
     partQ: "",
     updateAvail: true,
+    updatePhase: null,
+    proxyApplied: false,
+    keyConflict: false,
+    blocked: false,
+    videoPanel: false,
     locPick: false,
     part: 0,
     video: false,
@@ -95,19 +100,20 @@
   const STATES = {
     discover: ["default", "empty", "loading", "error", "guest"],
     chart: ["default", "empty", "loading", "error", "guest"],
-    library: ["default", "empty", "loading", "error", "guest"],
-    playlist: ["default", "empty", "loading", "error", "guest"],
+    library: ["default", "empty", "loading", "error", "guest", "expired"],
+    playlist: ["default", "empty", "loading", "error", "guest", "expired"],
     track: ["default", "empty", "loading", "error", "guest"],
     local: ["default", "empty", "loading", "error"],
     downloads: ["default", "empty", "loading", "error"],
     search: ["default", "empty", "loading", "error", "guest"],
     queue: ["default", "empty"],
-    follow: ["default", "empty", "loading", "error", "guest"],
+    follow: ["default", "empty", "loading", "error", "guest", "expired"],
     creator: ["default", "empty", "loading", "error", "guest"],
-    history: ["default", "empty", "loading", "error", "guest"],
+    history: ["default", "empty", "loading", "error", "guest", "expired"],
     settings: ["default", "loading", "error", "guest"],
     mini: ["default", "empty"],
     tray: ["default", "empty"],
+    notfound: ["default"],
   };
   const NAV = [
     ["discover", "发现音乐", "compass"],
@@ -251,7 +257,12 @@
   function openMenu(items, anchorEl, label) {
     const win = $("#win").getBoundingClientRect();
     let style = "left:24px;top:24px";
-    if (anchorEl) {
+    if (anchorEl && typeof anchorEl.x === "number") {
+      // 右键菜单：按指针位置开，不依赖锚点元素
+      const left = Math.max(8, Math.min(anchorEl.x - win.left, win.width - 220));
+      const top = Math.max(8, Math.min(anchorEl.y - win.top, win.height - 200));
+      style = `left:${left}px;top:${top}px`;
+    } else if (anchorEl) {
       const r = anchorEl.getBoundingClientRect();
       const left = Math.max(8, Math.min(r.left - win.left, win.width - 220));
       const top = r.bottom - win.top + 6;
@@ -397,6 +408,63 @@
   }
 
   /* ── 动作表 ─────────────────────────────────────────── */
+  /* 更新弹窗的四个阶段：ready / downloading / done / 关闭。 */
+  function updateModal() {
+    const phase = S.updatePhase || "ready";
+    const body =
+      phase === "downloading"
+        ? `<div class="update-prog"><div class="bar"><i style="width:46%"></i></div><span class="num">46%</span></div><p class="modal-desc">正在后台下载，可以继续听歌。</p>`
+        : phase === "done"
+          ? `<p class="modal-desc">下载完成，重启 lili 后安装。</p>`
+          : `<p class="modal-desc">本次更新：下载管理支持按类型筛选；修复了托盘菜单在多显示器下的位置问题。</p>`;
+    const actions =
+      phase === "downloading"
+        ? L.btn("取消", "closeModal", { cls: "btn-ghost" }) + L.btn("模拟下载完成", "updateDone", { cls: "btn-lamp" })
+        : phase === "done"
+          ? L.btn("稍后", "closeModal", { cls: "btn-ghost" }) + L.btn("立即重启", "updateRestart", { cls: "btn-lamp" })
+          : L.btn("稍后", "closeModal", { cls: "btn-ghost" }) +
+            L.btn("下载并安装", "updateGo", { cls: "btn-lamp", icon: "download" });
+    openModal({ title: "lili 2.0.6 可用", body, actions });
+  }
+
+  /* 更新弹窗的四个阶段：ready / downloading / done / 关闭。 */
+  function updateModal() {
+    const phase = S.updatePhase || "ready";
+    const body =
+      phase === "downloading"
+        ? `<div class="update-prog"><div class="bar"><i style="width:46%"></i></div><span class="num">46%</span></div><p class="modal-desc">正在后台下载，可以继续听歌。</p>`
+        : phase === "done"
+          ? `<p class="modal-desc">下载完成，重启 lili 后安装。</p>`
+          : `<p class="modal-desc">本次更新：下载管理支持按类型筛选；修复了托盘菜单在多显示器下的位置问题。</p>`;
+    const actions =
+      phase === "downloading"
+        ? L.btn("取消", "closeModal", { cls: "btn-ghost" }) + L.btn("模拟下载完成", "updateDone", { cls: "btn-lamp" })
+        : phase === "done"
+          ? L.btn("稍后", "closeModal", { cls: "btn-ghost" }) + L.btn("立即重启", "updateRestart", { cls: "btn-lamp" })
+          : L.btn("稍后", "closeModal", { cls: "btn-ghost" }) +
+            L.btn("下载并安装", "updateGo", { cls: "btn-lamp", icon: "download" });
+    openModal({ title: "lili 2.0.6 可用", body, actions });
+  }
+
+  /* 更新弹窗的四个阶段：ready / downloading / done / 关闭。 */
+  function updateModal() {
+    const phase = S.updatePhase || "ready";
+    const body =
+      phase === "downloading"
+        ? `<div class="update-prog"><div class="bar"><i style="width:46%"></i></div><span class="num">46%</span></div><p class="modal-desc">正在后台下载，可以继续听歌。</p>`
+        : phase === "done"
+          ? `<p class="modal-desc">下载完成，重启 lili 后安装。</p>`
+          : `<p class="modal-desc">本次更新：下载管理支持按类型筛选；修复了托盘菜单在多显示器下的位置问题。</p>`;
+    const actions =
+      phase === "downloading"
+        ? L.btn("取消", "closeModal", { cls: "btn-ghost" }) + L.btn("模拟下载完成", "updateDone", { cls: "btn-lamp" })
+        : phase === "done"
+          ? L.btn("稍后", "closeModal", { cls: "btn-ghost" }) + L.btn("立即重启", "updateRestart", { cls: "btn-lamp" })
+          : L.btn("稍后", "closeModal", { cls: "btn-ghost" }) +
+            L.btn("下载并安装", "updateGo", { cls: "btn-lamp", icon: "download" });
+    openModal({ title: "lili 2.0.6 可用", body, actions });
+  }
+
   const A = {
     noop() {},
     back() {
@@ -669,18 +737,26 @@
       toast(id ? `已在浏览器打开 ${tr(id).bv}` : "已在浏览器打开 B 站链接");
     },
     update() {
-      openModal({
-        title: "lili 2.0.6 可用",
-        desc: "本次更新：下载管理支持按类型筛选；修复了托盘菜单在多显示器下的位置问题。",
-        actions:
-          L.btn("稍后", "closeModal", { cls: "btn-ghost" }) +
-          L.btn("下载并安装", "updateGo", { cls: "btn-lamp", icon: "download" }),
-      });
+      S.updatePhase = "ready";
+      updateModal();
     },
     updateGo() {
+      S.updatePhase = "downloading";
+      updateModal();
+    },
+    updateDone() {
+      S.updatePhase = "done";
+      updateModal();
+    },
+    updateRestart() {
+      S.updatePhase = null;
       S.updateAvail = false;
       closeOverlay();
-      toast("正在后台下载更新，安装将在下次启动时生效");
+      toast("更新将在下次启动时安装");
+      render();
+    },
+    videoPanel() {
+      S.videoPanel = !S.videoPanel;
       render();
     },
     copyBv(el) {
@@ -746,10 +822,20 @@
       const p = L.playlist(el.dataset.id);
       closeOverlay();
       const rows = p.tracks.map(id => tr(id));
+      const item = t =>
+        `<button class="fav-item" role="checkbox" aria-checked="true" data-act="favPick"><span class="box">${ic("check")}</span>${L.cover(t)}<span class="n">${esc(t.t)}</span><span class="sec-count">${t.parts > 1 ? `${t.parts} 个分P` : ""}</span></button>` +
+        (t.parts > 1
+          ? `<div class="fav-sub">${t.partTitles
+              .map(
+                (x, i) =>
+                  `<button class="fav-sub-item" role="checkbox" aria-checked="true" data-act="favPick"><span class="box">${ic("check")}</span><span>第 ${i + 1} 集 · ${esc(x)}</span></button>`,
+              )
+              .join("")}</div>`
+          : "");
       openModal({
         title: el.dataset.act === "plBatchVideo" ? "下载全部视频" : "批量下载音频",
-        desc: `选择「${esc(p.title)}」中要下载的曲目。`,
-        body: `<div class="fav-pick" role="group">${rows.map(t => `<button class="fav-item" role="checkbox" aria-checked="true" data-act="favPick"><span class="box">${ic("check")}</span>${L.cover(t)}<span class="n">${esc(t.t)}</span><span class="sec-count">${t.parts > 1 ? `${t.parts} 个分P` : ""}</span></button>`).join("")}</div>
+        desc: `选择「${esc(p.title)}」中要下载的曲目；多分P曲目可逐集勾选。`,
+        body: `<div class="fav-pick" role="group">${rows.map(item).join("")}</div>
           <div class="page-actions" style="margin-top:10px">${L.btn("全选", "batchAll", { cls: "btn-sm btn-ghost" })}${L.btn("反选", "batchInv", { cls: "btn-sm btn-ghost" })}</div>`,
         actions:
           L.btn("取消", "closeModal", { cls: "btn-ghost" }) +
@@ -1286,7 +1372,9 @@
       toast("已打开系统目录选择器");
     },
     keyEdit(el) {
-      S.keyEdit = S.keyEdit ? null : el.closest("tr").querySelector("td").textContent;
+      const name = el.closest("tr").querySelector("td").textContent;
+      S.keyEdit = S.keyEdit === name ? null : name;
+      S.keyConflict = false;
       render();
     },
     keysReset() {
@@ -1303,10 +1391,14 @@
       toast(L.toastText.importCfg());
     },
     proxyRevert() {
+      S.proxyApplied = false;
       toast("已撤销未应用的修改");
+      render();
     },
     proxyApply() {
+      S.proxyApplied = true;
       toast(L.toastText.proxyApplied());
+      render();
     },
     /* 账户 / 系统 */
     login: openLogin,
@@ -1688,6 +1780,17 @@
     $("#win").addEventListener("click", onClick);
     $("#win").addEventListener("dblclick", onDbl);
     $("#win").addEventListener("input", onInput);
+    $("#browse").addEventListener("contextmenu", e => {
+      const row = e.target.closest("[data-preview]");
+      if (!row) return;
+      e.preventDefault();
+      const kind = row.classList.contains("is-invalid")
+        ? "invalid"
+        : row.dataset.id.startsWith("l")
+          ? "local"
+          : "online";
+      trackMenu(row.dataset.preview, kind, { x: e.clientX, y: e.clientY }, row.dataset.own === "1");
+    });
     $("#win").addEventListener("focusin", e => {
       if (e.target.id === "q") searchPop(e.target.value);
     });
