@@ -1,0 +1,243 @@
+/* stylelint-disable no-descending-specificity -- 页面样式按原型顺序抄写，保持逐条可核对。 */
+
+/** S3 页面 A 组：发现 / 榜单 / 我的音乐 / 播放列表 / 曲目详情。 */
+
+.lili-theme-stage .stage-page {
+  height: 100%;
+  padding: 4px 32px 40px;
+  overflow: auto;
+  scrollbar-color: var(--ink-4) transparent;
+  scrollbar-width: thin;
+}
+
+.lili-theme-stage .hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 220px;
+  align-items: end;
+  gap: 32px;
+  padding: 24px;
+  overflow: hidden;
+  border-radius: 12px;
+  background:
+    radial-gradient(110% 130% at 0% 0%, rgb(var(--hero-a) / 50%), transparent 60%),
+    linear-gradient(160deg, var(--ink-2), var(--ink-1));
+}
+
+.lili-theme-stage .hero .cover {
+  border-radius: 10px;
+  box-shadow: var(--shadow-hero);
+}
+
+.lili-theme-stage .hero-tag {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.lili-theme-stage .hero-title {
+  margin-top: 12px;
+  font: 600 34px/1.2 var(--serif);
+}
+
+.lili-theme-stage .hero-by {
+  margin-top: 8px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .hero-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lili-theme-stage .load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.lili-theme-stage .pl-head {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr);
+  align-items: end;
+  gap: 28px;
+  padding: 8px 0 20px;
+}
+
+.lili-theme-stage .pl-head .cover {
+  border-radius: 10px;
+  box-shadow: var(--shadow-playlist);
+}
+
+.lili-theme-stage .pl-title {
+  font: 600 30px/1.25 var(--serif);
+}
+
+.lili-theme-stage .pl-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .pl-desc {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  color: var(--paper-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lili-theme-stage .pl-desc.open {
+  display: block;
+}
+
+.lili-theme-stage .pl-cover-wrap {
+  position: relative;
+}
+
+.lili-theme-stage .pl-cover-edit {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: var(--cover-edit);
+  color: var(--paper);
+  font-size: 12px;
+  opacity: 0;
+  place-items: center;
+  transition: opacity var(--t-fast);
+}
+
+.lili-theme-stage .pl-cover-wrap:hover .pl-cover-edit {
+  opacity: 1;
+}
+
+.lili-theme-stage .inline-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.lili-theme-stage .td-head {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  align-items: end;
+  gap: 28px;
+  padding: 8px 0 20px;
+}
+
+.lili-theme-stage .td-cover {
+  position: relative;
+  width: 200px;
+}
+
+.lili-theme-stage .td-cover .cover {
+  border-radius: 10px;
+}
+
+.lili-theme-stage .td-cover .play {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  place-items: center;
+}
+
+.lili-theme-stage .td-cover .cover-dur {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--stage-chip);
+  font-size: 11px;
+}
+
+.lili-theme-stage .td-desc {
+  margin-top: 12px;
+  color: var(--paper-2);
+  white-space: pre-line;
+}
+
+.lili-theme-stage .td-desc.fold {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+}
+
+.lili-theme-stage .stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 20px 0 4px;
+}
+
+.lili-theme-stage .stat {
+  min-width: 64px;
+}
+
+.lili-theme-stage .stat b {
+  display: block;
+  font: 600 20px/1.2 var(--sans);
+}
+
+.lili-theme-stage .stat span {
+  color: var(--paper-3);
+  font-size: 11px;
+}
+
+.lili-theme-stage .kv {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px 16px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .kv dt {
+  color: var(--paper-3);
+}
+
+.lili-theme-stage .kv dd {
+  margin: 0;
+}
+
+.lili-theme-stage .parts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lili-theme-stage .parts .part-row {
+  grid-template-columns: 36px minmax(0, 1fr) 56px;
+  height: 48px;
+  padding: 0 12px;
+}
+
+.lili-theme-stage .page-tools .count {
+  margin-left: auto;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .sec-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.lili-theme-stage .sec-count {
+  color: var(--paper-3);
+  font-size: 12px;
+}

@@ -12,6 +12,8 @@ export interface StageTrack {
   seed?: number;
   /** 秒。 */
   duration: number;
+  /** 播放量；榜单列使用。 */
+  playCount?: number;
   /** 分P 数量；>1 时行副标题追加「N 个分P」。 */
   parts?: number;
   src?: "online" | "local";

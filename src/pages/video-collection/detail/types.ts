@@ -88,6 +88,8 @@ export interface CollectionDetailConfig<TMedia, TInfo> {
 
   /** 清理失效（仅自建收藏夹）。 */
   clearInvalid?: () => Promise<void>;
+  /** 删除播放列表（仅自建收藏夹）。 */
+  deletePlaylist?: () => Promise<void>;
 
   /**
    * 右键菜单项。收藏夹的「移动 / 取消收藏」与合集的六件套是数据源语义差异，

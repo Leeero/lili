@@ -1,39 +1,80 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
-import { countDownloadStatuses } from "@/features/downloads/model";
-import { useLibraryFixtureData } from "@/features/library/fixture";
+import type { LibraryTile } from "@/features/library/model";
+
 import { buildLibraryTileGroups, filterVisibleFavorites } from "@/features/library/grouping";
-import { LibraryView } from "@/features/library/library-view";
-import { buildLibraryOverviewLines, type LibraryTile } from "@/features/library/model";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
 import { loadAllPlaylistTracks, type PlaylistTrackSource } from "@/features/playlist/load-tracks";
-import SegmentNav from "@/layout/topbar/segment-nav";
-import { useRouteSegments } from "@/layout/use-route-segments";
+import { hueFromString } from "@/features/stage/hue";
 import { useFavoritesStore } from "@/store/favorite";
 import { openLoginModal } from "@/store/login-modal";
 import { useSettings } from "@/store/settings";
 import { useUser } from "@/store/user";
-import { AnnotationBand } from "@/ui/patterns/annotation-band";
-import { PageState } from "@/ui/states/page-state";
+import { StageCover } from "@/ui/stage/cover";
+import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageIcon } from "@/ui/stage/icons";
+import { StageButton, StageTabs } from "@/ui/stage/primitives";
 
-/** 设置里音质档位的展示文案（与 system-settings 的 SelectItem 一致）。 */
-const QUALITY_LABELS: Record<string, string> = {
-  auto: "自动",
-  lossless: "无损优先",
-  high: "高品质",
-  medium: "中等",
-  low: "低品质",
-};
-
-/** LibraryTile.source → 曲目加载器支持的来源；本地目录没有远程加载器。 */
 const TRACK_SOURCES = new Set<PlaylistTrackSource>(["favorite-folder", "season", "series"]);
 
+const LibraryTileCard = ({
+  tile,
+  pending,
+  onOpen,
+  onPlay,
+}: {
+  tile: LibraryTile;
+  pending: boolean;
+  onOpen: () => void;
+  onPlay: () => void;
+}) => (
+  <div
+    className="tile"
+    role="button"
+    tabIndex={0}
+    data-id={tile.key}
+    aria-label={`${tile.title}，${tile.badge}`}
+    onClick={onOpen}
+    onKeyDown={event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onOpen();
+      }
+    }}
+  >
+    <div className="tile-cover">
+      <StageCover
+        src={tile.cover}
+        alt={tile.title}
+        hue={hueFromString(tile.key || tile.title)}
+        seed={hueFromString(tile.key || tile.title) % 4}
+      />
+      <button
+        type="button"
+        className="tile-play"
+        aria-label={`播放 ${tile.title}`}
+        disabled={pending}
+        onClick={event => {
+          event.stopPropagation();
+          onPlay();
+        }}
+      >
+        <StageIcon name="play" size={16} />
+      </button>
+    </div>
+    <div className="tile-title">{tile.title}</div>
+    <div className="tile-sub">
+      {tile.badge}
+      {tile.meta ? ` · ${tile.meta}` : ""}
+    </div>
+  </div>
+);
+
 const Library = () => {
-  const fixture = useLibraryFixtureData();
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const tabParam = searchParams.get("tab");
-  const libraryTab = tabParam === "followed" ? "followed" : "created";
+  const tab = searchParams.get("tab") === "followed" ? "followed" : "created";
   const user = useUser(state => state.user);
   const createdFavorites = useFavoritesStore(state => state.createdFavorites);
   const collectedFavorites = useFavoritesStore(state => state.collectedFavorites);
@@ -42,15 +83,9 @@ const Library = () => {
   const updateCollectedFavorites = useFavoritesStore(state => state.updateCollectedFavorites);
   const updateSeasonSeries = useFavoritesStore(state => state.updateSeasonSeries);
   const hiddenLibraryKeys = useSettings(state => state.hiddenLibraryKeys);
-  const audioQuality = useSettings(state => state.audioQuality);
-  const navigate = useNavigate();
-  const { segments: librarySegments, activeKey: libraryActiveKey } = useRouteSegments();
-  const libraryTabs =
-    librarySegments.length > 0 ? <SegmentNav segments={librarySegments} activeKey={libraryActiveKey} /> : null;
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [bulkPending, setBulkPending] = useState(false);
-  const [downloadCounts, setDownloadCounts] = useState<{ done: number; active: number }>();
 
   const refresh = useCallback(async () => {
     if (!user?.mid) return;
@@ -70,29 +105,9 @@ const Library = () => {
   }, [updateCollectedFavorites, updateCreatedFavorites, updateSeasonSeries, user?.mid]);
 
   useEffect(() => {
-    if (fixture) return; // 夹具模式不触网：比对需要确定性。
     void refresh();
-  }, [fixture, refresh]);
+  }, [refresh]);
 
-  useEffect(() => {
-    if (fixture) return;
-    let cancelled = false;
-    void window.electron
-      .getMediaDownloadTaskList()
-      .then(list => {
-        if (cancelled) return;
-        const counts = countDownloadStatuses(list);
-        setDownloadCounts({ done: counts.completed, active: counts.waiting + counts.downloading + counts.processing });
-      })
-      .catch(() => {
-        /* 下载统计拿不到时概览面板少一行，不阻塞页面。 */
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [fixture]);
-
-  /** 把一组瓦片的曲目全部加载完（收藏族）。加载失败返回空数组。 */
   const loadTilesTracks = useCallback(async (tiles: LibraryTile[]) => {
     const remote = tiles.filter(tile => tile.source !== "local-dir" && TRACK_SOURCES.has(tile.source));
     const results = await Promise.allSettled(
@@ -107,8 +122,6 @@ const Library = () => {
       try {
         const tracks = await loadTilesTracks(tiles);
         if (!tracks.length) return;
-        // 随机播放 = 以乱序一次性入列播放；不改全局播放模式
-        //（那会改变用户已选的循环 / 单曲偏好，超出「这次点一下」的语义）。
         const items = shuffle ? [...tracks].sort(() => Math.random() - 0.5) : tracks;
         await executePlaylistBulkAction("play-all", items);
       } finally {
@@ -118,158 +131,138 @@ const Library = () => {
     [loadTilesTracks],
   );
 
-  const onTileAction = useCallback(async (tile: LibraryTile, actionKey: string) => {
-    // 「入队」在播放列表这一层是批量能力（add-all）；「下一首 / 收藏 / 下载音频」
-    // 是单曲能力，落点在详情页与行内上下文（features/track/actions），
-    // 瓦片层不重复接线 —— 见施工矩阵 01 的能力对齐表。
-    if (actionKey !== "play" && actionKey !== "queue-add") return;
-    if (tile.source === "local-dir" || !tile.favorite) return;
-    const action: "play-all" | "add-all" = actionKey === "play" ? "play-all" : "add-all";
-    setBulkPending(true);
-    try {
-      const tracks = await loadAllPlaylistTracks(tile.source as PlaylistTrackSource, String(tile.favorite.id));
-      await executePlaylistBulkAction(action, tracks);
-    } finally {
-      setBulkPending(false);
-    }
-  }, []);
-
-  if (fixture) {
-    const { created, collected, demoActionKeys, overview } = fixture;
-    const total = created.length + collected.length;
-
-    return (
-      <>
-        <LibraryView
-          lead={`${total} 个播放列表 · ${overview.tracks} 首 · 我创建 ${created.length} / 我收藏 ${collected.length}`}
-          tabs={libraryTabs}
-          overviewLines={buildLibraryOverviewLines({
-            createdCount: created.length,
-            collectedCount: collected.length,
-            qualityLabel: overview.qualityLabel,
-            localDirs: overview.localDirs,
-            localFiles: overview.localFiles,
-            tracks: overview.tracks,
-            downloadsDone: overview.downloadsDone,
-            downloadsActive: overview.downloadsActive,
-          })}
-          createdTiles={created}
-          followedTiles={collected}
-          demoActionKeys={searchParams.get("preview") === "4188" ? [] : demoActionKeys}
-          onTilePress={() => {
-            /* 夹具模式下不跳转：比对需要画面稳定。 */
-          }}
-          onTileAction={() => {
-            /* 夹具模式下不触网。 */
-          }}
-          onPlayAll={() => undefined}
-          onShuffleAll={() => undefined}
-        />
-        {searchParams.get("preview") !== "4188" && (
-          <AnnotationBand anchor="low">
-            悬停或选中瓦片：玻璃操作带直接露出 5 个主操作（播放 / 下一首 / 入队 / 收藏 /
-            下载音频），其余进入右键菜单——每个 Track 的 8 项能力都有落点。
-          </AnnotationBand>
-        )}
-      </>
-    );
-  }
-
-  // 未登录降级：收藏夹 / 合集需登录态，直接落到登录引导。
-  // 本地目录在侧栏「本地音乐」有独立入口，不在库页重复展示。
   if (!user?.isLogin) {
     return (
-      <PageState
-        kind="empty"
-        title="登录后查看我的收藏"
-        description="收藏内容同步自当前 B 站账号"
-        actionLabel="去登录"
-        onAction={openLoginModal}
-      />
+      <div className="stage-page">
+        <StageState
+          kind="guest"
+          title="登录后查看我的音乐"
+          desc="你创建的收藏夹、合集和系列会以播放列表的形式出现在这里。"
+          actions={
+            <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
+              登录
+            </StageButton>
+          }
+        />
+      </div>
     );
   }
 
-  // 两组拆分与显隐过滤的真源在 features/library/grouping —— 设置页的
-  // 「我的音乐显示」共用同一份，设置里列出的条目就是这里能出现的瓦片。
-  const visibleCreatedFavorites = filterVisibleFavorites(createdFavorites, hiddenLibraryKeys ?? []);
-  const visibleCollectedFavorites = filterVisibleFavorites(collectedFavorites, hiddenLibraryKeys ?? []);
-  const visibleSeasonSeries = filterVisibleFavorites(seasonSeries, hiddenLibraryKeys ?? []);
-  const groups = buildLibraryTileGroups(visibleCreatedFavorites, visibleCollectedFavorites, visibleSeasonSeries, []);
-  const createdTiles: LibraryTile[] = groups.created;
-  const followedTiles = groups.followed;
-  const allFavorites = [...visibleCreatedFavorites, ...visibleCollectedFavorites, ...visibleSeasonSeries];
-  const trackTotal = allFavorites.reduce((sum, item) => sum + (item.trackCount ?? 0), 0);
-  const hasTrackCounts = allFavorites.some(item => item.trackCount !== undefined);
+  const visibleCreated = filterVisibleFavorites(createdFavorites, hiddenLibraryKeys ?? []);
+  const visibleCollected = filterVisibleFavorites(collectedFavorites, hiddenLibraryKeys ?? []);
+  const visibleSeasons = filterVisibleFavorites(seasonSeries, hiddenLibraryKeys ?? []);
+  const groups = buildLibraryTileGroups(visibleCreated, visibleCollected, visibleSeasons, []);
+  const created = groups.created;
+  const followed = groups.followed;
+  const hiddenCount =
+    createdFavorites.length + collectedFavorites.length + seasonSeries.length - (created.length + followed.length);
+  const visibleTiles = tab === "created" ? created : followed;
+  const otherTab = tab === "created" ? "followed" : "created";
 
-  const overviewLines = buildLibraryOverviewLines({
-    createdCount: visibleCreatedFavorites.length + visibleSeasonSeries.length,
-    collectedCount: visibleCollectedFavorites.length,
-    qualityLabel: QUALITY_LABELS[audioQuality] ?? audioQuality,
-    localDirs: undefined,
-    tracks: hasTrackCounts ? trackTotal : undefined,
-    downloadsDone: downloadCounts?.done,
-    downloadsActive: downloadCounts?.active,
-  });
+  const head = (
+    <StagePageHead
+      title="我的音乐"
+      sub={`${created.length + followed.length} 个播放列表 · 本地音乐与下载在左轨单独进入`}
+      actions={
+        <>
+          <StageButton
+            variant="lamp"
+            icon="play"
+            disabled={bulkPending || !visibleTiles.length}
+            onClick={() => void playTiles(visibleTiles, false)}
+          >
+            全部播放
+          </StageButton>
+          <StageButton
+            icon="shuffle"
+            disabled={bulkPending || !visibleTiles.length}
+            onClick={() => void playTiles(visibleTiles, true)}
+          >
+            随机播放
+          </StageButton>
+          <span className="sp" />
+          <StageButton size="sm" variant="ghost" icon="refresh" onClick={() => void refresh()}>
+            刷新数据
+          </StageButton>
+        </>
+      }
+    />
+  );
 
-  const hasAnyTiles = createdTiles.length + followedTiles.length > 0;
-  // 工具条动作作用于当前 tab 的列表：在「我追的」上点全部播放，不能去播「我创建的」。
-  const activeTiles = libraryTab === "created" ? createdTiles : followedTiles;
-  const otherTab = libraryTab === "created" ? "followed" : "created";
-  const emptyState =
-    activeTiles.length === 0 ? (
-      <PageState
-        kind="empty"
-        title="当前分类暂无内容"
-        description="另一个分类里还有内容"
-        actionLabel={otherTab === "created" ? "查看我创建的" : "查看我追的"}
-        onAction={() => navigate(`/library?tab=${otherTab}`)}
-      />
-    ) : undefined;
-  // 收藏内容还在、只是被设置全部隐去：与「确实没有收藏」是两种状态，
-  // 给同一句「暂无收藏内容」会把人指向错误的方向（去 B 站收藏更多）。
-  const allHidden = createdFavorites.length + collectedFavorites.length + seasonSeries.length > 0 && !hasAnyTiles;
+  const tabs = (
+    <StageTabs
+      items={[
+        { key: "created", label: "我创建的", count: created.length },
+        { key: "followed", label: "我追的", count: followed.length },
+      ]}
+      active={tab}
+      onChange={key => navigate(`/library?tab=${key}`)}
+      label="我的音乐分类"
+    />
+  );
 
   return (
-    <>
-      {loading && !hasAnyTiles ? (
-        <PageState kind="loading" className="min-h-[320px]" />
+    <div className="stage-page">
+      {head}
+      {tabs}
+      {loading && !visibleTiles.length ? (
+        <StageSkeleton kind="tiles" />
       ) : loadError ? (
-        <PageState kind="error" actionLabel="重新加载" onAction={() => void refresh()} />
-      ) : allHidden ? (
-        <PageState
-          kind="empty"
-          title="收藏内容已全部隐藏"
-          description="在「设置 · 常规 · 我的音乐显示」里重新勾选要展示的条目"
-          actionLabel="去设置"
-          onAction={() => navigate("/settings?tab=general")}
+        <StageState
+          kind="error"
+          title="音乐库加载失败"
+          desc="没能读取你的收藏夹。登录状态可能已失效。"
+          actions={
+            <>
+              <StageButton variant="lamp" icon="refresh" onClick={() => void refresh()}>
+                重新加载
+              </StageButton>
+              <StageButton icon="login" onClick={openLoginModal}>
+                重新登录
+              </StageButton>
+            </>
+          }
         />
-      ) : !hasAnyTiles ? (
-        <PageState kind="empty" title="暂无收藏内容" description="在 B 站创建或收藏的播放列表会显示在这里" />
+      ) : !visibleTiles.length ? (
+        <StageState
+          kind="empty"
+          icon="library"
+          title={tab === "created" ? "还没有创建播放列表" : "还没有追别人的播放列表"}
+          desc={
+            tab === "created"
+              ? "在 B 站收藏曲目时会自动进入默认收藏夹。也可以在播放列表详情里新建。"
+              : "在别人的收藏夹或合集页点「收藏」，它就会出现在这里。"
+          }
+          actions={
+            <>
+              <StageButton variant="lamp" onClick={() => navigate(`/library?tab=${otherTab}`)}>
+                去看「{otherTab === "created" ? "我创建的" : "我追的"}」
+              </StageButton>
+              <StageButton onClick={() => navigate("/")}>去发现音乐</StageButton>
+            </>
+          }
+        />
       ) : (
         <>
-          <LibraryView
-            // lead 保留曲目总数与创建/追的拆分；概览卡片已移除，这里不再有重复来源。
-            lead={
-              hasTrackCounts
-                ? `${trackTotal} 首 · 我创建 ${visibleCreatedFavorites.length + visibleSeasonSeries.length} / 我追 ${visibleCollectedFavorites.length}`
-                : `我创建 ${visibleCreatedFavorites.length + visibleSeasonSeries.length} / 我追 ${visibleCollectedFavorites.length}`
-            }
-            tabs={libraryTabs}
-            overviewLines={overviewLines}
-            createdTiles={libraryTab === "created" ? createdTiles : []}
-            followedTiles={libraryTab === "followed" ? followedTiles : []}
-            demoActionKeys={[]}
-            onTilePress={tile => navigate(tile.href)}
-            onTileAction={(tile, key) => void onTileAction(tile, key)}
-            onPlayAll={() => void playTiles(activeTiles, false)}
-            onShuffleAll={() => void playTiles(activeTiles, true)}
-            bulkPending={bulkPending}
-            emptyState={emptyState}
-            compact
-          />
+          <div className="tiles">
+            {visibleTiles.map(tile => (
+              <LibraryTileCard
+                key={tile.key}
+                tile={tile}
+                pending={bulkPending}
+                onOpen={() => navigate(tile.href)}
+                onPlay={() => void playTiles([tile], false)}
+              />
+            ))}
+          </div>
+          {hiddenCount > 0 && (
+            <p className="sec-count" style={{ marginTop: 20 }}>
+              已隐藏 {hiddenCount} 个播放列表 · 在「设置 → 常规 → 我的音乐显示」中恢复
+            </p>
+          )}
         </>
       )}
-    </>
+    </div>
   );
 };
 

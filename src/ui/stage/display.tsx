@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, MouseEvent, ReactNode } from "react";
 
 import classNames from "classnames";
 
@@ -14,7 +14,7 @@ export interface StageRowColumn {
   key?: string;
   width?: number;
   className?: string;
-  node: ReactNode;
+  node: ReactNode | ((track: StageTrack) => ReactNode);
 }
 
 interface StageRowProps {
@@ -33,8 +33,15 @@ interface StageRowProps {
   sub?: ReactNode;
   duration?: ReactNode;
   columns?: readonly StageRowColumn[];
+  /** 榜单名次：前 3 名用灯黄衬线数字。 */
+  rank?: boolean;
   onPlay?: (track: StageTrack) => void;
-  onAction?: (action: "next" | "enqueue" | "favorite" | "download" | "menu", track: StageTrack) => void;
+  onDoubleClick?: (track: StageTrack) => void;
+  onAction?: (
+    action: "next" | "enqueue" | "favorite" | "download" | "menu",
+    track: StageTrack,
+    event?: MouseEvent<HTMLButtonElement>,
+  ) => void;
 }
 
 const NOOP = () => undefined;
@@ -68,7 +75,9 @@ export const StageRow = ({
   sub,
   duration,
   columns = EMPTY_COLUMNS,
+  rank = false,
   onPlay = NOOP,
+  onDoubleClick,
   onAction = NOOP,
 }: StageRowProps) => {
   const isInvalid = invalid || Boolean(track.invalid);
@@ -86,6 +95,7 @@ export const StageRow = ({
       className={classNames("row", isCurrent && "is-current", isInvalid && "is-invalid")}
       data-id={track.id}
       style={columnsStyle}
+      onDoubleClick={onDoubleClick ? () => onDoubleClick(track) : undefined}
     >
       <div className="row-lead">
         {isCurrent ? (
@@ -95,7 +105,9 @@ export const StageRow = ({
             <i />
           </span>
         ) : (
-          <span className="row-idx num">{isInvalid ? "—" : (index ?? "")}</span>
+          <span className={classNames(rank ? "rank" : "row-idx", rank ? index != null && index <= 3 && "top" : "num")}>
+            {isInvalid ? "—" : (index ?? "")}
+          </span>
         )}
         {!isInvalid && (
           <button
@@ -133,13 +145,13 @@ export const StageRow = ({
           className={classNames("row-col", column.className)}
           style={column.width ? { width: column.width } : undefined}
         >
-          {column.node}
+          {typeof column.node === "function" ? column.node(track) : column.node}
         </div>
       ))}
       {actions && (
         <div className="row-actions">
           {isInvalid ? (
-            <StageIconButton icon="more" label="更多" size={16} onClick={() => onAction("menu", track)} />
+            <StageIconButton icon="more" label="更多" size={16} onClick={event => onAction("menu", track, event)} />
           ) : (
             <>
               <StageIconButton icon="next" label="下一首播放" size={16} onClick={() => onAction("next", track)} />
@@ -160,7 +172,7 @@ export const StageRow = ({
                   onClick={() => onAction("download", track)}
                 />
               )}
-              <StageIconButton icon="more" label="更多" size={16} onClick={() => onAction("menu", track)} />
+              <StageIconButton icon="more" label="更多" size={16} onClick={event => onAction("menu", track, event)} />
             </>
           )}
         </div>

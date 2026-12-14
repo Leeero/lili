@@ -1,4 +1,4 @@
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { addToast, useDisclosure } from "@heroui/react";
 
@@ -9,6 +9,7 @@ import { CollectionType } from "@/common/constants/collection";
 import { getAllFavTracks } from "@/common/utils/fav";
 import FavoritesEditModal from "@/components/favorites-edit-modal";
 import { executeTrackAction } from "@/features/track/actions";
+import { postFavFolderDel } from "@/service/fav-folder-del";
 import { postFavFolderFav } from "@/service/fav-folder-fav";
 import { getFavFolderInfo, type FavFolderInfoData } from "@/service/fav-folder-info";
 import { postFavFolderUnfav } from "@/service/fav-folder-unfav";
@@ -32,6 +33,7 @@ import { getContextMenus } from "./menu";
  */
 const Favorites = () => {
   const { id: favFolderId } = useParams();
+  const navigate = useNavigate();
   const userMid = useUser(state => state.user?.mid);
   const addCollectedFavorite = useFavoritesStore(state => state.addCollectedFavorite);
   const rmCollectedFavorite = useFavoritesStore(state => state.rmCollectedFavorite);
@@ -137,6 +139,15 @@ const Favorites = () => {
             ),
           }
         : undefined;
+    },
+
+    deletePlaylist: async () => {
+      if (!favFolderId) return;
+      const res = await postFavFolderDel({ media_ids: favFolderId });
+      if (res.code === 0) {
+        useFavoritesStore.getState().rmCreatedFavorite(Number(favFolderId));
+        navigate("/empty");
+      }
     },
 
     clearInvalid: async () => {

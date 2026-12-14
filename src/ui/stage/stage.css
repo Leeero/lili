@@ -585,6 +585,15 @@
   text-align: right;
 }
 
+.lili-theme-stage .row .rank {
+  color: var(--paper-3);
+  font: 600 15px/1 var(--serif);
+}
+
+.lili-theme-stage .row .rank.top {
+  color: var(--lamp);
+}
+
 .lili-theme-stage .row.is-current .row-title,
 .lili-theme-stage .row.is-current .row-idx {
   color: var(--lamp);

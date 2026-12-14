@@ -56,4 +56,7 @@
   --stage-chip: rgb(11 13 18 / 72%);
   --stage-scan: rgb(255 255 255 / 3%);
   --paper-hover: #fff;
+  --shadow-hero: 0 22px 50px rgb(0 0 0 / 50%);
+  --shadow-playlist: 0 18px 44px rgb(0 0 0 / 45%);
+  --cover-edit: rgb(11 13 18 / 60%);
 }

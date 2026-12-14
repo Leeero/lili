@@ -2,6 +2,7 @@
 @import "./ui/tokens/index.css";
 @import "./ui/stage/stage.css";
 @import "./layout/stage/stage-shell.css";
+@import "./pages/stage-pages.css";
 @import "./features/discover/discover-4188.css";
 @import "./features/player/queue-4188.css";
 @import "./features/assets/assets-4188.css";

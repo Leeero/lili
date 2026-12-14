@@ -64,7 +64,7 @@ export const StageSearch = () => {
     const keyword = normalizeSearchKeyword(raw);
     addHistory(keyword);
     setOpen(false);
-    if (location.pathname === "/local-music") {
+    if (location.pathname === "/local-music" || location.pathname.startsWith("/collection/")) {
       const params = new URLSearchParams(location.search);
       params.set("key", keyword);
       navigate(`${location.pathname}?${params.toString()}`);
