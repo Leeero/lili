@@ -1,0 +1,1009 @@
+/* stylelint-disable no-descending-specificity -- 组件按原型顺序抄写，交互态紧跟基础规则，保持与设计稿逐条可核对。 */
+
+/**
+ * 「场灯」基础组件。
+ *
+ * 选择器全部限定在 `.lili-theme-stage` 下，迁移期与 4188 页面并存。
+ * 类名与原型逐字一致（`.btn` / `.row` / `.tag`…），这样 DOM 合同测试
+ * 与逐件比对都直接对照 docs/proposals/stage-2026-12/prototype。
+ * 本文件不允许字面色值：颜色一律来自 src/ui/tokens/stage/palette.css。
+ */
+
+.lili-theme-stage {
+  color: var(--paper);
+  font: var(--type-body-size) / var(--type-body-leading) var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.lili-theme-stage *,
+.lili-theme-stage *::before,
+.lili-theme-stage *::after {
+  box-sizing: border-box;
+}
+
+.lili-theme-stage button,
+.lili-theme-stage input,
+.lili-theme-stage select {
+  color: inherit;
+  font: inherit;
+}
+
+.lili-theme-stage button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lili-theme-stage a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.lili-theme-stage h1,
+.lili-theme-stage h2,
+.lili-theme-stage h3,
+.lili-theme-stage h4,
+.lili-theme-stage p {
+  margin: 0;
+  font-weight: inherit;
+}
+
+.lili-theme-stage :focus-visible {
+  outline: 2px solid var(--lamp);
+  outline-offset: 2px;
+}
+
+.lili-theme-stage .ic {
+  display: inline-flex;
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.lili-theme-stage .ic svg {
+  width: 100%;
+  height: 100%;
+}
+
+.lili-theme-stage .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.lili-theme-stage .sp {
+  flex: 1;
+}
+
+.lili-theme-stage .link {
+  color: inherit;
+}
+
+.lili-theme-stage .link:hover {
+  color: var(--lamp);
+}
+
+/* ── 按钮 ─────────────────────────────────────────────── */
+.lili-theme-stage .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--r-ctl);
+  background: var(--ink-3);
+  color: var(--paper);
+  font-size: 13px;
+  white-space: nowrap;
+  transition: background var(--t-fast);
+}
+
+.lili-theme-stage .btn:hover {
+  background: var(--ink-4);
+}
+
+.lili-theme-stage .btn-lamp {
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  font-weight: 600;
+}
+
+.lili-theme-stage .btn-lamp:hover {
+  background: var(--lamp-hover);
+}
+
+.lili-theme-stage .btn-ghost {
+  background: transparent;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .btn-ghost:hover {
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.lili-theme-stage .btn-danger {
+  background: transparent;
+  color: var(--cinnabar);
+}
+
+.lili-theme-stage .btn-danger:hover {
+  background: var(--cinnabar-soft);
+}
+
+.lili-theme-stage .btn-icon {
+  justify-content: center;
+  width: 34px;
+  padding: 0;
+}
+
+.lili-theme-stage .btn-sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.lili-theme-stage .btn-round {
+  border-radius: 50%;
+}
+
+.lili-theme-stage .btn[disabled] {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.lili-theme-stage .ib {
+  display: grid;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  color: var(--paper-2);
+  place-items: center;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+
+.lili-theme-stage .ib:hover {
+  background: var(--ink-4);
+  color: var(--paper);
+}
+
+.lili-theme-stage .ib.on {
+  color: var(--lamp);
+}
+
+/* ── 标签 / 分段 / 药丸 ───────────────────────────────── */
+.lili-theme-stage .tag {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 18px;
+  padding: 0 7px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--paper-2);
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .tag-lamp {
+  border-color: var(--lamp-line);
+  background: var(--lamp-soft);
+  color: var(--lamp);
+}
+
+.lili-theme-stage .tag-bad {
+  border-color: var(--cinnabar-line);
+  color: var(--cinnabar);
+}
+
+.lili-theme-stage .tag-ok {
+  border-color: var(--jade-line);
+  color: var(--jade);
+}
+
+.lili-theme-stage .tag-solid {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--ink-0);
+}
+
+.lili-theme-stage .tabs {
+  display: flex;
+  gap: 24px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.lili-theme-stage .tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0 10px;
+  color: var(--paper-3);
+}
+
+.lili-theme-stage .tab:hover {
+  color: var(--paper);
+}
+
+.lili-theme-stage .tab[aria-selected="true"] {
+  color: var(--paper);
+}
+
+.lili-theme-stage .tab[aria-selected="true"]::after {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--lamp);
+  content: "";
+}
+
+.lili-theme-stage .tab .cnt {
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .seg button {
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 7px;
+  color: var(--paper-2);
+  font-size: 12px;
+}
+
+.lili-theme-stage .seg button:hover {
+  color: var(--paper);
+}
+
+.lili-theme-stage .seg button[aria-pressed="true"] {
+  background: var(--ink-4);
+  color: var(--paper);
+}
+
+.lili-theme-stage .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  color: var(--paper-2);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .chip:hover {
+  border-color: var(--line-hover);
+  color: var(--paper);
+}
+
+.lili-theme-stage .chip[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--ink-0);
+}
+
+.lili-theme-stage .chip .cnt {
+  opacity: 0.6;
+}
+
+.lili-theme-stage .field {
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.lili-theme-stage .field::placeholder {
+  color: var(--paper-3);
+}
+
+.lili-theme-stage .field:focus {
+  border-color: var(--lamp-line);
+  outline: none;
+}
+
+.lili-theme-stage .select {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.lili-theme-stage .select:hover {
+  border-color: var(--line-hover);
+}
+
+.lili-theme-stage .select .ic {
+  width: 14px;
+  height: 14px;
+  color: var(--paper-3);
+}
+
+.lili-theme-stage .switch {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--ink-4);
+  transition: background var(--t-fast);
+}
+
+.lili-theme-stage .switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--paper-2);
+  content: "";
+  transition:
+    transform var(--t-fast),
+    background var(--t-fast);
+}
+
+.lili-theme-stage .switch[aria-checked="true"] {
+  background: var(--lamp);
+}
+
+.lili-theme-stage .switch[aria-checked="true"]::after {
+  background: var(--lamp-ink);
+  transform: translateX(16px);
+}
+
+/* ── 封面 / 头像 ──────────────────────────────────────── */
+.lili-theme-stage .cover {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--r-frame);
+  background:
+    radial-gradient(120% 95% at 16% 10%, rgb(var(--cover-a) / 95%), transparent 56%),
+    linear-gradient(152deg, rgb(var(--cover-b)), rgb(var(--cover-b2)));
+}
+
+.lili-theme-stage .cover::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.lili-theme-stage .cover:has(.cover-img)::after {
+  display: none;
+}
+
+.lili-theme-stage .cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lili-theme-stage .cover-empty {
+  display: grid;
+  background:
+    repeating-linear-gradient(135deg, var(--wash-empty) 0 6px, transparent 6px 12px),
+    var(--ink-2);
+  color: var(--paper-3);
+  font-size: 11px;
+  place-items: center;
+}
+
+.lili-theme-stage .cover-empty span {
+  padding: 0 6px;
+  text-align: center;
+}
+
+.lili-theme-stage .cover[data-shape="0"]::after {
+  background: radial-gradient(
+    circle at 68% 66%,
+    transparent 0 22%,
+    rgb(var(--cover-line) / 55%) 22.5% 23.5%,
+    transparent 24% 34%,
+    rgb(var(--cover-line) / 30%) 34.5% 35.2%,
+    transparent 36%
+  );
+}
+
+.lili-theme-stage .cover[data-shape="1"]::after {
+  background: repeating-linear-gradient(0deg, transparent 0 14%, rgb(var(--cover-line) / 22%) 14% 15.5%);
+}
+
+.lili-theme-stage .cover[data-shape="2"]::after {
+  background: linear-gradient(
+    115deg,
+    transparent 0 46%,
+    rgb(var(--cover-line) / 40%) 46% 47.5%,
+    transparent 47.5% 58%,
+    rgb(var(--cover-line) / 22%) 58% 59%,
+    transparent 59%
+  );
+}
+
+.lili-theme-stage .cover[data-shape="3"]::after {
+  background:
+    linear-gradient(rgb(var(--cover-line) / 30%), rgb(var(--cover-line) / 30%)) 72% 24% / 34% 34% no-repeat,
+    linear-gradient(rgb(var(--cover-line) / 16%), rgb(var(--cover-line) / 16%)) 26% 70% / 50% 50% no-repeat;
+}
+
+.lili-theme-stage .avatar {
+  display: grid;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(140deg, rgb(var(--avatar-a)), rgb(var(--avatar-b)));
+  color: var(--paper);
+  font-weight: 600;
+  place-items: center;
+}
+
+.lili-theme-stage .avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── 列表行 ───────────────────────────────────────────── */
+.lili-theme-stage .rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lili-theme-stage .row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto auto 52px;
+  align-items: center;
+  gap: 12px;
+  height: var(--row-h);
+  padding: 0 12px 0 4px;
+  border-radius: var(--r-row);
+}
+
+.lili-theme-stage .row:hover,
+.lili-theme-stage .row:focus-within {
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .row-lead {
+  position: relative;
+  display: grid;
+  height: 24px;
+  color: var(--paper-3);
+  font-size: 12px;
+  place-items: center;
+}
+
+.lili-theme-stage .row-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  border-radius: 6px;
+  color: var(--paper);
+  opacity: 0;
+  place-items: center;
+}
+
+.lili-theme-stage .row:hover .row-play,
+.lili-theme-stage .row:focus-within .row-play {
+  opacity: 1;
+}
+
+.lili-theme-stage .row:hover .row-idx,
+.lili-theme-stage .row:focus-within .row-idx {
+  opacity: 0;
+}
+
+.lili-theme-stage .row-cover {
+  width: 40px;
+  height: 40px;
+}
+
+.lili-theme-stage .row-main {
+  min-width: 0;
+}
+
+.lili-theme-stage .row-title {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper);
+  font-size: var(--type-row-size);
+  white-space: nowrap;
+}
+
+.lili-theme-stage .row-title .t {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lili-theme-stage .row-sub {
+  overflow: hidden;
+  margin-top: 1px;
+  color: var(--paper-3);
+  font-size: var(--type-row-sub-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .row-col {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--paper-2);
+  font-size: 12px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .row-actions {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity var(--t-fast);
+}
+
+.lili-theme-stage .row:hover .row-actions,
+.lili-theme-stage .row:focus-within .row-actions {
+  opacity: 1;
+}
+
+.lili-theme-stage .row-actions .ib {
+  width: 28px;
+  height: 28px;
+}
+
+.lili-theme-stage .row-dur {
+  color: var(--paper-3);
+  font-size: 12px;
+  text-align: right;
+}
+
+.lili-theme-stage .row.is-current .row-title,
+.lili-theme-stage .row.is-current .row-idx {
+  color: var(--lamp);
+}
+
+.lili-theme-stage .row.is-invalid .row-title .t {
+  color: var(--paper-3);
+  text-decoration: line-through;
+}
+
+.lili-theme-stage .row.is-invalid .row-cover {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.lili-theme-stage .rows.compact .row {
+  grid-template-columns: 36px minmax(0, 1fr) auto auto 52px;
+  height: var(--row-h-compact);
+}
+
+.lili-theme-stage .rows.compact .row-cover,
+.lili-theme-stage .rows.compact .row-sub {
+  display: none;
+}
+
+.lili-theme-stage .rows.compact .row-title {
+  font-size: 13px;
+}
+
+.lili-theme-stage .row-title .by {
+  display: none;
+}
+
+.lili-theme-stage .rows.compact .row-title .by {
+  display: inline;
+  margin-left: 4px;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .row-head {
+  display: grid;
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto auto 52px;
+  align-items: center;
+  gap: 12px;
+  height: 30px;
+  padding: 0 12px 0 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--paper-3);
+  font-size: var(--type-micro-size);
+}
+
+.lili-theme-stage .row-head > :not(:first-child) {
+  text-align: right;
+}
+
+.lili-theme-stage .row-head > :nth-child(3) {
+  text-align: left;
+}
+
+.lili-theme-stage .row-head .row-head-actions {
+  width: 148px;
+}
+
+.lili-theme-stage .eq {
+  display: inline-flex;
+  height: 12px;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.lili-theme-stage .eq i {
+  width: 2px;
+  border-radius: 1px;
+  background: var(--lamp);
+  animation: stage-eq 0.9s ease-in-out infinite alternate;
+}
+
+.lili-theme-stage .eq.paused i {
+  animation-play-state: paused;
+}
+
+@keyframes stage-eq {
+  to {
+    height: 3px;
+  }
+}
+
+/* ── 瓦片 ─────────────────────────────────────────────── */
+.lili-theme-stage .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 22px 16px;
+}
+
+.lili-theme-stage .tile {
+  position: relative;
+  min-width: 0;
+}
+
+.lili-theme-stage .tile-cover {
+  position: relative;
+}
+
+.lili-theme-stage .tile:hover .tile-cover .cover {
+  filter: brightness(0.7);
+}
+
+.lili-theme-stage .tile-play {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lamp);
+  color: var(--lamp-ink);
+  opacity: 0;
+  place-items: center;
+  transform: translateY(4px);
+  transition:
+    opacity var(--t-fast),
+    transform var(--t-fast);
+}
+
+.lili-theme-stage .tile:hover .tile-play,
+.lili-theme-stage .tile:focus-within .tile-play {
+  opacity: 1;
+  transform: none;
+}
+
+.lili-theme-stage .tile-title {
+  overflow: hidden;
+  margin-top: 8px;
+  color: var(--paper);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .tile-sub {
+  overflow: hidden;
+  color: var(--paper-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .tile.is-current .tile-title {
+  color: var(--lamp);
+}
+
+/* ── 页头 / 区块 ──────────────────────────────────────── */
+.lili-theme-stage .page-head {
+  padding: 8px 0 20px;
+}
+
+.lili-theme-stage .page-title {
+  font: 600 var(--type-page-title-size) / var(--type-page-title-leading) var(--serif);
+  letter-spacing: 0.01em;
+}
+
+.lili-theme-stage .page-sub {
+  margin-top: 6px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lili-theme-stage .sec {
+  margin-top: 28px;
+}
+
+.lili-theme-stage .sec-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.lili-theme-stage .sec-title {
+  font: 600 18px/1.3 var(--serif);
+}
+
+.lili-theme-stage .sec-sub {
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+/* ── 菜单 / 弹窗 / 提示 ───────────────────────────────── */
+.lili-theme-stage .menu {
+  position: absolute;
+  z-index: var(--z-menu);
+  min-width: 196px;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--ink-3);
+  box-shadow: var(--shadow-menu);
+}
+
+.lili-theme-stage .menu-item {
+  display: flex;
+  width: 100%;
+  height: 32px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 7px;
+  color: var(--paper);
+  text-align: left;
+}
+
+.lili-theme-stage .menu-item:hover {
+  background: var(--ink-4);
+}
+
+.lili-theme-stage .menu-item[disabled] {
+  color: var(--paper-3);
+  pointer-events: none;
+}
+
+.lili-theme-stage .menu-item.danger {
+  color: var(--cinnabar);
+}
+
+.lili-theme-stage .menu-item .ic {
+  width: 16px;
+  height: 16px;
+  color: var(--paper-3);
+}
+
+.lili-theme-stage .menu-item .chk {
+  width: 16px;
+  color: var(--lamp);
+}
+
+.lili-theme-stage .menu-sep {
+  height: 1px;
+  margin: 5px 6px;
+  background: var(--line);
+}
+
+.lili-theme-stage .menu-label {
+  padding: 6px 10px 4px;
+  color: var(--paper-3);
+  font-size: var(--type-micro-size);
+}
+
+.lili-theme-stage .modal-back {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  background: var(--scrim);
+  place-items: center;
+}
+
+.lili-theme-stage .modal {
+  width: 420px;
+  max-width: calc(100% - 48px);
+  max-height: calc(100% - 48px);
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--ink-1);
+  box-shadow: var(--shadow-modal);
+}
+
+.lili-theme-stage .modal-title {
+  margin-bottom: 4px;
+  font: 600 var(--type-modal-title-size) / var(--type-modal-title-leading) var(--serif);
+}
+
+.lili-theme-stage .modal-desc {
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.lili-theme-stage .toast {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  z-index: var(--z-toast);
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink-0);
+  box-shadow: var(--shadow-toast);
+  transform: translateX(-50%);
+}
+
+/* ── 状态 / 骨架 ──────────────────────────────────────── */
+.lili-theme-stage .state {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.lili-theme-stage .state-ic {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: var(--ink-2);
+  color: var(--paper-3);
+  place-items: center;
+}
+
+.lili-theme-stage .state-title {
+  font: 600 var(--type-state-title-size) / var(--type-state-title-leading) var(--serif);
+}
+
+.lili-theme-stage .state-desc {
+  margin-top: 6px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .state-actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.lili-theme-stage .guest-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-ctl);
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .guest-bar .btn {
+  margin-left: auto;
+}
+
+.lili-theme-stage .sk {
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--ink-2), var(--ink-3), var(--ink-2));
+  background-size: 200% 100%;
+  animation: stage-sk 1.4s linear infinite;
+}
+
+@keyframes stage-sk {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.lili-theme-stage .sk-row {
+  display: grid;
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto 52px;
+  align-items: center;
+  gap: 12px;
+  height: var(--row-h);
+  padding: 0 12px 0 4px;
+}
+
+.lili-theme-stage .sk-row i {
+  display: block;
+  height: 10px;
+}
+
+.lili-theme-stage .sk-row .sq {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-frame);
+}
+
+.lili-theme-stage .sk-row .two {
+  display: grid;
+  gap: 8px;
+}
+
+.lili-theme-stage .sk-row .two i:first-child {
+  width: 46%;
+  height: 12px;
+}
+
+.lili-theme-stage .sk-row .two i:last-child {
+  width: 28%;
+}
+
+.lili-theme-stage .eq i:nth-child(1) {
+  height: 5px;
+}
+
+.lili-theme-stage .eq i:nth-child(2) {
+  height: 12px;
+  animation-delay: 0.2s;
+}
+
+.lili-theme-stage .eq i:nth-child(3) {
+  height: 8px;
+  animation-delay: 0.4s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lili-theme-stage .sk,
+  .lili-theme-stage .eq i {
+    animation: none;
+  }
+}

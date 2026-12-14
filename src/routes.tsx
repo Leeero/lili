@@ -7,6 +7,7 @@ import MusicRecommend from "./pages/music-recommend";
 import NotFound from "./pages/not-found";
 
 const DesignSystemPage = lazy(() => import("./pages/design-system"));
+const StageSystemPage = lazy(() => import("./pages/stage-system"));
 const DownloadList = lazy(() => import("./pages/download-list"));
 const Chart = lazy(() => import("./pages/chart"));
 const History = lazy(() => import("./pages/history"));
@@ -113,6 +114,14 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "stage-system",
+          element: <StageSystemPage />,
+        },
+      ]
+    : []),
   {
     path: "mini-player",
     element: <MiniPlayer />,

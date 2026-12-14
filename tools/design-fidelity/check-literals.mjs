@@ -22,7 +22,11 @@ import path from "node:path";
 const ROOT = path.resolve(import.meta.dirname, "../..");
 
 /** 第 1 层：唯一允许出现字面色值的文件。4188 在迁移期独立作用域，不能污染旧色板。 */
-const PALETTE_FILES = new Set(["src/ui/tokens/palette.css", "src/ui/tokens/4188/palette.css"]);
+const PALETTE_FILES = new Set([
+  "src/ui/tokens/palette.css",
+  "src/ui/tokens/4188/palette.css",
+  "src/ui/tokens/stage/palette.css",
+]);
 /** 第 2 层：唯一允许引用对应原始色板的文件。 */
 const SEMANTIC_FILES = new Set(["src/ui/tokens/semantic.css", "src/ui/tokens/4188/semantic.css"]);
 /** 令牌层整体：允许桥接 HeroUI 主题变量 */
