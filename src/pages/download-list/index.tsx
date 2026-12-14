@@ -1,23 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 import { filesize } from "filesize";
 
 import { formatMillisecond } from "@/common/utils/time";
 import { openBiliVideoLink } from "@/common/utils/url";
-import { DownloadsView, downloadColumns } from "@/features/downloads/downloads-view";
-import { useDownloadsFixtureData } from "@/features/downloads/fixture";
 import {
   countDownloadStatuses,
   createDownloadTaskViews,
   getDownloadTaskCapabilities,
   type DownloadFilter,
 } from "@/features/downloads/model";
-import SegmentNav from "@/layout/topbar/segment-nav";
-import { useRouteSegments } from "@/layout/use-route-segments";
 import { useModalStore } from "@/store/modal";
 import { useSettings } from "@/store/settings";
-import { PageState } from "@/ui/states/page-state";
+import { StageCover } from "@/ui/stage/cover";
+import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageIconButton, StageButton, StageTabs, StageTag } from "@/ui/stage/primitives";
 
 const STATUS_LABEL: Record<MediaDownloadStatus, string> = {
   waiting: "等待中",
@@ -27,8 +25,8 @@ const STATUS_LABEL: Record<MediaDownloadStatus, string> = {
   mergePaused: "合并暂停",
   converting: "转换中",
   convertPaused: "转换暂停",
-  completed: "已完成 · 可定位文件",
-  failed: "任务出错 · 可重试",
+  completed: "已完成",
+  failed: "任务出错",
 };
 
 const getProgress = (task: MediaDownloadTask) => {
@@ -38,12 +36,10 @@ const getProgress = (task: MediaDownloadTask) => {
   return task.downloadProgress ?? 0;
 };
 
-const getStatusLabel = (task: MediaDownloadTask) => {
-  const progress = getProgress(task);
-  return progress === undefined ? STATUS_LABEL[task.status] : `${STATUS_LABEL[task.status]} · ${Math.round(progress)}%`;
-};
+const statusClass = (status: MediaDownloadStatus) =>
+  status === "completed" ? "ok" : status === "failed" ? "bad" : status === "downloading" ? "run" : "";
 
-const getQuality = (task: MediaDownloadTask) => {
+const qualityOf = (task: MediaDownloadTask) => {
   if (task.outputFileType === "video") return task.videoResolution || "视频";
   if (task.audioCodecs === "flac") return "无损";
   if (task.audioCodecs?.includes("ec-3")) return "杜比";
@@ -51,18 +47,15 @@ const getQuality = (task: MediaDownloadTask) => {
 };
 
 const DownloadList = () => {
-  const fixture = useDownloadsFixtureData();
-  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const downloadPath = useSettings(state => state.downloadPath);
   const [tasks, setTasks] = useState<MediaDownloadTask[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const filter = (params.get("type") ?? "all") as DownloadFilter;
-  const { segments, activeKey } = useRouteSegments();
-  const tabs = segments.length > 0 ? <SegmentNav segments={segments} activeKey={activeKey} /> : null;
 
   const load = useCallback(async () => {
-    if (fixture) return;
     setLoading(true);
     setFailed(false);
     try {
@@ -72,51 +65,20 @@ const DownloadList = () => {
     } finally {
       setLoading(false);
     }
-  }, [fixture]);
+  }, []);
 
   useEffect(() => {
     void load();
-    if (fixture) return;
     return window.electron.syncMediaDownloadTaskList(payload => {
       if (payload?.type === "full") setTasks(payload.data as MediaDownloadTask[]);
       if (payload?.type === "update") {
         setTasks(previous => previous.map(task => payload.data.find(item => item.id === task.id) ?? task));
       }
     });
-  }, [fixture, load]);
+  }, [load]);
 
   const views = useMemo(() => createDownloadTaskViews(tasks, filter), [filter, tasks]);
   const counts = useMemo(() => countDownloadStatuses(tasks), [tasks]);
-  const rows = useMemo(
-    () =>
-      views.map(({ source }, index) => ({
-        id: source.id,
-        index: index + 1,
-        title: source.title,
-        subtitle: `${getQuality(source)} · ${source.outputFileType === "audio" ? "音频" : "视频"} · ${source.audioCodecs?.toUpperCase() || (source.outputFileType === "video" ? "MP4" : "音频")} · ${source.createdTime ? formatMillisecond(source.createdTime) : "时间未知"}`,
-        status: getStatusLabel(source),
-        progress: getProgress(source),
-        size: source.totalBytes ? filesize(source.totalBytes) : "—",
-        art: source.cover,
-        artKey: source.id,
-        // 操作带门控走 model 层的能力计算，不用 status 文案反推（见视图模型注释）。
-        capabilities: getDownloadTaskCapabilities(source),
-      })),
-    [views],
-  );
-
-  const confirmClear = useCallback(() => {
-    useModalStore.getState().onOpenConfirmModal({
-      title: "确认清空全部下载记录？",
-      description: "进行中的任务也会被移除，该操作无法撤销",
-      confirmText: "清空",
-      type: "danger",
-      onConfirm: async () => {
-        await window.electron.clearMediaDownloadTaskList();
-        return true;
-      },
-    });
-  }, []);
 
   const runTaskAction = useCallback(
     async (id: string, action: string) => {
@@ -147,105 +109,233 @@ const DownloadList = () => {
     [tasks],
   );
 
-  if (fixture) {
+  const confirmClear = () => {
+    useModalStore.getState().onOpenConfirmModal({
+      title: "确认清空全部下载记录？",
+      description: "进行中的任务也会被移除，该操作无法撤销",
+      confirmText: "清空",
+      type: "danger",
+      onConfirm: async () => {
+        await window.electron.clearMediaDownloadTaskList();
+        return true;
+      },
+    });
+  };
+
+  if (loading)
     return (
-      <DownloadsView
-        title={fixture.header.title}
-        lead={fixture.header.lead}
-        tabs={tabs}
-        variant="table"
-        pills={fixture.filterPills.map((pill, index) => ({ key: String(index), ...pill, variant: pill.kind }))}
-        sectionTitle={fixture.section.title}
-        columns={downloadColumns(fixture.section.head)}
-        rows={fixture.tasks}
-        note={params.get("preview") === "4188" ? undefined : fixture.note}
-        onPillPress={() => undefined}
-        onRowPress={() => undefined}
-        onRowAction={() => undefined}
-      />
+      <div className="stage-page">
+        <StageSkeleton rows={6} />
+      </div>
+    );
+  if (failed) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="error"
+          title="下载任务读取失败"
+          desc="任务列表暂时无法读取，已在进行的下载不受影响。"
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={() => void load()}>
+              重新加载
+            </StageButton>
+          }
+        />
+      </div>
     );
   }
 
-  if (loading) return <PageState kind="loading" className="min-h-[420px]" />;
-  if (failed) return <PageState kind="error" actionLabel="重新加载" onAction={() => void load()} />;
-
   const running = counts.downloading + counts.processing;
-
-  /**
-   * 主按钮的路径尾巴：完整路径常超过 300px（用户目录越深越长），会把
-   * 操作组挤成两行。截成末段（`…/Downloads`），完整路径由 title 悬停揭示；
-   * 路径未配置时不带尾巴（IPC 侧会回落到缺省目录）。
-   */
-  const dirTail = downloadPath ? ` · …/${downloadPath.split(/[\\/]/).filter(Boolean).at(-1)}` : "";
-  const pills = [
-    { key: "open-dir", label: `打开下载目录${dirTail}`, variant: "primary" as const, title: downloadPath },
-    {
-      key: "pause-all",
-      label: "暂停全部",
-      variant: "secondary" as const,
-      disabled: !tasks.some(task => task.status === "downloading"),
-    },
-    {
-      key: "retry-all",
-      label: "重试全部失败",
-      variant: "neutral" as const,
-      disabled: !tasks.some(task => task.status === "failed"),
-    },
-    {
-      key: "clear-completed",
-      label: "清空已完成",
-      variant: "neutral" as const,
-      disabled: !tasks.some(task => task.status === "completed"),
-    },
-    // 按钮名不带「· 二次确认」——确认流程由点击后的弹窗承担（danger 变红已给
-    // 视觉前置预警）；把交互流程写进按钮名是设计稿旧稿的习惯，1.3.38 起订正。
-    { key: "clear", label: "清空记录", variant: "danger" as const, disabled: !tasks.length },
+  const tabItems = [
+    { key: "all", label: "全部", count: tasks.length },
+    { key: "audio", label: "音频", count: tasks.filter(task => task.outputFileType === "audio").length },
+    { key: "video", label: "视频", count: tasks.filter(task => task.outputFileType === "video").length },
   ];
 
   return (
-    <DownloadsView
-      title="下载管理"
-      lead="查看下载进度并管理正在进行或已完成的任务。"
-      tabs={tabs}
-      variant="card"
-      pills={pills}
-      // 空态区分两种：全空（从未下载过）与「当前筛选无结果」（另一 tab 下有任务）。
-      // 库页对「全隐藏」与「确实没有」同样分两态—— 指错方向的空态比空白更糟。
-      sectionTitle={
-        tasks.length === 0
-          ? "暂无下载任务 — 从任意曲目的操作菜单选择「下载音频」开始"
-          : rows.length === 0
-            ? "当前分类暂无任务 — 切换到「全部」查看全部记录"
-            : `${tasks.length} 个任务 · ${running} 个进行中`
-      }
-      columns={downloadColumns(["#", "文件", "状态", "大小"])}
-      rows={rows}
-      onPillPress={key => {
-        if (key === "open-dir") void window.electron.openDirectory(downloadPath);
-        if (key === "pause-all")
-          void Promise.all(
-            tasks
-              .filter(task => task.status === "downloading")
-              .map(task => window.electron.pauseMediaDownloadTask(task.id)),
-          );
-        if (key === "retry-all")
-          void Promise.all(
-            tasks.filter(task => task.status === "failed").map(task => window.electron.retryMediaDownloadTask(task.id)),
-          );
-        if (key === "clear-completed")
-          void Promise.all(
-            tasks
-              .filter(task => task.status === "completed")
-              .map(task => window.electron.cancelMediaDownloadTask(task.id)),
-          );
-        if (key === "clear") confirmClear();
-      }}
-      onRowPress={id => {
-        const task = tasks.find(item => item.id === id);
-        if (task) openBiliVideoLink({ type: task.sid ? "audio" : "mv", bvid: task.bvid, sid: task.sid });
-      }}
-      onRowAction={(id, action) => void runTaskAction(id, action)}
-    />
+    <div className="stage-page">
+      <StagePageHead
+        title="下载管理"
+        sub={`共 ${tasks.length} 个任务 · ${running} 个进行中${downloadPath ? ` · …/${downloadPath.split(/[\\/]/).filter(Boolean).at(-1)}` : ""}`}
+        actions={
+          <>
+            <StageButton icon="folder" onClick={() => void window.electron.openDirectory(downloadPath)}>
+              打开下载目录
+            </StageButton>
+            <StageButton
+              icon="pause"
+              disabled={!tasks.some(task => task.status === "downloading")}
+              onClick={() => {
+                void Promise.all(
+                  tasks
+                    .filter(task => task.status === "downloading")
+                    .map(task => window.electron.pauseMediaDownloadTask(task.id)),
+                );
+              }}
+            >
+              暂停全部
+            </StageButton>
+            <StageButton
+              icon="refresh"
+              disabled={!tasks.some(task => task.status === "failed")}
+              onClick={() => {
+                void Promise.all(
+                  tasks
+                    .filter(task => task.status === "failed")
+                    .map(task => window.electron.retryMediaDownloadTask(task.id)),
+                );
+              }}
+            >
+              重试全部失败
+            </StageButton>
+            <span className="sp" />
+            <StageButton
+              size="sm"
+              variant="ghost"
+              disabled={!tasks.some(task => task.status === "completed")}
+              onClick={() => {
+                void Promise.all(
+                  tasks
+                    .filter(task => task.status === "completed")
+                    .map(task => window.electron.cancelMediaDownloadTask(task.id)),
+                );
+              }}
+            >
+              清空已完成
+            </StageButton>
+            <StageButton size="sm" variant="danger" icon="trash" disabled={!tasks.length} onClick={confirmClear}>
+              清空记录
+            </StageButton>
+          </>
+        }
+      />
+      <StageTabs
+        items={tabItems}
+        active={filter}
+        onChange={key => {
+          const next = new URLSearchParams(params);
+          if (key === "all") next.delete("type");
+          else next.set("type", key);
+          setParams(next, { replace: true });
+        }}
+        label="下载类型"
+      />
+
+      {!views.length ? (
+        <StageState
+          kind="empty"
+          icon="download"
+          title={filter === "all" ? "还没有下载任务" : `没有${filter === "audio" ? "音频" : "视频"}任务`}
+          desc="在任意曲目的菜单里选「下载音频」，或到播放列表里批量下载。"
+          actions={
+            filter === "all" ? (
+              <StageButton variant="lamp" onClick={() => navigate("/")}>
+                去发现音乐
+              </StageButton>
+            ) : (
+              <StageButton variant="lamp" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+                查看全部
+              </StageButton>
+            )
+          }
+        />
+      ) : (
+        <div>
+          {views.map(({ source }) => {
+            const progress = getProgress(source);
+            const capability = getDownloadTaskCapabilities(source);
+            const cls = statusClass(source.status);
+            return (
+              <div
+                className="dl-row"
+                key={source.id}
+                data-id={source.id}
+                onClick={() =>
+                  openBiliVideoLink({ type: source.sid ? "audio" : "mv", bvid: source.bvid, sid: source.sid })
+                }
+              >
+                <StageCover src={source.cover} alt={source.title} hue={(source.title.length * 37) % 360} />
+                <div style={{ minWidth: 0 }}>
+                  <div className="row-title">
+                    <span className="t">{source.title}</span>
+                    <StageTag>{source.outputFileType === "audio" ? "音频" : "视频"}</StageTag>
+                    <StageTag variant={qualityOf(source) === "无损" ? "lamp" : "default"}>{qualityOf(source)}</StageTag>
+                  </div>
+                  <div className="row-sub">
+                    {source.audioCodecs?.toUpperCase() || (source.outputFileType === "video" ? "MP4" : "音频")}
+                    {source.createdTime ? ` · ${formatMillisecond(source.createdTime)}` : ""}
+                  </div>
+                </div>
+                <div className="dl-prog">
+                  <div className="bar">
+                    <i style={{ width: `${(progress ?? 0) * 100}%` }} />
+                  </div>
+                  <span className="num">{progress === undefined ? "—" : `${Math.round(progress * 100)}%`}</span>
+                </div>
+                <div className={`dl-state ${cls}`}>
+                  <i />
+                  {STATUS_LABEL[source.status]}
+                </div>
+                <div className="row-dur num">{source.totalBytes ? filesize(source.totalBytes) : "—"}</div>
+                <div className="dl-acts">
+                  {capability.canOpen && (
+                    <StageIconButton
+                      icon="folder"
+                      label="定位文件"
+                      onClick={event => {
+                        event.stopPropagation();
+                        void runTaskAction(source.id, "open");
+                      }}
+                    />
+                  )}
+                  {capability.canPause && (
+                    <StageIconButton
+                      icon="pause"
+                      label="暂停"
+                      onClick={event => {
+                        event.stopPropagation();
+                        void runTaskAction(source.id, "pause");
+                      }}
+                    />
+                  )}
+                  {capability.canResume && (
+                    <StageIconButton
+                      icon="play"
+                      label="继续"
+                      onClick={event => {
+                        event.stopPropagation();
+                        void runTaskAction(source.id, "resume");
+                      }}
+                    />
+                  )}
+                  {capability.canRetry && (
+                    <StageIconButton
+                      icon="refresh"
+                      label="重试"
+                      onClick={event => {
+                        event.stopPropagation();
+                        void runTaskAction(source.id, "retry");
+                      }}
+                    />
+                  )}
+                  {capability.canDelete && (
+                    <StageIconButton
+                      icon="trash"
+                      label="删除任务"
+                      onClick={event => {
+                        event.stopPropagation();
+                        void runTaskAction(source.id, "delete");
+                      }}
+                    />
+                  )}
+                </div>
+                {source.error && <div className="dl-err">{source.error}</div>}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 };
 

@@ -241,3 +241,172 @@
   color: var(--paper-3);
   font-size: 12px;
 }
+
+/* ── 搜索：创作者卡 ───────────────────────────────────── */
+.lili-theme-stage .creator-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.lili-theme-stage .creator-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ink-1);
+  transition: border-color var(--t-fast);
+}
+
+.lili-theme-stage .creator-card:hover {
+  border-color: var(--line-strong);
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .creator-card .n {
+  display: flex;
+  overflow: hidden;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .creator-card .s {
+  overflow: hidden;
+  color: var(--paper-3);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+/* ── 下载管理 ─────────────────────────────────────────── */
+.lili-theme-stage .dl-row {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 150px 96px 52px auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 12px 10px 8px;
+  border-radius: var(--r-row);
+  cursor: pointer;
+}
+
+.lili-theme-stage .dl-row:hover {
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .dl-row .cover {
+  width: 40px;
+  height: 40px;
+}
+
+.lili-theme-stage .dl-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .dl-prog .bar {
+  flex: 1;
+}
+
+.lili-theme-stage .dl-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paper-2);
+  font-size: 12px;
+}
+
+.lili-theme-stage .dl-state.bad {
+  color: var(--cinnabar);
+}
+
+.lili-theme-stage .dl-state.run i,
+.lili-theme-stage .dl-state.ok i,
+.lili-theme-stage .dl-state.bad i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--lamp);
+}
+
+.lili-theme-stage .dl-state.run i {
+  animation: stage-blink 1s ease-in-out infinite alternate;
+}
+
+.lili-theme-stage .dl-state.ok i {
+  background: var(--jade);
+}
+
+.lili-theme-stage .dl-state.bad i {
+  background: var(--cinnabar);
+}
+
+@keyframes stage-blink {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.lili-theme-stage .dl-acts {
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+}
+
+.lili-theme-stage .dl-row:hover .dl-acts,
+.lili-theme-stage .dl-row:focus-within .dl-acts {
+  opacity: 1;
+}
+
+.lili-theme-stage .dl-err {
+  grid-column: 2 / -1;
+  color: var(--cinnabar);
+  font-size: 12px;
+}
+
+/* ── B 站历史 ─────────────────────────────────────────── */
+.lili-theme-stage .history-tools {
+  margin-bottom: 12px;
+}
+
+.lili-theme-stage .history-tools .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lili-theme-stage .history-row-head,
+.lili-theme-stage .history-row {
+  grid-template-columns: 36px 40px minmax(0, 1fr) 96px 84px auto 52px;
+}
+
+.lili-theme-stage .history-progress .bar {
+  height: 10px;
+}
+
+.lili-theme-stage .history-progress .bar::before,
+.lili-theme-stage .history-progress .bar i {
+  top: 4px;
+}
+
+.lili-theme-stage .history-at {
+  width: 84px;
+  text-align: right;
+}
