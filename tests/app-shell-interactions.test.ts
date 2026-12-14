@@ -495,13 +495,13 @@ describe("错误边界分层", () => {
     const layoutSource = readSource("src/layout/index.tsx");
     const indexOf = (needle: string) => layoutSource.indexOf(needle);
 
-    const shellStart = indexOf("<AppShell");
+    const shellStart = indexOf("<StageShell>");
     const boundaryStart = indexOf("<ErrorBoundary");
     const outlet = indexOf("<Outlet />");
     const boundaryEnd = indexOf("</ErrorBoundary>");
 
     expect(shellStart).toBeGreaterThan(-1);
-    // 边界嵌在 AppShell **内部**，且只圈住 <Outlet />。
+    // 边界嵌在 StageShell（左轨 + 浏览区 + 舞台）**内部**，且只圈住 <Outlet />。
     expect(boundaryStart).toBeGreaterThan(shellStart);
     expect(outlet).toBeGreaterThan(boundaryStart);
     expect(boundaryEnd).toBeGreaterThan(outlet);

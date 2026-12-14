@@ -14,7 +14,7 @@ const History = lazy(() => import("./pages/history"));
 const Library = lazy(() => import("./pages/library"));
 const LocalMusicPage = lazy(() => import("./pages/local-music"));
 const MiniPlayer = lazy(() => import("./pages/mini-player"));
-const NowPlaying = lazy(() => import("./pages/now-playing"));
+const StageDarkRoute = lazy(() => import("./layout/stage/dark-route"));
 const Queue = lazy(() => import("./pages/queue"));
 const Search = lazy(() => import("./pages/search"));
 const Settings = lazy(() => import("./pages/settings"));
@@ -92,7 +92,7 @@ const routes: RouteObject[] = [
         // layout/route-shell.ts 的路由契约决定，不写在这里——路由表只声明「哪个页面」，
         // 壳层契约集中在 route-shell.ts，便于与真值文件对照。
         path: "now-playing",
-        element: <NowPlaying />,
+        element: <StageDarkRoute />,
       },
       {
         path: "empty",

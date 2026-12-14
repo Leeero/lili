@@ -49,4 +49,11 @@
   --shadow-modal: 0 30px 80px rgb(0 0 0 / 60%);
   --shadow-toast: 0 10px 30px rgb(0 0 0 / 50%);
   --cover-line: rgb(255 255 255 / 22%);
+
+  /* ── 舞台 / 壳层局部叠层 ─────────────────────────────── */
+  --stage-bar-track: rgb(255 255 255 / 14%);
+  --stage-strip-track: rgb(255 255 255 / 6%);
+  --stage-chip: rgb(11 13 18 / 72%);
+  --stage-scan: rgb(255 255 255 / 3%);
+  --paper-hover: #fff;
 }
