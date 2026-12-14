@@ -1,191 +1,154 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { Button, Card, CardHeader, CardBody, addToast, User } from "@heroui/react";
-import { RiPlayFill, RiThumbUpFill, RiThumbUpLine } from "@remixicon/react";
+import { addToast } from "@heroui/react";
 import moment from "moment";
-import { twMerge } from "tailwind-merge";
 
 import type { WebDynamicItem } from "@/service/web-dynamic";
 
-import { formatNumber } from "@/common/utils/number";
-import Image from "@/components/image";
+import { hueFromString } from "@/features/stage/hue";
+import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { postDynamicFeedThumb } from "@/service/web-dynamic-feed-thumb";
 import { useMusicFavStore } from "@/store/music-fav";
 import { usePlayList } from "@/store/play-list";
-
-import MoreMenu from "./more-menu";
+import { StageAvatar, StageCover } from "@/ui/stage/cover";
+import { formatCount } from "@/ui/stage/format";
+import { StageIcon } from "@/ui/stage/icons";
+import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
+import { StageTag } from "@/ui/stage/primitives";
 
 interface DynamicItemProps {
   item: WebDynamicItem;
   className?: string;
 }
 
-const DynamicItem: React.FC<DynamicItemProps> = ({ item, className }) => {
+const DynamicItem = ({ item, className }: DynamicItemProps) => {
+  const navigate = useNavigate();
   const author = item.modules.module_author;
   const dynamic = item.modules.module_dynamic;
   const stat = item.modules.module_stat;
   const archive = dynamic.major?.archive;
-  const play = usePlayList(s => s.play);
-  const addToNext = usePlayList(s => s.addToNext);
-  const navigate = useNavigate();
-  const [isLike, setIsLike] = useState(() => stat?.like?.status === true);
+  const { menu, open, close } = useStageMenu();
+  const [liked, setLiked] = useState(() => stat?.like?.status === true);
   const [likeCount, setLikeCount] = useState(() => stat?.like?.count || 0);
 
-  const timeDisplay = author.pub_time || moment(author.pub_ts * 1000).fromNow();
+  const text = dynamic.desc?.text || dynamic.major?.opus?.summary?.text || "";
+  const time = author.pub_time || moment(author.pub_ts * 1000).fromNow();
 
-  const textContent = dynamic.desc?.text || dynamic.major?.opus?.summary?.text || "";
-
-  const handleDownload = async (type: "audio" | "video") => {
+  const download = async (type: "audio" | "video") => {
+    close();
+    if (!archive) return;
     await window.electron.addMediaDownloadTask({
       outputFileType: type,
-      title: archive?.title as string,
-      cover: archive?.cover,
-      bvid: archive?.bvid,
+      title: archive.title,
+      cover: archive.cover,
+      bvid: archive.bvid,
     });
-    addToast({
-      title: "已添加到下载队列",
-      color: "success",
-    });
+    addToast({ title: "已添加到下载队列", color: "success" });
   };
 
-  const handleThumb = async () => {
-    const prevIsLike = isLike;
-    const prevCount = likeCount;
-    setIsLike(!prevIsLike);
-    setLikeCount(prev => prev + (prevIsLike ? -1 : 1));
+  const thumb = async () => {
+    const previous = liked;
+    const previousCount = likeCount;
+    setLiked(!previous);
+    setLikeCount(count => count + (previous ? -1 : 1));
     const playItem = usePlayList.getState().getPlayItem();
     if (playItem?.bvid && archive?.bvid && playItem.bvid === archive.bvid) {
-      useMusicFavStore.getState().setIsThumb(!prevIsLike);
+      useMusicFavStore.getState().setIsThumb(!previous);
     }
     try {
-      await postDynamicFeedThumb({
-        dyn_id_str: item.id_str,
-        up: prevIsLike ? 2 : 1,
-      });
+      await postDynamicFeedThumb({ dyn_id_str: item.id_str, up: previous ? 2 : 1 });
     } catch {
-      setIsLike(prevIsLike);
-      setLikeCount(prevCount);
-      if (playItem?.bvid && archive?.bvid && playItem.bvid === archive.bvid) {
-        useMusicFavStore.getState().setIsThumb(prevIsLike);
-      }
-      addToast({
-        title: "点赞失败，请稍后重试",
-        color: "danger",
-      });
+      setLiked(previous);
+      setLikeCount(previousCount);
+      addToast({ title: "点赞失败，请稍后重试", color: "danger" });
     }
   };
 
-  return (
-    <Card className="border-default-100 mb-2 w-full rounded-none border-b bg-transparent pb-4 shadow-none">
-      <CardHeader className={twMerge("flex items-start justify-between px-0 pt-4 pb-2", className)}>
-        <User
-          isFocusable
-          avatarProps={{
-            src: author.face,
-          }}
-          description={
-            <div className="text-tiny text-default-500 flex items-center gap-1">
-              <span>{timeDisplay}</span>
-              {author.pub_action && (
-                <>
-                  <span>·</span>
-                  <span>{author.pub_action}</span>
-                </>
-              )}
-            </div>
-          }
-          name={author.name}
-          className="cursor-pointer"
-          classNames={{
-            name: "hover:underline",
-          }}
-          onClick={() => {
-            navigate(`/user/${author.mid}`);
-          }}
-        />
-        <div className="flex items-center">
-          <Button
-            variant="light"
-            size="sm"
-            className="text-default-500 data-[hover=true]:bg-default-100 flex-1 gap-1"
-            onPress={handleThumb}
-          >
-            {isLike ? <RiThumbUpFill size={18} /> : <RiThumbUpLine size={18} />}
-            <span>{likeCount > 0 ? formatNumber(likeCount) : "点赞"}</span>
-          </Button>
-          <MoreMenu
-            onAddToNext={() => {
-              if (archive) {
-                addToNext({
-                  type: "mv",
-                  bvid: archive.bvid,
-                  title: archive.title,
-                  cover: archive.cover,
-                  ownerName: author.name,
-                  ownerMid: author.mid,
-                });
-                addToast({
-                  title: "已添加到下一首播放",
-                  color: "success",
-                });
-              }
-            }}
-            onDownloadAudio={() => handleDownload("audio")}
-            onDownloadVideo={() => handleDownload("video")}
-          />
-        </div>
-      </CardHeader>
+  const items: StageMenuEntry[] = [
+    ...(archive
+      ? [
+          {
+            key: "next",
+            label: "下一首播放",
+            icon: "next",
+            onSelect: () => {
+              close();
+              usePlayList.getState().addToNext({
+                type: "mv",
+                bvid: archive.bvid,
+                title: archive.title,
+                cover: archive.cover,
+                ownerName: author.name,
+                ownerMid: author.mid,
+              });
+              addToast({ title: "已添加到下一首播放", color: "success" });
+            },
+          } as const,
+          { key: "audio", label: "下载音频", icon: "download", onSelect: () => void download("audio") } as const,
+          { key: "video", label: "下载视频", icon: "video", onSelect: () => void download("video") } as const,
+        ]
+      : []),
+  ];
 
-      <CardBody className="group text-small text-default-700 px-0 py-1 whitespace-pre-wrap">
-        {Boolean(textContent) && <p className="mb-2 leading-relaxed">{textContent}</p>}
-        <div
-          className="group border-default-200 dark:border-default-100 bg-default-50 hover:bg-default-100 relative mt-2 cursor-pointer overflow-hidden rounded-xl border"
-          onClick={async () => {
-            await play({
-              bvid: archive?.bvid || "",
-              title: archive?.title || "",
-              cover: archive?.cover || "",
-              ownerName: author?.name || "",
-              ownerMid: author?.mid || 0,
-              type: "mv",
-            });
-          }}
-        >
-          <div className="flex flex-row">
-            <div className="relative h-32 w-48 shrink-0">
-              <Image
-                params="472w_264h_1c_!web-dynamic.webp"
-                removeWrapper
-                radius="none"
-                src={archive?.cover || ""}
-                alt={archive?.title || ""}
-                className="h-full w-full object-cover"
-                classNames={{
-                  wrapper: "w-full h-full",
-                  img: "w-full h-full",
-                }}
-              />
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-[rgba(0,0,0,0.4)] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                <RiPlayFill size={32} className="text-white" />
-              </div>
-              <div className="absolute right-1 bottom-1 z-20 rounded bg-black/70 px-1 text-xs text-white">
-                {archive?.duration_text || ""}
-              </div>
-            </div>
-            <div className="flex min-w-0 grow flex-col justify-between p-3">
-              <div className="space-y-1">
-                <h3 className="line-clamp-2 text-sm font-medium" title={archive?.title || ""}>
-                  {archive?.title || ""}
-                </h3>
-                <div className="text-default-500 line-clamp-1 text-xs">{archive?.desc || ""}</div>
-              </div>
-              <span className="text-default-400 mt-1 text-xs">{archive?.stat?.play || 0}观看</span>
-            </div>
-          </div>
+  return (
+    <article className={`feed-item ${className ?? ""}`}>
+      <header className="feed-head">
+        <button type="button" className="feed-author" onClick={() => navigate(`/user/${author.mid}`)}>
+          <StageAvatar name={author.name} src={author.face} hue={hueFromString(String(author.mid))} size={36} />
+          <span>
+            <strong>{author.name}</strong>
+            <small>
+              {time}
+              {author.pub_action ? ` · ${author.pub_action}` : ""}
+            </small>
+          </span>
+        </button>
+        <div className="feed-actions">
+          <button type="button" className="link" aria-pressed={liked} onClick={() => void thumb()}>
+            <StageIcon name="thumb" size={16} />
+            {likeCount > 0 ? formatCount(likeCount) : "点赞"}
+          </button>
+          <button type="button" className="link" onClick={event => open("more", event)} aria-label="更多">
+            <StageIcon name="more" size={16} />
+          </button>
         </div>
-      </CardBody>
-    </Card>
+      </header>
+
+      {text && <p className="feed-text">{text}</p>}
+
+      {archive && (
+        <button
+          type="button"
+          className="feed-card"
+          onClick={() =>
+            void usePlayList.getState().play({
+              type: "mv",
+              bvid: archive.bvid,
+              title: archive.title,
+              cover: archive.cover,
+              ownerName: author.name,
+              ownerMid: author.mid,
+            })
+          }
+        >
+          <StageCover src={archive.cover} alt={archive.title} hue={hueFromString(archive.bvid)} />
+          <span className="feed-card-copy">
+            <strong>{archive.title}</strong>
+            <small>{archive.desc || "B站音乐视频"}</small>
+          </span>
+          <StageTag>{archive.duration_text || "视频"}</StageTag>
+        </button>
+      )}
+
+      {menu?.kind === "more" && (
+        <StageMenu
+          items={items}
+          label="动态"
+          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
+        />
+      )}
+    </article>
   );
 };
 

@@ -1,12 +1,10 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
-
-import { Avatar, Button, Spinner } from "@heroui/react";
-import { RiAppsLine } from "@remixicon/react";
-import clx from "classnames";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { formatUrlProtocol } from "@/common/utils/url";
 import { getRelationFollowings } from "@/service/relation-followings";
 import { useUser } from "@/store/user";
+import { StageAvatar } from "@/ui/stage/cover";
+import { StageButton, StageChip } from "@/ui/stage/primitives";
 
 interface AuthorListProps {
   selectedAuthorMid: number | null;
@@ -19,12 +17,8 @@ interface AuthorItem {
   name: string;
 }
 
-/**
- * 动态作者筛选条。原先是第二个左侧栏；改成横向头像 chip 后，
- * 动态流可以吃满整行宽度，也不用再叠一层侧栏。
- */
-const AuthorList: React.FC<AuthorListProps> = ({ selectedAuthorMid, onSelect }) => {
-  const user = useUser(s => s.user);
+const AuthorList = ({ selectedAuthorMid, onSelect }: AuthorListProps) => {
+  const user = useUser(state => state.user);
   const barRef = useRef<HTMLDivElement>(null);
   const [list, setList] = useState<AuthorItem[]>([]);
   const [page, setPage] = useState(1);
@@ -34,7 +28,7 @@ const AuthorList: React.FC<AuthorListProps> = ({ selectedAuthorMid, onSelect }) 
   const loadingRef = useRef(false);
 
   const fetchFollowings = useCallback(
-    async (pageIndex: number = 1) => {
+    async (pageIndex = 1) => {
       if (!user?.mid || loadingRef.current) return;
       loadingRef.current = true;
       setLoading(true);
@@ -42,21 +36,14 @@ const AuthorList: React.FC<AuthorListProps> = ({ selectedAuthorMid, onSelect }) 
       try {
         const res = await getRelationFollowings({ vmid: user.mid, pn: pageIndex, ps: 20, order_type: "attention" });
         if (res.code === 0) {
-          const nextList = (res.data.list || []).map(item => ({
-            mid: item.mid,
-            face: item.face,
-            name: item.uname,
-          }));
-          setList(prev => {
-            const combined = pageIndex === 1 ? nextList : [...prev, ...nextList];
+          const next = (res.data.list || []).map(item => ({ mid: item.mid, face: item.face, name: item.uname }));
+          setList(previous => {
+            const combined = pageIndex === 1 ? next : [...previous, ...next];
             setHasMore(combined.length < (res.data.total || 0));
-            if (pageIndex === 1 && (res.data.total || 0) === 0) setHasMore(false);
             return combined;
           });
           setPage(pageIndex);
-        } else {
-          setError(res.message || "无法加载关注列表");
-        }
+        } else setError(res.message || "无法加载关注列表");
       } catch {
         setError("无法加载关注列表");
       } finally {
@@ -71,60 +58,41 @@ const AuthorList: React.FC<AuthorListProps> = ({ selectedAuthorMid, onSelect }) 
     setList([]);
     setPage(1);
     setHasMore(true);
-    if (user?.mid) fetchFollowings(1);
+    if (user?.mid) void fetchFollowings(1);
   }, [fetchFollowings, user?.mid]);
 
   const handleScroll = () => {
-    const el = barRef.current;
-    if (!el || loading || !hasMore || error) return;
-    if (el.scrollWidth - el.scrollLeft - el.clientWidth < 160) {
-      void fetchFollowings(page + 1);
-    }
+    const element = barRef.current;
+    if (!element || loading || !hasMore || error) return;
+    if (element.scrollWidth - element.scrollLeft - element.clientWidth < 160) void fetchFollowings(page + 1);
   };
 
   return (
-    <div className="social4188-author-bar" ref={barRef} onScroll={handleScroll} role="group" aria-label="动态作者">
-      <button
-        type="button"
-        className={clx("social4188-author-chip", selectedAuthorMid === null && "is-active")}
-        aria-pressed={selectedAuthorMid === null}
-        onClick={() => onSelect(null)}
-      >
-        <span className="social4188-author-all">
-          <RiAppsLine size={14} />
-        </span>
-        <span>全部</span>
-      </button>
-
+    <div className="author-bar" ref={barRef} onScroll={handleScroll} role="group" aria-label="动态作者">
+      <StageChip label="全部" active={selectedAuthorMid === null} onClick={() => onSelect(null)} />
       {list.map(author => (
         <button
           key={author.mid}
           type="button"
-          className={clx("social4188-author-chip", selectedAuthorMid === author.mid && "is-active")}
+          className="author-chip"
           aria-pressed={selectedAuthorMid === author.mid}
           title={author.name}
           onClick={() => onSelect(author.mid)}
         >
-          <Avatar
-            src={formatUrlProtocol(author.face)}
+          <StageAvatar
             name={author.name}
-            className="h-6 w-6 shrink-0 text-[10px]"
-            classNames={{ img: "rounded-full" }}
+            src={formatUrlProtocol(author.face)}
+            hue={(author.mid * 37) % 360}
+            size={24}
           />
-          <span className="social4188-author-name">{author.name}</span>
+          <span>{author.name}</span>
         </button>
       ))}
-
-      {loading && (
-        <span className="social4188-author-status">
-          <Spinner size="sm" />
-        </span>
-      )}
-
+      {loading && <span className="sec-count">加载中…</span>}
       {!loading && error && (
-        <Button size="sm" variant="light" className="social4188-author-retry" onPress={() => fetchFollowings(page)}>
+        <StageButton size="sm" variant="ghost" onClick={() => void fetchFollowings(page)}>
           重试
-        </Button>
+        </StageButton>
       )}
     </div>
   );

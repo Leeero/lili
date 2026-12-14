@@ -5,17 +5,14 @@ import { addToast } from "@heroui/react";
 
 import { adaptCreatedFavoriteToPlaylist } from "@/adapters/playlist/favorite";
 import { CollectionType } from "@/common/constants/collection";
-import VirtualGridPageList from "@/components/virtual-grid-page-list";
+import { hueFromString } from "@/features/stage/hue";
 import { getFavFolderCreatedList, type FavFolderCreatedList } from "@/service/fav-folder-created-list";
-import { PlaylistCard } from "@/ui/patterns/playlist-card";
-import { PageState } from "@/ui/states/page-state";
-
-interface Props {
-  getScrollElement: () => HTMLElement | null;
-}
+import { StageCover } from "@/ui/stage/cover";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageButton } from "@/ui/stage/primitives";
 
 /** 收藏夹 */
-const Favorites = ({ getScrollElement }: Props) => {
+const Favorites = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -82,35 +79,68 @@ const Favorites = ({ getScrollElement }: Props) => {
   }, [retryInitial]);
 
   if (initialLoading) {
-    return <PageState kind="loading" className="min-h-[280px]" />;
+    return <StageSkeleton kind="tiles" />;
   }
 
   if (loadError) {
-    return <PageState kind="error" actionLabel="重新加载" onAction={() => void retryInitial()} />;
+    return (
+      <StageState
+        kind="error"
+        title="收藏夹加载失败"
+        actions={
+          <StageButton variant="lamp" icon="refresh" onClick={() => void retryInitial()}>
+            重新加载
+          </StageButton>
+        }
+      />
+    );
   }
 
   if (!list.length) {
-    return <PageState kind="empty" title="暂无公开收藏夹" description="该用户还没有公开的音乐收藏夹" />;
+    return <StageState kind="empty" icon="library" title="暂无公开收藏夹" desc="该用户还没有公开的音乐收藏夹。" />;
   }
 
   return (
-    <VirtualGridPageList
-      items={list}
-      loading={loadingMore}
-      hasMore={hasMore}
-      onLoadMore={loadMore}
-      getScrollElement={getScrollElement}
-      itemKey="id"
-      renderItem={item => {
-        const playlist = adaptCreatedFavoriteToPlaylist(item);
-        return (
-          <PlaylistCard
-            playlist={playlist}
-            onPress={() => navigate(`/collection/${item.id}?type=${CollectionType.Favorite}`)}
-          />
-        );
-      }}
-    />
+    <>
+      <div className="tiles">
+        {list.map(item => {
+          const playlist = adaptCreatedFavoriteToPlaylist(item);
+          return (
+            <div
+              className="tile"
+              key={item.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate(`/collection/${item.id}?type=${CollectionType.Favorite}`)}
+              onKeyDown={event => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  navigate(`/collection/${item.id}?type=${CollectionType.Favorite}`);
+                }
+              }}
+            >
+              <div className="tile-cover">
+                <StageCover
+                  src={playlist.cover}
+                  alt={playlist.title}
+                  hue={hueFromString(String(item.id))}
+                  seed={item.id % 4}
+                />
+              </div>
+              <div className="tile-title">{playlist.title}</div>
+              <div className="tile-sub">收藏夹 · {item.media_count ?? 0} 首</div>
+            </div>
+          );
+        })}
+      </div>
+      {hasMore && (
+        <div className="load-more">
+          <StageButton disabled={loadingMore} onClick={() => void loadMore()}>
+            {loadingMore ? "加载中…" : "加载更多"}
+          </StageButton>
+        </div>
+      )}
+    </>
   );
 };
 

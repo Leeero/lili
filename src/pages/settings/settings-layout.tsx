@@ -4,7 +4,7 @@ import type { SwitchProps } from "@heroui/react";
 
 import { twMerge } from "tailwind-merge";
 
-import { StageSwitch } from "@/ui/stage/primitives";
+import { StageSegmented, StageSwitch } from "@/ui/stage/primitives";
 
 interface SettingsSectionProps {
   title: ReactNode;
@@ -63,3 +63,15 @@ export const SettingsSwitch = ({ isSelected, onValueChange, ...props }: SwitchPr
     onChange={value => onValueChange?.(value)}
   />
 );
+
+export const SettingsSegmented = ({
+  label,
+  items,
+  activeKey,
+  onSelect,
+}: {
+  label?: string;
+  items: readonly { key: string; label: ReactNode }[];
+  activeKey: string;
+  onSelect: (key: string) => void;
+}) => <StageSegmented label={label} items={items} active={activeKey} onChange={onSelect} />;

@@ -7,10 +7,9 @@ import { RiExternalLinkLine, RiFileListLine, RiLayoutGridFill, RiListView } from
 
 import FontSelect from "@/components/font-select";
 import UpdateCheckButton from "@/components/update-check-button";
-import { SegmentedControl, type SegmentItem } from "@/ui/primitives/segmented-control";
 
 import ImportExport from "./export-import";
-import { SettingRow, SettingsSection, SettingsSwitch } from "./settings-layout";
+import { SettingRow, SettingsSection, SettingsSegmented, SettingsSwitch } from "./settings-layout";
 
 type SystemSettingsTabProps = {
   appVersion: string;
@@ -22,7 +21,7 @@ type SystemSettingsTabProps = {
   section: "general" | "playback" | "download" | "about";
 };
 
-const DISPLAY_MODE_ITEMS: SegmentItem[] = [
+const DISPLAY_MODE_ITEMS = [
   {
     key: "list",
     label: (
@@ -52,7 +51,7 @@ const DISPLAY_MODE_ITEMS: SegmentItem[] = [
   },
 ];
 
-const CLOSE_WINDOW_ITEMS: SegmentItem[] = [
+const CLOSE_WINDOW_ITEMS = [
   { key: "hide", label: "隐藏到托盘" },
   { key: "exit", label: "直接退出" },
 ];
@@ -79,12 +78,11 @@ export const SystemSettingsTab = ({
                 control={control}
                 name="displayMode"
                 render={({ field }) => (
-                  <SegmentedControl
+                  <SettingsSegmented
                     label="数据显示样式"
                     items={DISPLAY_MODE_ITEMS}
                     activeKey={field.value}
                     onSelect={key => field.onChange(key)}
-                    size="compact"
                   />
                 )}
               />
@@ -114,12 +112,11 @@ export const SystemSettingsTab = ({
                 control={control}
                 name="closeWindowOption"
                 render={({ field }) => (
-                  <SegmentedControl
+                  <SettingsSegmented
                     label="窗口关闭行为"
                     items={CLOSE_WINDOW_ITEMS}
                     activeKey={field.value}
                     onSelect={key => field.onChange(key)}
-                    size="compact"
                   />
                 )}
               />

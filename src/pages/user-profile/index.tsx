@@ -71,18 +71,18 @@ const UserProfile = () => {
     {
       key: "video",
       label: "音乐内容",
-      content: <VideoPost getScrollElement={() => scrollRef.current} />,
+      content: <VideoPost />,
     },
     {
       key: "union",
       label: "播放列表",
-      content: <VideoSeries getScrollElement={() => scrollRef.current} />,
+      content: <VideoSeries />,
     },
     {
       key: "collection",
       label: "收藏",
       hidden: !isSelf && !spacePrivacy?.fav_video,
-      content: <Favorites getScrollElement={() => scrollRef.current} />,
+      content: <Favorites />,
     },
     {
       key: "dynamic",
