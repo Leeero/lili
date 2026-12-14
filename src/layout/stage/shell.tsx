@@ -22,6 +22,17 @@ import "./stage-shell.css";
 export const StageShell = ({ children }: { children: ReactNode }) => {
   const lights = useStageUi(state => state.lights);
   const togglePlay = usePlayList(state => state.togglePlay);
+  const setLights = useStageUi(state => state.setLights);
+
+  // 窄窗自动工作灯：真实窗口最小 1200，这里是防御性联动。
+  useEffect(() => {
+    const apply = () => {
+      if (window.innerWidth < 1000 && useStageUi.getState().lights === "house") setLights("work");
+    };
+    apply();
+    window.addEventListener("resize", apply);
+    return () => window.removeEventListener("resize", apply);
+  }, [setLights]);
 
   // 空格播放 / 暂停：输入框与按钮自身消费空格时让路。
   useEffect(() => {

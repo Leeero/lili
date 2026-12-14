@@ -24,29 +24,26 @@ body {
 .trayMenuPanel {
   box-sizing: border-box;
   width: 240px;
-  padding: 5px;
-  border-radius: 10px;
-  background: rgb(var(--lili-surface-canvas));
-  box-shadow:
-    0 10px 30px rgb(0 0 0 / 24%),
-    0 0 0 0.5px rgb(0 0 0 / 12%),
-    inset 0 0 0 0.5px rgb(255 255 255 / 8%);
-  color: rgb(var(--lili-text-primary));
-  font-size: 13px;
-  line-height: 1;
+  padding: 6px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--ink-1);
+  box-shadow: var(--shadow-menu);
+  color: var(--paper);
+  font: 13px/1.2 var(--sans);
 }
 
 .trayMenuItem {
   display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 28px;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  box-sizing: border-box;
-  width: 100%;
-  height: 26px;
   padding: 0 8px;
   border: 0;
-  border-radius: 5px;
+  border-radius: 7px;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -55,32 +52,35 @@ body {
 }
 
 .trayMenuItem:disabled {
-  color: rgb(var(--lili-text-tertiary));
+  color: var(--paper-3);
+  pointer-events: none;
 }
 
 .trayMenuItem:hover:not(:disabled) {
-  background: rgb(var(--lili-accent));
-  color: rgb(var(--lili-accent-ink));
+  background: var(--ink-3);
+  color: var(--paper);
 }
 
 /* 首行「当前曲目」：信息行，比可点项轻一档 */
 .trayMenuItem--info {
   height: 24px;
+  color: var(--paper-3);
   font-size: 12px;
 }
 
 .trayMenuItemLabel {
   overflow: hidden;
-  white-space: nowrap;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trayMenuCheck {
-  flex-shrink: 0;
+  flex: none;
+  color: var(--lamp);
 }
 
 .trayMenuSeparator {
   height: 1px;
-  margin: 4px 6px;
-  background: rgb(var(--lili-text-primary) / 10%);
+  margin: 5px 6px;
+  background: var(--line);
 }
