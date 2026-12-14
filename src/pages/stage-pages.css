@@ -410,3 +410,257 @@
   width: 84px;
   text-align: right;
 }
+
+/* ── 创作者主页 ───────────────────────────────────────── */
+.lili-theme-stage .cr-banner {
+  height: 112px;
+  margin: 8px 0 -44px;
+  border-radius: 12px;
+  background:
+    radial-gradient(80% 120% at 18% 0%, rgb(var(--hero-a) / 70%), transparent 62%),
+    linear-gradient(120deg, var(--ink-2), var(--ink-1));
+}
+
+.lili-theme-stage .cr-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px 0 20px;
+}
+
+.lili-theme-stage .cr-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 28px/1.25 var(--serif);
+}
+
+.lili-theme-stage .cr-sign {
+  margin-top: 6px;
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .cr-stats {
+  display: flex;
+  gap: 20px;
+  margin-top: 10px;
+  color: var(--paper-2);
+  font-size: 12px;
+}
+
+.lili-theme-stage .cr-stats b {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.lili-theme-stage .profile-stage-body,
+.lili-theme-stage .social-stage-body {
+  margin-top: 4px;
+}
+
+/* ── 设置 ─────────────────────────────────────────────── */
+.lili-theme-stage .set-wrap {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+
+.lili-theme-stage .set-nav {
+  position: sticky;
+  top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.lili-theme-stage .set-nav button {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  color: var(--paper-2);
+  text-align: left;
+}
+
+.lili-theme-stage .set-nav button:hover {
+  background: var(--ink-2);
+  color: var(--paper);
+}
+
+.lili-theme-stage .set-nav button[aria-current="true"] {
+  background: var(--ink-3);
+  color: var(--paper);
+}
+
+.lili-theme-stage .set-sec {
+  margin-bottom: 28px;
+}
+
+.lili-theme-stage .set-sec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 6px;
+}
+
+.lili-theme-stage .set-sec-head h3 {
+  margin: 0;
+  font: 600 16px/1.4 var(--serif);
+}
+
+.lili-theme-stage .set-sec-head p {
+  margin-top: 4px;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .set-rows {
+  border-top: 1px solid var(--line);
+}
+
+.lili-theme-stage .set-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.lili-theme-stage .set-row .t {
+  color: var(--paper);
+  font-size: 13px;
+}
+
+.lili-theme-stage .set-row .d {
+  margin-top: 2px;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+.lili-theme-stage .set-row .ctl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lili-theme-stage .set-sec-body {
+  padding-top: 6px;
+}
+
+/* ── 登录弹窗 ─────────────────────────────────────────── */
+.lili-theme-stage .login-stage-modal {
+  width: 760px;
+}
+
+.lili-theme-stage .login-stage-body {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.lili-theme-stage .login-stage-divider {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+}
+
+.lili-theme-stage .login-stage-forms {
+  width: 320px;
+}
+
+@media (width <= 820px) {
+  .lili-theme-stage .login-stage-modal {
+    width: calc(100% - 48px);
+  }
+
+  .lili-theme-stage .login-stage-body {
+    flex-direction: column;
+  }
+
+  .lili-theme-stage .login-stage-divider {
+    display: none;
+  }
+}
+
+/* ── 收藏夹 / 分P 选择 ───────────────────────────────── */
+.lili-theme-stage .fav-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 320px;
+  margin-top: 12px;
+  overflow: auto;
+}
+
+.lili-theme-stage .fav-item {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: var(--r-row);
+  text-align: left;
+}
+
+.lili-theme-stage .fav-item:hover {
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .fav-item .box {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  color: transparent;
+  place-items: center;
+}
+
+.lili-theme-stage .fav-item[aria-checked="true"] .box {
+  border-color: var(--lamp);
+  background: var(--lamp);
+  color: var(--lamp-ink);
+}
+
+.lili-theme-stage .fav-item .n {
+  overflow: hidden;
+  flex: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .fav-item .sec-count {
+  color: var(--paper-3);
+  font-size: 11px;
+}
+
+/* ── 更新说明 ─────────────────────────────────────────── */
+.lili-theme-stage .release-stage {
+  max-height: 360px;
+  margin-top: 12px;
+  overflow: auto;
+}
+
+.lili-theme-stage .release-stage .update-prog {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.lili-theme-stage .release-stage .update-prog .bar {
+  flex: 1;
+}
+
+.lili-theme-stage .set-note {
+  margin-top: 10px;
+  color: var(--cinnabar);
+  font-size: 12px;
+}
