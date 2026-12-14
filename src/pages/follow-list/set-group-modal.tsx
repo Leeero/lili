@@ -1,20 +1,14 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import {
-  Button,
-  Checkbox,
-  CheckboxGroup,
-  Modal,
-  ModalBody,
-  ModalContent,
-  ModalFooter,
-  ModalHeader,
-  addToast,
-} from "@heroui/react";
+import { addToast } from "@heroui/react";
 
 import type { RelationListItem } from "@/service/relation-followings";
+import type { RelationTag, RelationTagUser } from "@/service/relation-tag";
 
-import { type RelationTag, type RelationTagUser, relationTagAddUsers } from "@/service/relation-tag";
+import { relationTagAddUsers } from "@/service/relation-tag";
+import { StageIcon } from "@/ui/stage/icons";
+import { StageModal } from "@/ui/stage/overlay";
+import { StageButton } from "@/ui/stage/primitives";
 
 interface Props {
   isOpen: boolean;
@@ -25,84 +19,78 @@ interface Props {
   onSuccess: () => void;
 }
 
-const SetGroupModal = ({ isOpen, onOpenChange, onClose, user, tags, onSuccess }: Props) => {
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+const SetGroupModal = ({ isOpen, onClose, user, tags, onSuccess }: Props) => {
+  const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (isOpen && user) {
-      if (user.tag) {
-        setSelectedTags(user.tag.map(String));
-      } else {
-        setSelectedTags([]);
-      }
-    }
+    if (isOpen && user) setSelected(user.tag ? user.tag.map(String) : []);
   }, [isOpen, user]);
 
-  const handleConfirmSetGroup = async () => {
+  const save = async () => {
     if (!user) return;
-
     try {
       setLoading(true);
-      const tagids = selectedTags.join(",");
-      // 如果没有选择任何分组，或者 tagids 为空，B站API通常需要特殊处理，
-      // 但 addUsers 接口通常用于添加。这里假设 addUsers 能处理。
-      // 实际上 B 站设置分组可能比较复杂，这里先尝试调用 addUsers
-      const res = await relationTagAddUsers({
-        fids: user.mid.toString(),
-        tagids: tagids,
-      });
-
+      const res = await relationTagAddUsers({ fids: user.mid.toString(), tagids: selected.join(",") });
       if (res.code === 0) {
-        addToast({
-          title: "设置分组成功",
-          color: "success",
-        });
+        addToast({ title: "设置分组成功", color: "success" });
         onSuccess();
         onClose();
       } else {
-        addToast({
-          title: res.message || "设置分组失败",
-          color: "danger",
-        });
+        addToast({ title: res.message || "设置分组失败", color: "danger" });
       }
-    } catch {
-      addToast({
-        title: "设置分组失败",
-        color: "danger",
-      });
     } finally {
       setLoading(false);
     }
   };
 
+  if (!isOpen) return null;
+
   return (
-    <Modal radius="md" disableAnimation isOpen={isOpen} onOpenChange={onOpenChange}>
-      <ModalContent>
-        {onClose => (
-          <>
-            <ModalHeader className="flex flex-col gap-1">设置分组</ModalHeader>
-            <ModalBody>
-              <CheckboxGroup color="primary" value={selectedTags} onValueChange={setSelectedTags}>
-                {tags.map(tag => (
-                  <Checkbox color="primary" key={tag.tagid} value={tag.tagid.toString()}>
-                    {tag.name}
-                  </Checkbox>
-                ))}
-              </CheckboxGroup>
-            </ModalBody>
-            <ModalFooter>
-              <Button variant="light" onPress={onClose}>
-                取消
-              </Button>
-              <Button color="primary" isLoading={loading} onPress={handleConfirmSetGroup}>
-                保存
-              </Button>
-            </ModalFooter>
-          </>
-        )}
-      </ModalContent>
-    </Modal>
+    <StageModal
+      title="设置分组"
+      desc={user ? `为「${user.uname}」选择分组。` : undefined}
+      onClose={onClose}
+      actions={
+        <>
+          <StageButton variant="ghost" onClick={onClose}>
+            取消
+          </StageButton>
+          <StageButton variant="lamp" disabled={loading} onClick={() => void save()}>
+            {loading ? "保存中…" : "保存"}
+          </StageButton>
+        </>
+      }
+    >
+      <div className="fav-pick" role="group" aria-label="分组列表">
+        {tags.map(tag => {
+          const checked = selected.includes(String(tag.tagid));
+          return (
+            <button
+              type="button"
+              key={tag.tagid}
+              className="fav-item"
+              role="checkbox"
+              aria-checked={checked}
+              onClick={() =>
+                setSelected(current =>
+                  current.includes(String(tag.tagid))
+                    ? current.filter(id => id !== String(tag.tagid))
+                    : [...current, String(tag.tagid)],
+                )
+              }
+            >
+              <span className="box">
+                <StageIcon name="check" size={12} />
+              </span>
+              <span className="n">{tag.name}</span>
+              <span className="sec-count">{tag.count ?? 0} 位</span>
+            </button>
+          );
+        })}
+        {!tags.length && <div className="lyric-note">还没有分组，先创建一个。</div>}
+      </div>
+    </StageModal>
   );
 };
 

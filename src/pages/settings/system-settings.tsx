@@ -2,14 +2,14 @@ import React from "react";
 import { Controller, useWatch } from "react-hook-form";
 import type { Control, UseFormSetValue } from "react-hook-form";
 
-import { Button, Form, Input, Select, SelectItem } from "@heroui/react";
+import { Button, Form, Input } from "@heroui/react";
 import { RiExternalLinkLine, RiFileListLine, RiLayoutGridFill, RiListView } from "@remixicon/react";
 
 import FontSelect from "@/components/font-select";
 import UpdateCheckButton from "@/components/update-check-button";
 
 import ImportExport from "./export-import";
-import { SettingRow, SettingsSection, SettingsSegmented, SettingsSwitch } from "./settings-layout";
+import { SettingRow, SettingsSection, SettingsSegmented, SettingsSelect, SettingsSwitch } from "./settings-layout";
 
 type SystemSettingsTabProps = {
   appVersion: string;
@@ -153,23 +153,18 @@ export const SystemSettingsTab = ({
                 control={control}
                 name="audioQuality"
                 render={({ field }) => (
-                  <div className="w-[200px] max-sm:w-full">
-                    <Select
-                      disallowEmptySelection
-                      aria-label="音质偏好"
-                      selectedKeys={field.value ? new Set([field.value]) : new Set()}
-                      onSelectionChange={keys => {
-                        const value = Array.from(keys)[0] as AudioQuality;
-                        field.onChange(value);
-                      }}
-                    >
-                      <SelectItem key="auto">自动</SelectItem>
-                      <SelectItem key="lossless">无损</SelectItem>
-                      <SelectItem key="high">高品质</SelectItem>
-                      <SelectItem key="medium">中等</SelectItem>
-                      <SelectItem key="low">低品质</SelectItem>
-                    </Select>
-                  </div>
+                  <SettingsSelect
+                    label="音质偏好"
+                    value={field.value}
+                    options={[
+                      { value: "auto", label: "自动" },
+                      { value: "lossless", label: "无损" },
+                      { value: "high", label: "高品质" },
+                      { value: "medium", label: "中等" },
+                      { value: "low", label: "低品质" },
+                    ]}
+                    onChange={value => field.onChange(value)}
+                  />
                 )}
               />
             </SettingRow>

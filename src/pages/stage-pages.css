@@ -787,3 +787,53 @@
   color: var(--paper-3);
   font-size: 12px;
 }
+
+/* ── 设置表单控件 ─────────────────────────────────────── */
+.lili-theme-stage .proxy-form {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.lili-theme-stage .proxy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.lili-theme-stage .proxy-field {
+  display: grid;
+  gap: 6px;
+  color: var(--paper-2);
+  font-size: 12px;
+}
+
+.lili-theme-stage .field-error {
+  color: var(--cinnabar);
+  font-size: 11px;
+}
+
+.lili-theme-stage .shortcut-recorder {
+  display: flex;
+  min-width: 180px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lili-theme-stage .shortcut-recorder.is-focused {
+  border-color: var(--lamp-line);
+  outline: none;
+}
+
+.lili-theme-stage .shortcut-recorder.is-invalid {
+  border-color: var(--cinnabar-line);
+}
+
+.lili-theme-stage .shortcut-recorder.is-disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
