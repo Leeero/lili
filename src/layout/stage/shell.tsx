@@ -26,8 +26,15 @@ export const StageShell = ({ children }: { children: ReactNode }) => {
 
   // 窄窗自动工作灯：真实窗口最小 1200，这里是防御性联动。
   useEffect(() => {
+    let lastWidth = window.innerWidth;
     const apply = () => {
-      if (window.innerWidth < 1000 && useStageUi.getState().lights === "house") setLights("work");
+      const width = window.innerWidth;
+      // 导航/合成器切换时会短暂读到 0 宽，不能把它当成真实窄窗。
+      if (width <= 0) return;
+      if (width < 1000 && (lastWidth >= 1000 || lastWidth === width)) {
+        if (useStageUi.getState().lights === "house") setLights("work");
+      }
+      lastWidth = width;
     };
     apply();
     window.addEventListener("resize", apply);

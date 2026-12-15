@@ -9,7 +9,8 @@
  * 用法：node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678
  */
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
 const CHROME = [
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -48,6 +49,26 @@ const EXPECTED_GRID = {
 };
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+/** 实现截图 → 参考图 id。只登记可在 Web 预览稳定落到同一内容态的屏。 */
+const REFERENCE_BY_ROUTE = {
+  "/": "discover__error",
+  "/chart": "chart__error",
+  "/library": "library__guest",
+  "/collection/1?type=11": "playlist__error",
+  "/track/BV1": "track__error",
+  "/local-music": "local__empty",
+  "/download-list": "downloads__empty",
+  "/search": "search__empty",
+  "/queue": "queue__default",
+  "/follow": "follow__guest",
+  "/user/1": "creator__error",
+  "/history": "history__guest",
+  "/settings": "settings__default",
+  "/nope": "notfound__default",
+};
+const OUT = path.resolve(import.meta.dirname, "out/app");
+mkdirSync(OUT, { recursive: true });
 
 const debugPort = 9500 + Math.floor(Math.random() * 200);
 const child = spawn(CHROME, [
@@ -126,7 +147,19 @@ for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
   for (const route of ROUTES) {
     await send("Page.navigate", { url: `${BASE}/#${route}` });
-    await sleep(450);
+    let stableTicks = 0;
+    for (let attempt = 0; attempt < 48; attempt += 1) {
+      await sleep(250);
+      const ready = await evaluate(`(() => {
+        const win = document.querySelector('.win');
+        if (!win) return false;
+        const rect = win.getBoundingClientRect();
+        const grid = getComputedStyle(win).gridTemplateColumns;
+        return Math.round(rect.width) >= innerWidth - 1 && !grid.includes('minmax(');
+      })()`);
+      stableTicks = ready ? stableTicks + 1 : 0;
+      if (stableTicks >= 2) break;
+    }
     const probe = await evaluate(`(() => {
       const win = document.querySelector('.win');
       return {
@@ -135,6 +168,7 @@ for (const width of WIDTHS) {
         oldShell: Boolean(document.querySelector('.shell4188')),
         overflow: document.documentElement.scrollWidth > innerWidth,
         lights: win?.dataset.lights || '',
+        innerWidth,
       };
     })()`);
     const key = `${route} @${width}`;
@@ -142,9 +176,84 @@ for (const width of WIDTHS) {
     if (probe.grid !== EXPECTED_GRID[width]) failures.push(`${key}: grid=${probe.grid}`);
     if (probe.oldShell) failures.push(`${key}: 仍存在旧壳层`);
     if (probe.overflow) failures.push(`${key}: 横向溢出`);
-    console.log(`${key}  grid=${probe.grid}  lights=${probe.lights || "-"}`);
+    console.log(`${key}  inner=${probe.innerWidth}  grid=${probe.grid}  lights=${probe.lights || "-"}`);
+
+    const reference = REFERENCE_BY_ROUTE[route];
+    if (process.argv.includes("--shots") && reference) {
+      let rect = null;
+      for (let attempt = 0; attempt < 20; attempt += 1) {
+        rect = await evaluate(
+          "(() => { const el = document.querySelector('.win'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })()",
+        );
+        if (rect) break;
+        await sleep(200);
+      }
+      if (!rect || rect.width <= 0 || rect.height <= 0) {
+        failures.push(`${key}: 截图时 .win 消失`);
+      } else {
+        const shot = await send("Page.captureScreenshot", {
+          format: "png",
+          captureBeyondViewport: true,
+          clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
+        });
+        writeFileSync(path.join(OUT, `${reference}__${width}.png`), Buffer.from(shot.data, "base64"));
+      }
+    }
   }
 }
+
+/* ── 特殊路由：暗场重定向、迷你窗、托盘菜单 ───────────── */
+await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: `${BASE}/#/` });
+await sleep(600);
+await send("Page.navigate", { url: `${BASE}/#/now-playing` });
+await sleep(650);
+const dark = await evaluate(`(() => {
+  const win = document.querySelector('.win');
+  return {
+    hash: location.hash,
+    lights: win?.dataset.lights || '',
+    grid: win ? getComputedStyle(win).gridTemplateColumns : '',
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  };
+})()`);
+if (dark.hash !== "#/" || dark.lights !== "dark" || dark.grid !== "1280px" || dark.overflow) {
+  failures.push(`/now-playing: hash=${dark.hash} lights=${dark.lights} grid=${dark.grid} overflow=${dark.overflow}`);
+}
+console.log(`/now-playing → ${dark.hash}  lights=${dark.lights}  grid=${dark.grid}`);
+
+await send("Emulation.setDeviceMetricsOverride", { width: 360, height: 132, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: `${BASE}/#/mini-player` });
+await sleep(700);
+const mini = await evaluate(`(() => {
+  const el = document.querySelector('.mini-stage');
+  const rect = el?.getBoundingClientRect();
+  return {
+    hasMini: Boolean(el),
+    width: Math.round(rect?.width || 0),
+    height: Math.round(rect?.height || 0),
+    overflow: document.documentElement.scrollWidth > innerWidth,
+  };
+})()`);
+if (!mini.hasMini || mini.width !== 360 || mini.height !== 132 || mini.overflow) {
+  failures.push(`/mini-player: ${JSON.stringify(mini)}`);
+}
+console.log(`/mini-player  ${mini.width}×${mini.height}`);
+
+await send("Emulation.setDeviceMetricsOverride", { width: 268, height: 420, deviceScaleFactor: 1, mobile: false });
+await send("Page.navigate", { url: `${BASE}/#/tray-menu` });
+await sleep(700);
+const tray = await evaluate(`(() => {
+  const panel = document.querySelector('.trayMenuPanel');
+  return {
+    hasPanel: Boolean(panel),
+    width: Math.round(panel?.getBoundingClientRect().width || 0),
+    menuRole: panel?.getAttribute('role') || '',
+  };
+})()`);
+if (!tray.hasPanel || tray.width !== 240 || tray.menuRole !== "menu")
+  failures.push(`/tray-menu: ${JSON.stringify(tray)}`);
+console.log(`/tray-menu  panel=${tray.width} role=${tray.menuRole}`);
 
 cleanup();
 if (failures.length) {
