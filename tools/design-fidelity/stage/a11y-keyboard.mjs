@@ -87,6 +87,9 @@ await new Promise((resolve, reject) => {
 });
 await send("Page.enable");
 await send("Runtime.enable");
+try {
+  await send("Emulation.setFocusEmulationEnabled", { enabled: true });
+} catch {}
 
 const evaluate = async (expression, tries = 3) => {
   try {
@@ -166,6 +169,9 @@ const activeInfo = () =>
 
 const snapshotFocusStyles = () =>
   evaluate(`(() => {
+    const active = document.activeElement;
+    if (active && active !== document.body) active.blur();
+    document.body.tabIndex = -1;
     document.body.focus();
     window.__focusSnap = new WeakMap();
     const els = document.querySelectorAll(
@@ -192,47 +198,93 @@ for (let i = 0; i < 120; i += 1) {
 }
 await until("Boolean(document.querySelector('.rail, .stage'))");
 
-/* ── 1. Tab 遍历与焦点可见性 ─────────────────────── */
-console.log("\n▸ Tab 遍历");
-await snapshotFocusStyles();
-const stops = [];
-for (let i = 0; i < 40; i += 1) {
-  await pressTab();
-  const info = await activeInfo();
-  if (!info) break;
-  stops.push(info);
-  if (!info.inside) break;
-  if (stops.length >= 28) break;
+/* ── 1. 全路由 Tab 遍历与焦点可见性 ─────────────── */
+const ROUTES = [
+  "/",
+  "/chart",
+  "/library",
+  "/collection/1?type=11",
+  "/track/BV1",
+  "/local-music",
+  "/download-list",
+  "/search",
+  "/queue",
+  "/follow",
+  "/user/1",
+  "/history",
+  "/settings",
+  "/nope",
+];
+const EXPECT = {
+  "/": "搜索音乐视频或创作者",
+  "/queue": "随机时保持分P顺序 · 开",
+  "/settings": "常规",
+  "/nope": "回到发现音乐",
+};
+
+console.log("\n▸ Tab 遍历（14 路由）");
+const allStops = [];
+for (const route of ROUTES) {
+  await send("Page.navigate", { url: `${BASE}/#${route}` });
+  await until("Boolean(document.querySelector('.win'))", 15000);
+  await until(`location.hash === ${JSON.stringify(route)}`, 5000);
+  await until("Boolean(document.querySelector('.browse-body'))", 8000);
+  await send("Page.bringToFront");
+  await sleep(300);
+  await snapshotFocusStyles();
+
+  const stops = [];
+  for (let i = 0; i < 40; i += 1) {
+    await pressTab();
+    const info = await activeInfo();
+    if (!info) break;
+    stops.push(info);
+    if (!info.inside) break;
+    if (stops.length >= 24) break;
+  }
+  allStops.push(...stops);
+
+  const escaped = stops.filter(stop => !stop.inside);
+  const invisible = stops.filter(stop => !stop.focusVisible);
+  const noIndicator = stops.filter(stop => !(stop.outlineWidth >= 2 || stop.changed));
+  const expected = EXPECT[route];
+  const hasExpected = !expected || stops.some(stop => stop.label === expected);
+  const reason = [
+    stops.length < 8 ? `停靠点仅 ${stops.length}` : "",
+    escaped.length ? `逃出 ${escaped.map(stop => stop.label).join("/")}` : "",
+    invisible.length ? `非 focus-visible ${invisible.map(stop => stop.label).join("/")}` : "",
+    noIndicator.length ? `无指示 ${noIndicator.map(stop => stop.label).join("/")}` : "",
+    hasExpected ? "" : `未覆盖「${expected}」`,
+  ]
+    .filter(Boolean)
+    .join("；");
+
+  check(`${route} 焦点 ${stops.length} 个全部可见`, reason === "", reason);
 }
 
-check("Tab 停靠点数量 ≥ 10", stops.length >= 10, String(stops.length));
 check(
-  "焦点不逃出 .win",
-  stops.every(stop => stop.inside),
-  stops
+  "全部路由焦点不逃出 .win",
+  allStops.every(stop => stop.inside),
+  allStops
     .filter(stop => !stop.inside)
     .map(stop => stop.label)
     .join(" / "),
 );
 check(
-  "全部命中 :focus-visible",
-  stops.every(stop => stop.focusVisible),
-  stops
+  "全部路由命中 :focus-visible",
+  allStops.every(stop => stop.focusVisible),
+  allStops
     .filter(stop => !stop.focusVisible)
     .map(stop => stop.label)
     .join(" / "),
 );
-const noIndicator = stops.filter(stop => !(stop.outlineWidth >= 2 || stop.changed));
-check("全部有可见焦点指示", noIndicator.length === 0, noIndicator.map(stop => stop.label).join(" / "));
+const noIndicator = allStops.filter(stop => !(stop.outlineWidth >= 2 || stop.changed));
+check("全部路由有可见焦点指示", noIndicator.length === 0, noIndicator.map(stop => stop.label).join(" / "));
 check(
   "焦点覆盖左轨",
-  stops.filter(stop => ["发现音乐", "音乐榜单", "我的音乐", "本地音乐", "下载管理"].includes(stop.label)).length >= 5,
+  allStops.filter(stop => ["发现音乐", "音乐榜单", "我的音乐", "本地音乐", "下载管理"].includes(stop.label)).length >=
+    5,
 );
-check(
-  "焦点覆盖搜索框",
-  stops.some(stop => stop.label === "搜索音乐视频或创作者"),
-);
-console.log(`  · 停靠点：${stops.map(stop => stop.label || stop.tag).join(" → ")}`);
 
 /* ── 2. 键盘导航（左轨 Enter） ──────────────────── */
 console.log("\n▸ 键盘导航");
