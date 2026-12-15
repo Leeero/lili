@@ -146,6 +146,11 @@
   border-radius: 50%;
 }
 
+.lili-theme-stage .btn-block {
+  width: 100%;
+  justify-content: center;
+}
+
 .lili-theme-stage .btn[disabled] {
   opacity: 0.4;
   pointer-events: none;

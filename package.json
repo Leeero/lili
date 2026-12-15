@@ -42,7 +42,8 @@
     "knip": "knip --no-exit-code --max-show-issues 5 --reporter github-actions",
     "release": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail",
     "release:beta": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease beta",
-    "release:alpha": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease alpha"
+    "release:alpha": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease alpha",
+    "probe:app": "node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678"
   },
   "dependencies": {
     "@heroui/react": "^2.8.7",

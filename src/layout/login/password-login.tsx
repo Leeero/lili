@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { Button, Form, Input, Tooltip, addToast } from "@heroui/react";
-import { RiEyeLine, RiEyeOffLine, RiQuestionLine } from "@remixicon/react";
+import { addToast } from "@heroui/react";
 import { JSEncrypt } from "jsencrypt";
 
 import { useGeetest } from "@/common/hooks/use-geetest";
 import { getPassportLoginWebKey } from "@/service/passport-login-web-key";
 import { postPassportLoginWebLoginPassword } from "@/service/passport-login-web-login-passport";
+import { StageButton, StageField, StageIconButton } from "@/ui/stage/primitives";
 
 export interface PasswordLoginProps {
   onClose: () => void;
@@ -99,93 +99,70 @@ const PasswordLogin = ({ onClose, updateUserData }: PasswordLoginProps) => {
   };
 
   return (
-    <Form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onSubmitPasswordLogin)}>
+    <form className="login-form" onSubmit={handleSubmit(onSubmitPasswordLogin)}>
       <Controller
         control={control}
         name="username"
         rules={{ required: "请输入账号" }}
         render={({ field }) => (
-          <Input
+          <StageField
             {...field}
             ref={e => {
               field.ref(e);
               usernameRef.current = e;
             }}
             placeholder="请输入账号"
-            variant="bordered"
             autoComplete="username"
-            isInvalid={!!errors.username}
-            errorMessage={errors.username?.message}
+            aria-label="账号"
           />
         )}
       />
+      {errors.username && <span className="field-error">{errors.username.message}</span>}
 
-      <Controller
-        control={control}
-        name="password"
-        rules={{ required: "请输入密码" }}
-        render={({ field }) => (
-          <Input
-            {...field}
-            ref={e => {
-              field.ref(e);
-              passwordRef.current = e;
-            }}
-            type={isPwdVisible ? "text" : "password"}
-            placeholder="请输入密码"
-            variant="bordered"
-            autoComplete="current-password"
-            isInvalid={!!errors.password}
-            errorMessage={errors.password?.message}
-            endContent={
-              <div className="flex items-center">
-                <Button
-                  size="sm"
-                  variant="light"
-                  className="min-w-0 px-2"
-                  type="button"
-                  onPress={() => {
-                    setPwdVisible(v => !v);
-                    setTimeout(() => {
-                      const input = passwordRef.current;
-                      if (input) {
-                        input.focus();
-                        const len = input.value.length;
-                        input.setSelectionRange(len, len);
-                      }
-                    });
-                  }}
-                >
-                  {isPwdVisible ? <RiEyeLine size={18} /> : <RiEyeOffLine size={18} />}
-                </Button>
-                <Tooltip content="找回密码">
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    onPress={() =>
-                      window.electron.openExternal("https://passport.bilibili.com/pc/passport/findPassword")
-                    }
-                  >
-                    <RiQuestionLine size={18} />
-                  </Button>
-                </Tooltip>
-              </div>
-            }
-          />
-        )}
-      />
+      <div className="login-field-row">
+        <Controller
+          control={control}
+          name="password"
+          rules={{ required: "请输入密码" }}
+          render={({ field }) => (
+            <StageField
+              {...field}
+              ref={e => {
+                field.ref(e);
+                passwordRef.current = e;
+              }}
+              type={isPwdVisible ? "text" : "password"}
+              placeholder="请输入密码"
+              autoComplete="current-password"
+              aria-label="密码"
+            />
+          )}
+        />
+        <StageIconButton
+          icon={isPwdVisible ? "eye" : "eyeoff"}
+          label={isPwdVisible ? "隐藏密码" : "显示密码"}
+          onClick={() => {
+            setPwdVisible(value => !value);
+            setTimeout(() => {
+              const input = passwordRef.current;
+              input?.focus();
+              const end = input?.value.length ?? 0;
+              input?.setSelectionRange(end, end);
+            });
+          }}
+        />
+        <StageIconButton
+          icon="info"
+          label="找回密码"
+          onClick={() => window.electron.openExternal("https://passport.bilibili.com/pc/passport/findPassword")}
+        />
+      </div>
+      {errors.password && <span className="field-error">{errors.password.message}</span>}
 
-      <Button
-        color="primary"
-        className="w-full"
-        type="submit"
-        isDisabled={isSubmitting || geetestLoading}
-        isLoading={isSubmitting || geetestLoading}
-      >
-        登录
-      </Button>
-    </Form>
+      <StageButton variant="lamp" block type="submit" disabled={isSubmitting || geetestLoading}>
+        {isSubmitting || geetestLoading ? "登录中…" : "登录"}
+      </StageButton>
+    </form>
   );
 };
 

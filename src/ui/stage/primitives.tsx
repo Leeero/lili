@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactNode } from "react";
 
 import classNames from "classnames";
 
@@ -14,6 +14,7 @@ interface StageButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   icon?: StageIconName;
   iconOnly?: boolean;
   round?: boolean;
+  block?: boolean;
   children?: ReactNode;
 }
 
@@ -30,6 +31,7 @@ export const StageButton = ({
   icon,
   iconOnly = false,
   round = false,
+  block = false,
   className,
   type = "button",
   children,
@@ -44,6 +46,7 @@ export const StageButton = ({
       size === "sm" && "btn-sm",
       iconOnly && "btn-icon",
       round && "btn-round",
+      block && "btn-block",
       className,
     )}
   >
@@ -190,6 +193,6 @@ export const StageSelect = ({ label, onClick, className }: StageSelectProps) => 
   </button>
 );
 
-export const StageField = ({ className, ...props }: InputHTMLAttributes<HTMLInputElement>) => (
+export const StageField = ({ className, ...props }: ComponentPropsWithRef<"input">) => (
   <input {...props} className={classNames("field", className)} />
 );

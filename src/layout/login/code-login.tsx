@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
-import { Button, Input, Select, SelectItem, addToast } from "@heroui/react";
+import { addToast } from "@heroui/react";
 import { useRequest } from "ahooks";
 
 import { useGeetest } from "@/common/hooks/use-geetest";
+import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { getGenericCountryList } from "@/service/generic-country-list";
 import { getPassportLoginDefaultCountry } from "@/service/passport-login-web-country";
 import { getPassportLoginWebLoginSms } from "@/service/passport-login-web-login-sms";
 import { passportLoginWebSmsSend } from "@/service/passport-login-web-sms-send";
+import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
+import { StageButton, StageField, StageSelect } from "@/ui/stage/primitives";
 
 interface CodeLoginForm {
   phone: string;
@@ -69,6 +72,7 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
   const [captchaKey, setCaptchaKey] = useState<string>("");
   const [countdown, setCountdown] = useState<number>(0);
   const [sending, setSending] = useState(false);
+  const { menu, open, close } = useStageMenu();
 
   // 倒计时逻辑保持不变
   useEffect(() => {
@@ -157,76 +161,53 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
     }
   };
 
-  return (
-    <form className="flex w-full flex-col gap-4" onSubmit={handleSubmit(onSubmitCodeLogin)}>
-      <Controller
-        control={control}
-        name="phone"
-        rules={{
-          required: "请输入手机号",
-          validate: value => {
-            if (countryId === "1" && !PHONE_REGEX_CN.test(value)) {
-              return "手机号格式不正确";
-            }
-            return true;
-          },
-        }}
-        render={({ field }) => (
-          <Input
-            {...field}
-            ref={e => {
-              field.ref(e);
-              phoneRef.current = e;
-            }}
-            name="phone"
-            type="tel"
-            placeholder="请输入手机号"
-            variant="bordered"
-            isClearable
-            autoComplete="tel"
-            isInvalid={!!errors.phone}
-            errorMessage={errors.phone?.message}
-            classNames={{
-              inputWrapper: "pl-0",
-            }}
-            startContent={
-              <Select
-                variant="bordered"
-                disallowEmptySelection
-                disableAnimation
-                items={countryList || []}
-                className="w-[140px]"
-                popoverProps={{
-                  portalContainer: document.body,
-                  placement: "bottom-start",
-                  style: {
-                    width: "auto",
-                  },
-                }}
-                classNames={{
-                  popoverContent: "w-auto",
-                  listbox: "w-max",
-                  listboxWrapper: "w-auto",
-                  trigger: "border-none",
-                }}
-                selectedKeys={[countryId]}
-                onChange={e => {
-                  setCountryId(e.target.value);
-                }}
-                aria-label="选择国家/地区"
-              >
-                {country => (
-                  <SelectItem key={country.id} textValue={`+${country.country_id}`}>
-                    {country.cname}(+{country.country_id})
-                  </SelectItem>
-                )}
-              </Select>
-            }
-          />
-        )}
-      />
+  const activeCountry = countryList?.find(item => item.id === Number(countryId));
+  const countryItems: StageMenuEntry[] = (countryList ?? []).map(country => ({
+    key: String(country.id),
+    label: `${country.cname}(+${country.country_id})`,
+    checked: String(country.id) === countryId,
+    onSelect: () => {
+      setCountryId(String(country.id));
+      close();
+    },
+  }));
 
-      <div className="flex items-start gap-2">
+  return (
+    <form className="login-form" onSubmit={handleSubmit(onSubmitCodeLogin)}>
+      <div className="login-field-row">
+        <StageSelect
+          label={activeCountry ? `+${activeCountry.country_id}` : "区号"}
+          onClick={event => open("country", event)}
+        />
+        <Controller
+          control={control}
+          name="phone"
+          rules={{
+            required: "请输入手机号",
+            validate: value => {
+              if (countryId === "1" && !PHONE_REGEX_CN.test(value)) return "手机号格式不正确";
+              return true;
+            },
+          }}
+          render={({ field }) => (
+            <StageField
+              {...field}
+              ref={e => {
+                field.ref(e);
+                phoneRef.current = e;
+              }}
+              name="phone"
+              type="tel"
+              placeholder="请输入手机号"
+              autoComplete="tel"
+              aria-label="手机号"
+            />
+          )}
+        />
+      </div>
+      {errors.phone && <span className="field-error">{errors.phone.message}</span>}
+
+      <div className="login-field-row">
         <Controller
           control={control}
           name="code"
@@ -235,35 +216,43 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
             pattern: { value: /^\d{6}$/, message: "验证码必须为6位数字" },
           }}
           render={({ field }) => (
-            <Input
+            <StageField
               {...field}
               ref={e => {
                 field.ref(e);
                 codeRef.current = e;
               }}
-              className="flex-1"
               type="text"
               placeholder="验证码"
-              variant="bordered"
-              isInvalid={!!errors.code}
-              errorMessage={errors.code?.message}
+              aria-label="验证码"
             />
           )}
         />
-        <Button
-          type="button"
-          variant="flat"
-          isDisabled={countdown > 0 || sending || geetestLoading}
-          isLoading={sending || geetestLoading}
-          onPress={onSendCode}
+        <StageButton
+          icon="phone"
+          disabled={countdown > 0 || sending || geetestLoading}
+          onClick={() => void onSendCode()}
         >
           {countdown > 0 ? `${countdown}s` : "获取验证码"}
-        </Button>
+        </StageButton>
       </div>
+      {errors.code && <span className="field-error">{errors.code.message}</span>}
 
-      <Button color="primary" className="w-full" type="submit" isDisabled={isSubmitting} isLoading={isSubmitting}>
-        登录
-      </Button>
+      <StageButton variant="lamp" block disabled={isSubmitting} type="submit">
+        {isSubmitting ? "登录中…" : "登录"}
+      </StageButton>
+
+      {menu?.kind === "country" && (
+        <StageMenu
+          items={countryItems}
+          label="选择国家/地区"
+          style={{
+            position: "fixed",
+            left: Math.max(8, Math.min(menu.x, window.innerWidth - 240)),
+            top: Math.max(8, menu.y - 40),
+          }}
+        />
+      )}
     </form>
   );
 };

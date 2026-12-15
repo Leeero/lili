@@ -907,3 +907,27 @@
   max-width: 260px;
   height: 32px;
 }
+
+
+/* ── 登录表单 ─────────────────────────────────────────── */
+.lili-theme-stage .login-form {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.lili-theme-stage .login-field-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lili-theme-stage .login-field-row .field {
+  min-width: 0;
+  flex: 1;
+}
+
+.lili-theme-stage .login-form .field-error {
+  margin-top: -6px;
+}
