@@ -9,7 +9,7 @@ import {
   isTypingTarget,
   normalizeSearchKeyword,
   shouldSubmitSearch,
-} from "@/layout/topbar/search-model";
+} from "@/layout/stage/search-model";
 import { getSearchSuggestMain } from "@/service/main-suggest";
 import { useSearchHistory } from "@/store/search-history";
 import { useSettings } from "@/store/settings";

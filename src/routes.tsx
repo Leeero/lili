@@ -6,7 +6,6 @@ import EmptyPage from "./pages/empty";
 import MusicRecommend from "./pages/music-recommend";
 import NotFound from "./pages/not-found";
 
-const DesignSystemPage = lazy(() => import("./pages/design-system"));
 const StageSystemPage = lazy(() => import("./pages/stage-system"));
 const DownloadList = lazy(() => import("./pages/download-list"));
 const Chart = lazy(() => import("./pages/chart"));
@@ -98,14 +97,6 @@ const routes: RouteObject[] = [
         path: "empty",
         element: <EmptyPage />,
       },
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: "design-system",
-              element: <DesignSystemPage />,
-            },
-          ]
-        : []),
       {
         // 404 落在**壳层内**：侧栏与播放栏仍然可用，用户有出口可走。
         // 放到 Layout 之外会得到一张裸页面，连导航都没有。

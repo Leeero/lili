@@ -2,12 +2,8 @@ import { useEffect, useMemo, useRef } from "react";
 
 import { useShallow } from "zustand/react/shallow";
 
-import { AppShell } from "@/app/shell";
 import { createBroadcastChannel, toggleMiniMode } from "@/common/utils/mini-player";
 import { formatDuration } from "@/common/utils/time";
-import { SystemIntegrationView } from "@/features/player/system-integration-view";
-import PlayBar from "@/layout/playbar";
-import TopBar from "@/layout/topbar";
 import { usePlayProgress } from "@/store/play-progress";
 import { StageCover } from "@/ui/stage/cover";
 import { StageIcon, type StageIconName } from "@/ui/stage/icons";
@@ -139,18 +135,7 @@ const CompactMiniPlayer = () => {
   );
 };
 
-/**
- * `/mini-player` 同时承载两种窗口形态：主窗口中的系统集成页，以及 Electron 创建的
- * 360×132 独立播放窗。用实际视口宽度分流，避免为视觉页牺牲真正的迷你窗口能力。
- */
-const MiniPlayer = () => {
-  if (window.innerWidth <= 600) return <CompactMiniPlayer />;
-
-  return (
-    <AppShell topbar={<TopBar />} player={<PlayBar />}>
-      <SystemIntegrationView />
-    </AppShell>
-  );
-};
+/** `/mini-player` 只承载 360×132 独立小窗的紧凑布局。 */
+const MiniPlayer = () => <CompactMiniPlayer />;
 
 export default MiniPlayer;

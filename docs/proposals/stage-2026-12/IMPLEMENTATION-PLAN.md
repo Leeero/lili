@@ -299,6 +299,19 @@
 
 **边界**：`/mini-player` 在宽窗口下的「系统集成页」仍复用旧 AppShell / 播放栏（真实迷你窗走 360×132 分支）；该宽窗分支与旧壳层一起在 S7 处置。
 
+### S7 执行记录（2026-12-15）
+
+| # | 清理项 | 结果 |
+| --- | --- | --- |
+| 1 | 旧壳层 | 删除 `app/shell` UI、侧栏、播放栏、队列抽屉、移动端导航、旧顶栏与分段导航；`/mini-player` 只保留 360×132 紧凑窗，宽窗系统集成页一并下线 |
+| 2 | 旧页面 | 删除 `pages/now-playing`、旧 `design-system` 路由与页面、旧搜索子组件、旧播放列表 header/operation/download modal |
+| 3 | 旧视图与夹具 | 删除旧 discover/library/local/downloads/search/playlist/queue 视图、夹具、旧截图夹具与 now-playing 视图模型 |
+| 4 | 旧样式 | 移除 discover/queue/assets/social/downloads/mini/now-playing/history/chart 的 4188 页面 CSS 引入并删除文件；`settings-4188.css` 保留（快捷键等控件仍使用其类名） |
+| 5 | 路由 | `/now-playing` 保持重定向到暗场；`/mini-player` 独立窗走舞台紧凑分支 |
+| 6 | 测试 | 删除旧设计夹具/旧壳层测试，保留并扩充舞台页面与组件合同测试；核心 19 个测试文件 73 条通过 |
+
+**边界**：4188 令牌层与 `settings-4188.css`、旧 `ui/patterns` / `ui/primitives` 仍被少量遗留组件引用；不阻塞 stage 页面与壳层。
+
 ---
 
 ## 7. 规格缺口（必须在 S0 补齐，否则实施期必然靠猜）

@@ -7,9 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { afterEach, describe, expect, test, vi } from "vitest";
 
-import { AppShell } from "@/app/shell";
 import { DEFAULT_SEARCH_PLACEHOLDER } from "@/layout/route-shell";
-import SegmentNav from "@/layout/topbar/segment-nav";
 import {
   DEFAULT_COVER_GRADIENT,
   PLACEHOLDER_GRADIENTS,
@@ -505,139 +503,8 @@ describe("瓦片、歌词、进度、创作者行", () => {
   });
 });
 
-/* ------------------------------------------------- 分段导航（消费取证） */
-
-describe("分段导航消费的是原型登记的那几个令牌", () => {
-  /**
-   * 这条测试是防**回退**的：内联版曾把两处白色叠层临时收敛到更接近的
-   * `surface-hover`（白 10%），因为 8% / 9% 当时没登记进色板。P2 登记之后
-   * 改回了原型值 —— 如果哪天又有人「图省事」换回语义档位，这里会红。
-   *
-   * 分段导航已默认切到下划线 tab（页面内容区分类导航），`pill` 是显式保留档 ——
-   * 沉浸态模式段等仍需要反色药丸的场合。药丸档的令牌因此仍要钉住。
-   */
-  test("pill 档：容器底白 9%、悬停底白 8%、未激活文字用标签色", async () => {
-    const container = await render(
-      <MemoryRouter initialEntries={["/library"]}>
-        <SegmentNav
-          variant="pill"
-          activeKey="/library"
-          segments={[
-            { label: "我的音乐库", href: "/library" },
-            { label: "发现音乐", href: "/" },
-          ]}
-        />
-      </MemoryRouter>,
-    );
-
-    const group = container.querySelector("nav");
-    expect(group).not.toBeNull();
-    expect(group?.className).toContain("--lili-veil-9");
-    // 导航型：激活态走 aria-current，未激活项才是「标签色 + 8% 悬停」。
-    expect(container.querySelector('a[aria-current="page"]')).toHaveTextContent("我的音乐库");
-
-    const inactive = Array.from(container.querySelectorAll("a")).find(node => node.textContent === "发现音乐");
-    expect(inactive?.className).toContain("--lili-text-chrome-label");
-    expect(inactive?.className).toContain("--lili-veil-8");
-  });
-
-  test("缺省是下划线 tab：无药丸底、激活项画强调色下划线", async () => {
-    const container = await render(
-      <MemoryRouter initialEntries={["/library"]}>
-        <SegmentNav
-          activeKey="created"
-          segments={[
-            { key: "created", label: "我创建的", href: "/library?tab=created" },
-            { key: "followed", label: "我追的", href: "/library?tab=followed" },
-          ]}
-        />
-      </MemoryRouter>,
-    );
-
-    const group = container.querySelector("nav");
-    expect(group).not.toBeNull();
-    // 下划线档没有药丸底（veil-9 是药丸容器底，不应出现），改画一条分隔线。
-    expect(group?.className).not.toContain("--lili-veil-9");
-    expect(group?.className).toContain("border-b");
-
-    const active = container.querySelector('a[aria-current="page"]');
-    expect(active).toHaveTextContent("我创建的");
-    expect(active?.className).toContain("--lili-accent");
-  });
-
-  /**
-   * query 型分段的 href 沿用当前路径与其余参数：分段用 query-only 的相对
-   * `href`（如 `?tab=followed`）时，由本层与当前地址合并。
-   *
-   * 这条测的是**合并**，不是拼字符串：不合并的话，夹具模式（`?fixture=…`）
-   * 下点一下分段就会掉出夹具，而画面上的差别要到重跑比对才看得出来。
-   */
-  test("query 型分段的 href 沿用当前路径与其余参数", async () => {
-    const container = await render(
-      <MemoryRouter initialEntries={["/library?fixture=01-library"]}>
-        <SegmentNav
-          activeKey="created"
-          segments={[
-            { key: "created", label: "我创建的", href: "?tab=created" },
-            { key: "followed", label: "我追的", href: "?tab=followed" },
-          ]}
-        />
-      </MemoryRouter>,
-    );
-
-    const active = container.querySelector('a[aria-current="page"]');
-    expect(active).toHaveTextContent("我创建的");
-    // 路径、夹具参数、分段给的 tab —— 三者都要在。
-    expect(active?.getAttribute("href")).toBe("/library?fixture=01-library&tab=created");
-
-    const other = Array.from(container.querySelectorAll("a")).find(node => node.textContent === "我追的");
-    expect(other?.getAttribute("href")).toBe("/library?fixture=01-library&tab=followed");
-  });
-});
-
 /* ------------------------------------------------------- 壳层与标题（回归） */
 describe("design system components", () => {
-  test("AppShell exposes stable navigation, main content and player regions", async () => {
-    const container = await render(
-      <AppShell topbar={<div>顶栏</div>} player={<div>播放控制</div>}>
-        <div>页面内容</div>
-      </AppShell>,
-    );
-
-    expect(container.querySelector('a[href="#main-content"]')).toHaveTextContent("跳转到主要内容");
-    expect(container.querySelector("header")).toHaveTextContent("顶栏");
-    expect(container.querySelector("main#main-content")).toHaveTextContent("页面内容");
-    expect(container.querySelector('section[aria-label="播放器"]')).toHaveTextContent("播放控制");
-  });
-
-  test("窗口重新获得焦点后，Chromium 自动落到第一个可聚焦元素的焦点会被清掉", async () => {
-    const container = await render(
-      <AppShell topbar={<div>顶栏</div>}>
-        <div>页面内容</div>
-      </AppShell>,
-    );
-
-    const link = container.querySelector(".shell4188-skip-link") as HTMLAnchorElement | null;
-    expect(link).not.toBeNull();
-
-    // 真实顺序（Electron 38 / macOS 实测）：window 的 focus 事件先到，此时
-    // activeElement 还是 body；跳转链接的 focusin 随后才被 Chromium 补上。
-    // 同步检查看不到链接，所以兜底必须排到下一个任务。
-    act(() => {
-      window.dispatchEvent(new Event("focus"));
-    });
-    expect(document.activeElement).not.toBe(link);
-
-    link!.focus();
-    expect(document.activeElement).toBe(link);
-
-    await act(async () => {
-      await new Promise(resolve => setTimeout(resolve, 0));
-    });
-
-    expect(document.activeElement).not.toBe(link);
-  });
-
   test("PageHeader 的迁移别名（description / actions）仍然可用", async () => {
     const container = await render(
       <PageHeader title="音乐库" description="收藏的音乐" actions={<button type="button">播放</button>} />,

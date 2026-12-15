@@ -1,7 +1,6 @@
 import type { CollectionType } from "@/common/constants/collection";
 import type { ContextMenuItem } from "@/components/context-menu";
 import type { Track } from "@/domain/track";
-import type { PlaylistTrackEntry } from "@/features/playlist/playlist-track-view";
 
 /** 一次分页拉取的结果。 */
 export interface PagedResult<TMedia> {
@@ -110,4 +109,9 @@ export interface CollectionDetailConfig<TMedia, TInfo> {
   onInfoLoaded?: (info: TInfo) => void;
 }
 
-export type CollectionDetailEntry<TMedia> = PlaylistTrackEntry<TMedia>;
+export interface CollectionDetailEntry<TMedia> {
+  id: string;
+  track: Track;
+  source: TMedia;
+  timestamp?: number;
+}

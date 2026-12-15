@@ -1,193 +1,92 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { Spinner, Button } from "@heroui/react";
-import { useVirtualizer } from "@tanstack/react-virtual";
-
-import ScrollContainer, { type ScrollRefObject } from "@/components/scroll-container";
 import { getWebDynamicFeedAll, getWebDynamicFeedSpace, type WebDynamicItem } from "@/service/web-dynamic";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageButton } from "@/ui/stage/primitives";
 
 import AuthorList from "./author-list";
 import DynamicItem from "./item";
 
 const DynamicFeedPage = () => {
   const [items, setItems] = useState<WebDynamicItem[]>([]);
-  const [offset, setOffset] = useState<string>("");
-  const [isLoading, setIsLoading] = useState(false);
-  const isLoadingRef = useRef(false);
+  const [offset, setOffset] = useState("");
+  const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedAuthorMid, setSelectedAuthorMid] = useState<number | null>(null);
-  const requestIdRef = useRef(0);
+  const [authorMid, setAuthorMid] = useState<number | null>(null);
+  const [initialized, setInitialized] = useState(false);
 
-  const scrollRef = useRef<ScrollRefObject>(null);
-  const [scrollElement, setScrollElement] = useState<HTMLElement | null>(null);
-
-  const invalidateRequests = useCallback(() => {
-    requestIdRef.current += 1;
-    isLoadingRef.current = false;
-    setIsLoading(false);
-    return requestIdRef.current;
-  }, []);
-
-  const fetchData = useCallback(
-    async (currentOffset: string = "", hostMid: number | null = null, requestId = requestIdRef.current) => {
-      if (requestId !== requestIdRef.current || isLoadingRef.current) return;
-      isLoadingRef.current = true;
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const res = hostMid
-          ? await getWebDynamicFeedSpace({
-              host_mid: hostMid,
-              offset: currentOffset,
-              type: "video",
-              platform: "web",
-            })
-          : await getWebDynamicFeedAll({
-              type: "video",
-              offset: currentOffset,
-              platform: "web",
-            });
-
-        if (requestId !== requestIdRef.current) return;
-
-        if (res.code === 0) {
-          setItems(prev => (currentOffset === "" ? res.data.items : [...prev, ...res.data.items]));
-          setOffset(res.data.offset);
-          setHasMore(res.data.has_more);
-        } else {
-          setError(res.message || "无法加载动态");
-        }
-      } catch {
-        if (requestId !== requestIdRef.current) return;
-        setError("无法获取动态数据");
-      } finally {
-        if (requestId === requestIdRef.current) {
-          isLoadingRef.current = false;
-          setIsLoading(false);
-        }
-      }
-    },
-    [],
-  );
-
-  useEffect(() => {
-    const requestId = invalidateRequests();
-    fetchData("", null, requestId);
-    return () => {
-      invalidateRequests();
-    };
-  }, [fetchData, invalidateRequests]);
-
-  useEffect(() => {
-    const initScrollElement = () => {
-      if (scrollRef.current) {
-        const instance = scrollRef.current.osInstance();
-        if (instance) {
-          setScrollElement(instance.elements().viewport);
-        }
-      }
-    };
-    initScrollElement();
-    const timer = setTimeout(initScrollElement, 100);
-    return () => clearTimeout(timer);
-  }, []);
-
-  const rowVirtualizer = useVirtualizer({
-    count: items.length,
-    getScrollElement: () => scrollElement,
-    estimateSize: () => 280,
-    overscan: 5,
-  });
-
-  const handleScroll = useCallback(() => {
-    if (!scrollElement || isLoading || !hasMore || error) return;
-    const { scrollTop, scrollHeight, clientHeight } = scrollElement;
-    if (scrollHeight - scrollTop - clientHeight < 200) {
-      fetchData(offset, selectedAuthorMid, requestIdRef.current);
+  const fetchData = useCallback(async (currentOffset = "", hostMid: number | null = null) => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = hostMid
+        ? await getWebDynamicFeedSpace({ host_mid: hostMid, offset: currentOffset, type: "video", platform: "web" })
+        : await getWebDynamicFeedAll({ type: "video", offset: currentOffset, platform: "web" });
+      if (res.code === 0) {
+        setItems(previous => (currentOffset === "" ? res.data.items : [...previous, ...res.data.items]));
+        setOffset(res.data.offset);
+        setHasMore(res.data.has_more);
+      } else setError(res.message || "无法加载动态");
+    } catch {
+      setError("无法获取动态数据");
+    } finally {
+      setLoading(false);
+      setInitialized(true);
     }
-  }, [scrollElement, isLoading, hasMore, offset, error, fetchData, selectedAuthorMid]);
-
-  const handleSelectAuthor = useCallback(
-    (mid: number | null) => {
-      const nextMid = mid === null ? null : selectedAuthorMid === mid ? null : mid;
-      const requestId = invalidateRequests();
-      setSelectedAuthorMid(nextMid);
-      setOffset("");
-      setHasMore(true);
-      setItems([]);
-      setError(null);
-      fetchData("", nextMid, requestId);
-    },
-    [fetchData, invalidateRequests, selectedAuthorMid],
-  );
+  }, []);
 
   useEffect(() => {
-    if (!scrollRef.current) return;
-    const instance = scrollRef.current.osInstance();
-    if (!instance) return;
-    const viewport = instance.elements().viewport;
-    viewport.addEventListener("scroll", handleScroll);
-    return () => {
-      viewport.removeEventListener("scroll", handleScroll);
-    };
-  }, [handleScroll]);
+    void fetchData("", null);
+  }, [fetchData]);
+
+  const selectAuthor = (mid: number | null) => {
+    const next = mid === null ? null : authorMid === mid ? null : mid;
+    setAuthorMid(next);
+    setOffset("");
+    setHasMore(true);
+    setItems([]);
+    setError(null);
+    setInitialized(false);
+    void fetchData("", next);
+  };
 
   return (
-    <div className="social4188-feed flex h-full w-full flex-col">
-      <AuthorList selectedAuthorMid={selectedAuthorMid} onSelect={handleSelectAuthor} />
-
-      <div className="flex min-w-0 flex-1">
-        <ScrollContainer ref={scrollRef} className="social4188-feed-scroll h-full w-full px-4">
-          <div
-            className="relative w-full px-4 py-4"
-            style={{
-              height: `${rowVirtualizer.getTotalSize()}px`,
-            }}
-          >
-            {rowVirtualizer.getVirtualItems().map(virtualItem => {
-              const item = items[virtualItem.index];
-              return (
-                <div
-                  key={virtualItem.key}
-                  data-index={virtualItem.index}
-                  ref={rowVirtualizer.measureElement}
-                  className="absolute top-0 left-0 w-full"
-                  style={{
-                    transform: `translateY(${virtualItem.start}px)`,
-                  }}
-                >
-                  <DynamicItem item={item} className={virtualItem.index === 0 ? "pt-0" : ""} />
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="flex w-full justify-center py-4">
-            {isLoading && (
-              <div className="social4188-feed-state">
-                <Spinner size="sm" />
-                <span>加载中…</span>
-              </div>
-            )}
-            {!isLoading && error && (
-              <div className="social4188-feed-state is-error">
-                <p>{error}</p>
-                <Button
-                  size="sm"
-                  variant="light"
-                  onPress={() => fetchData(offset, selectedAuthorMid, requestIdRef.current)}
-                >
-                  重试
-                </Button>
-              </div>
-            )}
-            {!isLoading && !hasMore && items.length > 0 && <p className="social4188-feed-end">已显示全部动态</p>}
-            {!isLoading && !hasMore && items.length === 0 && !error && <p className="social4188-feed-end">暂无动态</p>}
-          </div>
-        </ScrollContainer>
-      </div>
+    <div className="feed-stage">
+      <AuthorList selectedAuthorMid={authorMid} onSelect={selectAuthor} />
+      {loading && !items.length ? (
+        <StageSkeleton rows={4} />
+      ) : error ? (
+        <StageState
+          kind="error"
+          title="动态加载失败"
+          desc={error}
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={() => void fetchData(offset, authorMid)}>
+              重试
+            </StageButton>
+          }
+        />
+      ) : initialized && !items.length ? (
+        <StageState kind="empty" icon="bell" title="暂无动态" desc="关注的创作者最近没有发布视频动态。" />
+      ) : (
+        <>
+          {items.map((item, index) => (
+            <DynamicItem key={`${item.id_str}-${index}`} item={item} />
+          ))}
+          {hasMore ? (
+            <div className="load-more">
+              <StageButton disabled={loading} onClick={() => void fetchData(offset, authorMid)}>
+                {loading ? "加载中…" : "加载更多"}
+              </StageButton>
+            </div>
+          ) : (
+            <p className="sec-count" style={{ marginTop: 16, textAlign: "center" }}>
+              已显示全部动态
+            </p>
+          )}
+        </>
+      )}
     </div>
   );
 };
