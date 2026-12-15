@@ -84,6 +84,16 @@
   - 暗场：舞台满窗 `0,0,1280/1200,800`，中栏与面板列位置一致。
 - 结论：舞台版式与三灯切换**逐块通过**；曲名、封面、歌词文本属于数据，未纳入几何闸门。
 
+## 3.4 交互回归（2026-12-15）
+
+- 工具：`probe:interaction`（`interaction-probe.mjs`），对生产构建注入固定 4 首播放项后执行 28 项断言。
+- 覆盖：
+  - 舞台：播放态渲染；更多菜单（Esc 关闭）；倍速 1× → 1.5×；播放模式列表循环 → 随机；下载入口提示；队列面板 4 条。
+  - 队列页：初始 4 条、行内播放切换当前曲目、移除一行、清空确认（取消 / 确认）、空态。
+  - 收藏入口：行内收藏打开收藏夹弹窗（说明文案一致），Esc 关闭。
+  - 登录：未登录态入口、登录弹窗标题、密码页签、账号 / 密码表单，Esc 关闭。
+- 限制：Web 桩下不实际播放音频、不完成短信 / 密码 / 扫码登录、不下载文件；这些依赖 Electron IPC 与网络，属于发布前手工回归。
+
 ## 4. 未关闭项（G8 前必须清零）
 
 1. ~~设置中「我的音乐显示」勾选组、检查更新/导出导入按钮仍是旧组件外观。~~ 已舞台化。
@@ -108,9 +118,10 @@ LILI_WEB_ONLY=1 pnpm build
 node tools/design-fidelity/serve-app.mjs --root dist/web --port 4174
 node tools/design-fidelity/stage/app-probe.mjs --url http://127.0.0.1:4174 --shots
 node tools/design-fidelity/stage/stage-geometry.mjs --url http://127.0.0.1:4174
+node tools/design-fidelity/stage/interaction-probe.mjs --url http://127.0.0.1:4174
 pnpm compare:app
 pnpm compare:content
 ```
 
-- `probe:app` / `probe:stage` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
+- `probe:app` / `probe:stage` / `probe:interaction` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
 - `compare:content` 读取已记录的 `content-baseline.json`，只拦回归，不代表同数据像素通过。
