@@ -40,8 +40,8 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
 ];
 
 const VIEW_ITEMS = [
-  { key: "list", label: <StageIcon name="list" title="列表" /> },
-  { key: "grid", label: <StageIcon name="grid" title="网格" /> },
+  { key: "list", label: <StageIcon name="list" title="列表" />, ariaLabel: "列表" },
+  { key: "grid", label: <StageIcon name="grid" title="网格" />, ariaLabel: "网格" },
 ];
 
 interface UserResult extends SearchUserItem {

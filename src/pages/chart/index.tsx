@@ -17,9 +17,9 @@ import { StageButton, StageSegmented } from "@/ui/stage/primitives";
 const PAGE_SIZE = 20;
 
 const VIEW_ITEMS = [
-  { key: "list", label: <StageIcon name="list" title="列表" /> },
-  { key: "grid", label: <StageIcon name="grid" title="网格" /> },
-  { key: "compact", label: <StageIcon name="rows" title="紧凑" /> },
+  { key: "list", label: <StageIcon name="list" title="列表" />, ariaLabel: "列表" },
+  { key: "grid", label: <StageIcon name="grid" title="网格" />, ariaLabel: "网格" },
+  { key: "compact", label: <StageIcon name="rows" title="紧凑" />, ariaLabel: "紧凑" },
 ];
 
 const Chart = () => {

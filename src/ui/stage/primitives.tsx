@@ -121,7 +121,7 @@ export const StageTabs = ({ items, active, onChange, label, className }: StageTa
 );
 
 interface StageSegmentedProps {
-  items: readonly { key: string; label: ReactNode }[];
+  items: readonly { key: string; label: ReactNode; ariaLabel?: string }[];
   active: string;
   onChange: (key: string) => void;
   label?: string;
@@ -131,7 +131,13 @@ interface StageSegmentedProps {
 export const StageSegmented = ({ items, active, onChange, label, className }: StageSegmentedProps) => (
   <div className={classNames("seg", className)} role="group" aria-label={label}>
     {items.map(item => (
-      <button key={item.key} type="button" aria-pressed={item.key === active} onClick={() => onChange(item.key)}>
+      <button
+        key={item.key}
+        type="button"
+        aria-label={item.ariaLabel}
+        aria-pressed={item.key === active}
+        onClick={() => onChange(item.key)}
+      >
         {item.label}
       </button>
     ))}
