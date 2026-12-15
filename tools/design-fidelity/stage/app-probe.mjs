@@ -26,6 +26,7 @@ const arg = name => {
   return index === -1 ? undefined : process.argv[index + 1];
 };
 const BASE = (arg("--url") || "http://localhost:5678").replace(/\/$/, "");
+const ONLY = arg("--only");
 const ROUTES = [
   "/",
   "/chart",
@@ -141,11 +142,14 @@ const evaluate = async expression => {
 const failures = [];
 await send("Emulation.setDeviceMetricsOverride", { width: 1400, height: 900, deviceScaleFactor: 1, mobile: false });
 await send("Page.navigate", { url: `${BASE}/#/` });
-await sleep(1800);
+for (let attempt = 0; attempt < 120; attempt += 1) {
+  await sleep(250);
+  if (await evaluate("Boolean(document.querySelector('.win'))")) break;
+}
 
 for (const width of WIDTHS) {
   await send("Emulation.setDeviceMetricsOverride", { width, height: 800, deviceScaleFactor: 1, mobile: false });
-  for (const route of ROUTES) {
+  for (const route of ROUTES.filter(route => !ONLY || route.startsWith(ONLY))) {
     await send("Page.navigate", { url: `${BASE}/#${route}` });
     let stableTicks = 0;
     for (let attempt = 0; attempt < 48; attempt += 1) {
@@ -180,24 +184,10 @@ for (const width of WIDTHS) {
 
     const reference = REFERENCE_BY_ROUTE[route];
     if (process.argv.includes("--shots") && reference) {
-      let rect = null;
-      for (let attempt = 0; attempt < 20; attempt += 1) {
-        rect = await evaluate(
-          "(() => { const el = document.querySelector('.win'); if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), width: Math.round(r.width), height: Math.round(r.height) }; })()",
-        );
-        if (rect) break;
-        await sleep(200);
-      }
-      if (!rect || rect.width <= 0 || rect.height <= 0) {
-        failures.push(`${key}: 截图时 .win 消失`);
-      } else {
-        const shot = await send("Page.captureScreenshot", {
-          format: "png",
-          captureBeyondViewport: true,
-          clip: { x: rect.x, y: rect.y, width: rect.width, height: rect.height, scale: 1 },
-        });
-        writeFileSync(path.join(OUT, `${reference}__${width}.png`), Buffer.from(shot.data, "base64"));
-      }
+      // `.win` 固定为视口尺寸；直接截视口，避免过渡帧上按 rect 裁切出现 0 宽。
+      await send("Page.bringToFront");
+      const shot = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(path.join(OUT, `${reference}__${width}.png`), Buffer.from(shot.data, "base64"));
     }
   }
 }

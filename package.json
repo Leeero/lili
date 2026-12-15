@@ -43,7 +43,8 @@
     "release": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail",
     "release:beta": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease beta",
     "release:alpha": "git fetch --tags --force && changelogen --release --push --hideAuthorEmail --prerelease alpha",
-    "probe:app": "node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678"
+    "probe:app": "node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678",
+    "compare:app": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-shell.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --pct 12"
   },
   "dependencies": {
     "@heroui/react": "^2.8.7",
