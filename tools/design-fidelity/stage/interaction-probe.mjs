@@ -347,6 +347,50 @@ check(
 await pressEscape();
 check("登录弹窗 Esc 关闭", await until("!document.querySelector('[role=\"dialog\"]')"));
 
+/* ── 5. 设置页签与开关 ─────────────────────────── */
+console.log("\n▸ 设置页签");
+await openRoute("/settings");
+await until("Boolean(document.querySelector('.set-nav'))");
+check("设置 6 个分类", (await countOf(".set-nav button")) === 6, String(await countOf(".set-nav button")));
+
+const SETTING_STEPS = [
+  ["播放", "播放偏好"],
+  ["下载与本地", "下载与本地工具"],
+  ["快捷键", null],
+  ["高级", "网络代理"],
+  ["关于", "关于 lili"],
+  ["常规", "外观与显示"],
+];
+for (const [label, heading] of SETTING_STEPS) {
+  await clickText(label, "button", ".set-nav");
+  const current = await evaluate(`document.querySelector('.set-nav [aria-current="true"]')?.textContent?.trim() ?? ""`);
+  check(`设置切到「${label}」`, current === label, current);
+  if (heading) {
+    check(
+      `「${label}」内容标题`,
+      await evaluate(`document.querySelector('.set-wrap')?.innerText.includes(${JSON.stringify(heading)}) ?? false`),
+    );
+  } else {
+    check(
+      `「${label}」内容非空`,
+      await evaluate(`(document.querySelector('.set-wrap')?.innerText.trim().length ?? 0) > 40`),
+    );
+  }
+}
+
+const switchBefore = await evaluate(
+  `document.querySelector('[role="switch"][aria-label="显示搜索历史"]')?.getAttribute('aria-checked') ?? ""`,
+);
+await clickLabel("显示搜索历史");
+check(
+  "设置开关可切换",
+  await until(
+    `document.querySelector('[role="switch"][aria-label="显示搜索历史"]')?.getAttribute('aria-checked') !== ${JSON.stringify(switchBefore)}`,
+    3000,
+  ),
+);
+await clickLabel("显示搜索历史");
+
 cleanup();
 if (failures.length) {
   console.error(`\n✖ ${failures.length} 项交互失败`);
