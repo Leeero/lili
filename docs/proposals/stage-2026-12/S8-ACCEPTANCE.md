@@ -97,6 +97,13 @@
 
 逐屏证据与签字栏见 [`S8-SIGNOFF.md`](./S8-SIGNOFF.md)。
 
+## 3.5 键盘与焦点可见性（2026-12-15）
+
+- 工具：`probe:a11y`（`a11y-keyboard.mjs`），生产构建、1280×800。
+- 结果：`/` 错误态下 Tab 停靠 12 个焦点，全部位于 `.win` 内、全部命中 `:focus-visible`，且有可见指示（2px 描边或背景/边框变化）；覆盖左轨 8 项与搜索框。
+- 键盘操作：Tab 可达「我的音乐」并用 Space 触发路由切换；Tab 可达搜索框，输入「夏夜」后 Enter 进入 `#/search`。
+- 说明：`Enter` 未在探针中触发按钮激活（CDP 事件缺省 `text` 所致），以 Space 验证按钮键盘激活；搜索框 Enter 已验证。其余路由的页面级焦点顺序未逐屏遍历。
+
 ## 4. 未关闭项（G8 前必须清零）
 
 1. ~~设置中「我的音乐显示」勾选组、检查更新/导出导入按钮仍是旧组件外观。~~ 已舞台化。
@@ -122,9 +129,10 @@ node tools/design-fidelity/serve-app.mjs --root dist/web --port 4174
 node tools/design-fidelity/stage/app-probe.mjs --url http://127.0.0.1:4174 --shots
 node tools/design-fidelity/stage/stage-geometry.mjs --url http://127.0.0.1:4174
 node tools/design-fidelity/stage/interaction-probe.mjs --url http://127.0.0.1:4174
+node tools/design-fidelity/stage/a11y-keyboard.mjs --url http://127.0.0.1:4174
 pnpm compare:app
 pnpm compare:content
 ```
 
-- `probe:app` / `probe:stage` / `probe:interaction` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
+- `probe:app` / `probe:stage` / `probe:interaction` / `probe:a11y` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
 - `compare:content` 读取已记录的 `content-baseline.json`，只拦回归，不代表同数据像素通过。

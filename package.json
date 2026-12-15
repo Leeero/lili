@@ -46,6 +46,7 @@
     "probe:app": "node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678",
     "probe:stage": "node tools/design-fidelity/stage/stage-geometry.mjs",
     "probe:interaction": "node tools/design-fidelity/stage/interaction-probe.mjs",
+    "probe:a11y": "node tools/design-fidelity/stage/a11y-keyboard.mjs",
     "compare:app": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-shell.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --pct 12",
     "compare:content": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-content.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --baseline tools/design-fidelity/stage/content-baseline.json"
   },
