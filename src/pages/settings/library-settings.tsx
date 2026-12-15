@@ -36,8 +36,10 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
   const itemCount = groups.created.length + groups.followed.length;
 
   const renderGroup = (groupName: string, tiles: LibraryTile[], withBadge = false) => (
-    <div key={groupName} className="settings4188-library-group">
-      <div className="settings4188-library-group-title">{groupName}</div>
+    <div key={groupName} className="set-sec">
+      <div className="set-sec-head">
+        <h3>{groupName}</h3>
+      </div>
       <div className="max-w-[480px] min-w-0">
         <Controller
           control={control}
@@ -81,7 +83,7 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
       rows={false}
     >
       {itemCount === 0 ? (
-        <p className="settings4188-empty-note">
+        <p className="sec-count">
           {user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后同步 B 站收藏，即可在此选择展示内容。"}
         </p>
       ) : (
@@ -89,7 +91,7 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
           {renderGroup("我创建的", groups.created, true)}
           {renderGroup("我追的", groups.followed, true)}
           {groups.local.length > 0 && (
-            <p className="settings4188-empty-note">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
+            <p className="sec-count">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
           )}
         </div>
       )}

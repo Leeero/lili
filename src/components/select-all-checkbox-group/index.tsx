@@ -1,6 +1,4 @@
-import React from "react";
-
-import { Checkbox, CheckboxGroup } from "@heroui/react";
+import { StageIcon } from "@/ui/stage/icons";
 
 interface SelectAllCheckboxGroupProps {
   groupName: string;
@@ -11,54 +9,44 @@ interface SelectAllCheckboxGroupProps {
   items: Array<{ value: string; label: string }>;
 }
 
-const SelectAllCheckboxGroup: React.FC<SelectAllCheckboxGroupProps> = ({
+const SelectAllCheckboxGroup = ({
   groupName,
   groupKeys,
   selectedKeys,
   onSelectionChange,
   disabled = false,
   items,
-}) => {
-  const isSelectAll = groupKeys.length > 0 && selectedKeys.length === groupKeys.length;
+}: SelectAllCheckboxGroupProps) => {
+  const all = groupKeys.length > 0 && selectedKeys.length === groupKeys.length;
+  const inert = disabled || !groupKeys.length;
 
-  const handleSelectAllChange = (checked: boolean) => {
-    onSelectionChange(checked ? groupKeys : []);
+  const toggle = (value: string, checked: boolean) => {
+    onSelectionChange(checked ? [...selectedKeys, value] : selectedKeys.filter(key => key !== value));
   };
 
-  const handleCheckboxGroupChange = (keys: string[]) => {
-    onSelectionChange(keys);
-  };
+  const row = (key: string, label: string, checked: boolean, onChange: (next: boolean) => void) => (
+    <button
+      key={key}
+      type="button"
+      className="fav-item"
+      role="checkbox"
+      aria-checked={checked}
+      disabled={inert}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="box">
+        <StageIcon name="check" size={12} />
+      </span>
+      <span className="n">{label}</span>
+    </button>
+  );
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center space-x-4">
-        <Checkbox
-          value="select-all"
-          isSelected={isSelectAll}
-          onValueChange={handleSelectAllChange}
-          isDisabled={disabled || !groupKeys.length}
-          color="primary"
-        >
-          全选
-        </Checkbox>
-      </div>
-      <CheckboxGroup
-        aria-label={`${groupName}显示项`}
-        value={selectedKeys}
-        onValueChange={handleCheckboxGroupChange}
-        isDisabled={disabled || !groupKeys.length}
-        color="success"
-        orientation="horizontal"
-        classNames={{
-          wrapper: "gap-4",
-        }}
-      >
-        {items.map(item => (
-          <Checkbox key={item.value} value={item.value} color="primary">
-            {item.label}
-          </Checkbox>
-        ))}
-      </CheckboxGroup>
+    <div className="check-list" role="group" aria-label={`${groupName}显示项`}>
+      {row("select-all", "全选", all, next => onSelectionChange(next ? groupKeys : []))}
+      {items.map(item =>
+        row(item.value, item.label, selectedKeys.includes(item.value), next => toggle(item.value, next)),
+      )}
     </div>
   );
 };

@@ -837,3 +837,73 @@
   cursor: not-allowed;
   opacity: 0.45;
 }
+
+/* ── 登录扫码 ─────────────────────────────────────────── */
+.lili-theme-stage .qr-login {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.lili-theme-stage .qr-login-title {
+  margin-bottom: 14px;
+  font: 600 18px/1.4 var(--serif);
+}
+
+.lili-theme-stage .qr-box {
+  position: relative;
+  display: grid;
+  width: 160px;
+  height: 160px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--paper);
+  place-items: center;
+}
+
+.lili-theme-stage .qr-skeleton {
+  width: 132px;
+  height: 132px;
+  border-radius: 8px;
+}
+
+.lili-theme-stage .qr-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--cover-edit);
+  color: var(--paper);
+  font-size: 12px;
+  text-align: center;
+}
+
+.lili-theme-stage .qr-note {
+  margin-top: 10px;
+  color: var(--paper-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .qr-note.is-pending {
+  color: var(--lamp);
+}
+
+.lili-theme-stage .check-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  max-width: 520px;
+}
+
+.lili-theme-stage .check-list .fav-item {
+  width: auto;
+  min-width: 144px;
+  max-width: 260px;
+  height: 32px;
+}
