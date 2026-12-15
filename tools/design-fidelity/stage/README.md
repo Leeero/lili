@@ -25,6 +25,14 @@
 - `run.sh`：采集两轮 → 比对 → 生成矩阵（`pnpm verify:stage`）。
 - `stage-boundary.json`：阶段边界声明（先声明、再改代码）。
 
+### 实现侧工具（S8）
+
+- `app-probe.mjs`（`pnpm probe:app`）：14 条常规路由 × 1280/1200 的壳层矩阵；`--shots` 采集实现截图到 `out/app`。
+- `compare-app-shell.py`（`pnpm compare:app`）：壳层带（左轨 / 顶栏左）像素差，按抗锯齿例外口径 ≤12% 判 PASS。
+- `compare-app-content.py`（`pnpm compare:content`）：浏览内容区像素差 + 16px 瓦片块级差异；`content-baseline.json` 记录基线，只拦回归。
+- `stage-geometry.mjs`（`pnpm probe:stage`）：原型 vs 实现的舞台三灯几何比对（±2px），实现侧注入固定播放项。
+- 实现侧采集建议对**生产构建**运行（`serve-app.mjs` 静态伺服），避开 dev HMR 整页刷新。
+
 ## 复现性
 
 采集器做了四件事保证可复现：
@@ -65,4 +73,5 @@ node tools/design-fidelity/stage/matrix.mjs
 
 - 渲染结果与 Chrome 版本/平台有关；参考图只在同一环境内保证逐字节一致，跨机器以 |Δ|≤2 为准。
 - 弹层截图里的焦点环来自弹窗自动聚焦，属预期；S1 接入实现侧时保持同一聚焦规则。
-- 目前只覆盖原型自检；实现侧采集与结构带比对在 S1 接入（复用 `dom-probe.mjs` 与 `verify.py` 的思路）。
+- 实现侧内容区不是「同数据」比对：原型用虚构夹具（`prototype/js/data.js`），实现走真实接口。`compare:content` 因此只做诊断 + 基线回归；严格内容像素闸门需要页面夹具注入，尚未实现。
+- 舞台几何只判版式（位置 / 尺寸），不判曲名、封面、歌词文本。

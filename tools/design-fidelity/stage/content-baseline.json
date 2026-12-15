@@ -1,0 +1,142 @@
+{
+  "chart__error__1200.png": {
+    "pct2": 2.1687,
+    "pct8": 2.0406,
+    "tiles": 75
+  },
+  "chart__error__1280.png": {
+    "pct2": 1.9639,
+    "pct8": 1.8477,
+    "tiles": 75
+  },
+  "creator__error__1200.png": {
+    "pct2": 0.6766,
+    "pct8": 0.5884,
+    "tiles": 19
+  },
+  "creator__error__1280.png": {
+    "pct2": 0.6128,
+    "pct8": 0.5329,
+    "tiles": 20
+  },
+  "discover__error__1200.png": {
+    "pct2": 0.7894,
+    "pct8": 0.6984,
+    "tiles": 25
+  },
+  "discover__error__1280.png": {
+    "pct2": 0.7149,
+    "pct8": 0.6325,
+    "tiles": 25
+  },
+  "downloads__empty__1200.png": {
+    "pct2": 2.632,
+    "pct8": 2.4318,
+    "tiles": 44
+  },
+  "downloads__empty__1280.png": {
+    "pct2": 2.3839,
+    "pct8": 2.2023,
+    "tiles": 44
+  },
+  "follow__guest__1200.png": {
+    "pct2": 0.3446,
+    "pct8": 0.2826,
+    "tiles": 5
+  },
+  "follow__guest__1280.png": {
+    "pct2": 0.3121,
+    "pct8": 0.2559,
+    "tiles": 5
+  },
+  "history__guest__1200.png": {
+    "pct2": 0.6429,
+    "pct8": 0.5623,
+    "tiles": 20
+  },
+  "history__guest__1280.png": {
+    "pct2": 0.5823,
+    "pct8": 0.5092,
+    "tiles": 19
+  },
+  "library__guest__1200.png": {
+    "pct2": 0.3284,
+    "pct8": 0.2769,
+    "tiles": 5
+  },
+  "library__guest__1280.png": {
+    "pct2": 0.2974,
+    "pct8": 0.2508,
+    "tiles": 5
+  },
+  "local__empty__1200.png": {
+    "pct2": 6.6028,
+    "pct8": 6.4396,
+    "tiles": 235
+  },
+  "local__empty__1280.png": {
+    "pct2": 5.9557,
+    "pct8": 5.81,
+    "tiles": 235
+  },
+  "notfound__default__1200.png": {
+    "pct2": 0.1607,
+    "pct8": 0.1304,
+    "tiles": 0
+  },
+  "notfound__default__1280.png": {
+    "pct2": 0.1452,
+    "pct8": 0.1181,
+    "tiles": 0
+  },
+  "playlist__error__1200.png": {
+    "pct2": 14.6182,
+    "pct8": 12.0552,
+    "tiles": 326
+  },
+  "playlist__error__1280.png": {
+    "pct2": 13.2874,
+    "pct8": 10.9682,
+    "tiles": 324
+  },
+  "queue__default__1200.png": {
+    "pct2": 6.9873,
+    "pct8": 6.6624,
+    "tiles": 254
+  },
+  "queue__default__1280.png": {
+    "pct2": 6.328,
+    "pct8": 6.0323,
+    "tiles": 252
+  },
+  "search__empty__1200.png": {
+    "pct2": 0.2947,
+    "pct8": 0.2387,
+    "tiles": 0
+  },
+  "search__empty__1280.png": {
+    "pct2": 0.2672,
+    "pct8": 0.2161,
+    "tiles": 0
+  },
+  "settings__default__1200.png": {
+    "pct2": 12.8403,
+    "pct8": 12.3435,
+    "tiles": 366
+  },
+  "settings__default__1280.png": {
+    "pct2": 11.8478,
+    "pct8": 11.3902,
+    "tiles": 366
+  },
+  "track__error__1200.png": {
+    "pct2": 1.6045,
+    "pct8": 1.5504,
+    "tiles": 40
+  },
+  "track__error__1280.png": {
+    "pct2": 1.4531,
+    "pct8": 1.4041,
+    "tiles": 40
+  }
+}
