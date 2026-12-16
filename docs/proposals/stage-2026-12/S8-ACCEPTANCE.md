@@ -145,6 +145,10 @@
 ## 6. 复现命令
 
 ```bash
+# 一键实现侧门禁（壳层 / 舞台几何 / 交互 / 键盘 / 对比度）
+bash tools/design-fidelity/stage/run-s8.sh http://127.0.0.1:4174
+# 等价：pnpm verify:s8 -- http://127.0.0.1:4174
+
 LILI_WEB_ONLY=1 pnpm build
 node tools/design-fidelity/serve-app.mjs --root dist/web --port 4174
 node tools/design-fidelity/stage/app-probe.mjs --url http://127.0.0.1:4174 --shots
