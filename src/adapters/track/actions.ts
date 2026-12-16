@@ -1,6 +1,8 @@
 import type { Track } from "@/domain/track";
 import type { PlayItem } from "@/store/play-list";
 
+import { normalizeCid } from "@shared/media/cid";
+
 export const toPlayItem = (track: Track): PlayItem => ({
   type: track.source === "bilibili-video" ? "mv" : "audio",
   id: track.source === "local" ? track.id.replace(/^local:/, "") : undefined,
@@ -8,7 +10,7 @@ export const toPlayItem = (track: Track): PlayItem => ({
   audioUrl: track.sourceRef.audioUrl,
   title: track.title,
   bvid: track.sourceRef.bvid,
-  cid: track.sourceRef.cid,
+  cid: normalizeCid(track.sourceRef.cid),
   sid: track.sourceRef.sid,
   cover: track.cover,
   ownerName: track.creator?.name,
@@ -36,7 +38,7 @@ export const toMediaDownloadInfo = (
     title: track.title,
     cover: track.cover,
     bvid: track.sourceRef.bvid,
-    cid: track.sourceRef.cid,
+    cid: normalizeCid(track.sourceRef.cid),
     sid: track.sourceRef.sid,
   };
 };
