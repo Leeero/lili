@@ -40,6 +40,7 @@ export const StageTopbar = () => {
           <span>有新版本</span>
         </button>
       )}
+      {location.pathname === "/" && <span className="tag tag-solid">B站音乐</span>}
       {["linux", "windows"].includes(platform) && <WindowAction />}
     </header>
   );
