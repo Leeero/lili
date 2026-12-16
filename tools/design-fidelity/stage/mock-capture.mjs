@@ -469,7 +469,7 @@ for (const width of WIDTHS) {
               isPlaying: true,
               currentTime: 47,
               playMode: 2,
-              duration: 242,
+              duration: 214,
             },
             ts: Date.now(),
           });

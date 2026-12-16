@@ -4,30 +4,35 @@
 
 ## 当前目标
 
-**待核实**：未找到一份明确的「当前里程碑」声明。基于已有证据推断处于 **4188 视觉重构收尾 + 发布准备期**。
-
-证据：
-- 最近提交 `7f54f28`（2026-10-16）起连续为 4188 重构收尾（下载门控、本地音乐、音乐库统计卡、关注页、播放器、发现页）。
-- [`docs/design-4188/`](./../design-4188/README.md) 已推进到 phase9（含 `release-checklist.md`）；[`docs/lili-stage9-release-checklist.md`](./../lili-stage9-release-checklist.md) 为发布回归清单。
-- 工作区存在未提交改动（涉及 `src/adapters/track/favorite.ts`、`src/domain/track.ts` 等，见 `git status`）。
+「场灯」（stage）交互与视觉重构的 S8 验收收口。分支 `refactor/stage-lights`；未合并 `master`。
 
 ## 进展
 
-- 壳层重建、通用组件、主流程屏、库内子页、播放核心、设置与延展屏均已收口（见 [`docs/design/README.md`](./../design/README.md)「阶段进度」P0–P7）。
-- 4188 基线按 phase0–9 推进，阶段产物见 [`docs/design-4188/`](./../design-4188/)。
+- **S0–S7 已完成**：规格冻结、令牌与组件、场灯壳层与舞台、页面 A/B/C、独立窗口、旧壳层清理。
+- **S8 实现侧自动化验收已完成**：
+  - 路由矩阵、壳层几何、舞台三灯几何；
+  - 交互回归 42 项、键盘焦点 193 个停靠点、运行时对比度 250 处；
+  - 夹具态内容比对 66 场景 / 128 张（含登录失效与 track 空态），遮蔽占位封面后比对；
+  - 全量 vitest **54 文件 / 232 条**、生产构建、`verify:s8` 通过。
+- 关键文档：[`S8-ACCEPTANCE.md`](../proposals/stage-2026-12/S8-ACCEPTANCE.md)、[`S8-SIGNOFF.md`](../proposals/stage-2026-12/S8-SIGNOFF.md)、[`S8-MANUAL-REGRESSION.md`](../proposals/stage-2026-12/S8-MANUAL-REGRESSION.md)、[`IMPLEMENTATION-PLAN.md`](../proposals/stage-2026-12/IMPLEMENTATION-PLAN.md)。
 
 ## 阻塞 / 待核实
 
-- 发布回归（三平台安装/升级）状态：见 [`docs/lili-stage9-release-checklist.md`](./../lili-stage9-release-checklist.md) 的验证状态表（**未逐项确认**）。
-- 工作区未提交改动的内容边界与完成度：**待核实**（`git status` 列出，未审查每处）。
+- **发布前 Electron 手工回归未执行**：真实音频播放、短信 / 密码 / 扫码登录、真实下载、迷你窗 / 托盘窗口行为、本地目录扫描。
+- **签字与合并未完成**：设计与实现签字栏为空；G8 未宣布 PASS；是否合并 `master` / 是否提 PR 未决定（此前指示为不提交 PR）。
+- settings 加载 / 错误态在实现中没有请求态（配置来自本地持久化），文档标为不适用；mini / tray 只做独立视口几何与结构核对。
+- mini / tray 的背景 tint 来自主进程快照 / 封面取色，未做画布级像素比对。
 
 ## 下一步
 
-**待核实**。候选方向（非决定）：完成工作区未提交改动并提交 → 执行阶段 9 发布回归 → 发版（唯一发版路径为本地 `pnpm release`，见 RUNBOOK）。
+1. 在 Electron 里执行发布前手工回归清单。
+2. 双方签字后决定合并 `master` 的方式（直接合并或先 PR）。
+3. 如需继续收窄残差：补充接口不提供的字段（粉丝数、投稿数、下载时长）或补齐设置页请求态。
 
 ## 证据入口
 
-- 提交历史：`git log`
-- 工作区改动：`git status`
-- 发布回归清单：[`docs/lili-stage9-release-checklist.md`](./../lili-stage9-release-checklist.md)
+- 提交历史：`git log --oneline master..HEAD`
+- 验收记录：[`S8-ACCEPTANCE.md`](../proposals/stage-2026-12/S8-ACCEPTANCE.md)
+- 逐屏签字：[`S8-SIGNOFF.md`](../proposals/stage-2026-12/S8-SIGNOFF.md)
+- 保真工具：[`tools/design-fidelity/stage/README.md`](../../tools/design-fidelity/stage/README.md)
 - 发版路径：`.workbuddy/memory/MEMORY.md`「许可证 / 打包 / 发版」
