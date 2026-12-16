@@ -20,7 +20,7 @@ import UserCard from "./user-card";
 
 const PAGE_SIZE = 20;
 
-const FollowList = () => {
+const FollowList = ({ onTotalChange }: { onTotalChange?: (total: number) => void }) => {
   const user = useUser(state => state.user);
   const onOpenConfirmModal = useModalStore(state => state.onOpenConfirmModal);
   const { menu, open, close } = useStageMenu();
@@ -67,7 +67,10 @@ const FollowList = () => {
           ? await searchFollowings({ vmid: user.mid, pn: nextPage, ps: PAGE_SIZE, name: searchKeyword })
           : await getRelationFollowings({ vmid: user.mid, pn: nextPage, ps: PAGE_SIZE });
         if (res.code === 0) {
-          if (!searchKeyword) setAllCount(res.data.total);
+          if (!searchKeyword) {
+            setAllCount(res.data.total);
+            onTotalChange?.(res.data.total);
+          }
           total = res.data.total ?? 0;
           nextList = res.data.list ?? [];
         } else failed = true;
@@ -97,7 +100,7 @@ const FollowList = () => {
       });
       setPage(nextPage);
     },
-    [activeTab, searchKeyword, tags, user?.mid],
+    [activeTab, onTotalChange, searchKeyword, tags, user?.mid],
   );
 
   const init = useCallback(async () => {
@@ -188,58 +191,62 @@ const FollowList = () => {
   return (
     <>
       <div className="follow-stage">
-        <div className="page-tools">
-          <div className="chips">
-            <StageChip
-              label="全部关注"
-              active={activeTab === "all"}
-              count={allCount}
-              onClick={() => setActiveTab("all")}
-            />
-            {tags.map(tag => (
-              <span key={tag.tagid} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
-                <StageChip
-                  label={tag.name}
-                  active={activeTab === String(tag.tagid)}
-                  count={tag.count}
-                  onClick={() => setActiveTab(String(tag.tagid))}
-                />
-                {tag.tagid > 0 && (
-                  <StageIconButton
-                    icon="more"
-                    label={`分组操作：${tag.name}`}
-                    onClick={event => {
-                      setCurrentTag(tag);
-                      open(String(tag.tagid), event);
-                    }}
-                  />
-                )}
-              </span>
-            ))}
-            <StageIconButton
-              icon="plus"
-              label="创建分组"
-              onClick={() => {
-                setModalMode("create");
-                setCurrentTag(null);
-                onOpen();
+        {(!loading || list.length > 0) && (
+          <div className="page-tools">
+            <div className="chips">
+              <StageChip
+                label="全部关注"
+                active={activeTab === "all"}
+                count={allCount}
+                onClick={() => setActiveTab("all")}
+              />
+              {tags
+                .filter(tag => tag.tagid > 0)
+                .map(tag => (
+                  <span key={tag.tagid} style={{ display: "inline-flex", alignItems: "center", gap: 2 }}>
+                    <StageChip
+                      label={tag.name}
+                      active={activeTab === String(tag.tagid)}
+                      count={tag.count}
+                      onClick={() => setActiveTab(String(tag.tagid))}
+                    />
+                    {tag.tagid > 0 && (
+                      <StageIconButton
+                        icon="more"
+                        label={`分组操作：${tag.name}`}
+                        onClick={event => {
+                          setCurrentTag(tag);
+                          open(String(tag.tagid), event);
+                        }}
+                      />
+                    )}
+                  </span>
+                ))}
+              <StageIconButton
+                icon="plus"
+                label="创建分组"
+                onClick={() => {
+                  setModalMode("create");
+                  setCurrentTag(null);
+                  onOpen();
+                }}
+              />
+            </div>
+            <span className="sp" />
+            <StageField
+              type="search"
+              value={inputValue}
+              placeholder="搜索关注"
+              aria-label="搜索关注"
+              disabled={activeTab !== "all"}
+              style={{ width: 220 }}
+              onChange={event => setInputValue(event.target.value)}
+              onKeyDown={event => {
+                if (event.key === "Enter") setSearchKeyword(inputValue);
               }}
             />
           </div>
-          <span className="sp" />
-          <StageField
-            type="search"
-            value={inputValue}
-            placeholder="搜索关注"
-            aria-label="搜索关注"
-            disabled={activeTab !== "all"}
-            style={{ width: 220 }}
-            onChange={event => setInputValue(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === "Enter") setSearchKeyword(inputValue);
-            }}
-          />
-        </div>
+        )}
 
         {loading && !list.length ? (
           <StageSkeleton kind="tiles" />

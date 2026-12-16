@@ -56,6 +56,7 @@ export const adaptNewMusicToTrack = (item: NewMusicItem, fallback: string): Trac
   album: item.album || undefined,
   cover: item.cover,
   creator: creator(undefined, item.author),
+  duration: item.duration,
   playCount: item.total_vv,
   publishedAt: item.publish_time,
   sourceRef: {

@@ -255,7 +255,6 @@ const LocalMusicPage = () => {
             tracks={stageTracks}
             currentId={currentId}
             playing={isPlaying}
-            head={["#", "曲目", "创建时间", "时长"]}
             rowProps={{
               columns,
               onAction: (action, track, event) => {

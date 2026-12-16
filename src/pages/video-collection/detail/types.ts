@@ -70,6 +70,8 @@ export interface CollectionDetailConfig<TMedia, TInfo> {
     title?: string;
     desc?: string;
     upMid?: number;
+    /** 归属者显示名：自建列表显示「我」，收藏的列表显示 UP 名。 */
+    upName?: string;
     mediaCount?: number;
     attr?: number;
   };

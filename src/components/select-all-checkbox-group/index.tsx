@@ -17,7 +17,6 @@ const SelectAllCheckboxGroup = ({
   disabled = false,
   items,
 }: SelectAllCheckboxGroupProps) => {
-  const all = groupKeys.length > 0 && selectedKeys.length === groupKeys.length;
   const inert = disabled || !groupKeys.length;
 
   const toggle = (value: string, checked: boolean) => {
@@ -43,7 +42,6 @@ const SelectAllCheckboxGroup = ({
 
   return (
     <div className="check-list" role="group" aria-label={`${groupName}显示项`}>
-      {row("select-all", "全选", all, next => onSelectionChange(next ? groupKeys : []))}
       {items.map(item =>
         row(item.value, item.label, selectedKeys.includes(item.value), next => toggle(item.value, next)),
       )}

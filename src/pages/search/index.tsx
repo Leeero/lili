@@ -42,6 +42,7 @@ const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
 const VIEW_ITEMS = [
   { key: "list", label: <StageIcon name="list" title="列表" />, ariaLabel: "列表" },
   { key: "grid", label: <StageIcon name="grid" title="网格" />, ariaLabel: "网格" },
+  { key: "compact", label: <StageIcon name="rows" title="紧凑" />, ariaLabel: "紧凑" },
 ];
 
 interface UserResult extends SearchUserItem {
@@ -71,7 +72,9 @@ const CreatorCard = ({
         <button type="button" className="link" onClick={onOpen}>
           {user.uname || "未知创作者"}
         </button>
-        {user.official_verify?.type !== undefined && user.official_verify.type >= 0 && <StageTag>认证</StageTag>}
+        {user.official_verify?.type !== undefined && user.official_verify.type >= 0 && (
+          <StageTag>{user.official_verify.desc || "认证"}</StageTag>
+        )}
       </div>
       <div className="s">
         {typeof user.fans === "number" ? `${formatCount(user.fans)} 粉丝` : "B 站创作者"}
@@ -294,9 +297,10 @@ const SearchPage = () => {
 
   const tools = (
     <div className="page-tools">
-      <StageButton icon="filter" onClick={event => open("sort", event)}>
-        {SORT_OPTIONS.find(option => option.value === order)?.label ?? "综合排序"}
-      </StageButton>
+      <StageSelect
+        onClick={event => open("sort", event)}
+        label={SORT_OPTIONS.find(option => option.value === order)?.label ?? "综合排序"}
+      />
       <StageChip label="仅音乐分区" active={musicOnly} onClick={() => setParam("music", null)} />
       <StageChip label="全部分区" active={!musicOnly} onClick={() => setParam("music", "0")} />
       <span className="sp" />
@@ -310,7 +314,7 @@ const SearchPage = () => {
       </StageButton>
       <StageSegmented
         items={VIEW_ITEMS}
-        active={view === "grid" ? "grid" : "list"}
+        active={view}
         onChange={key => {
           setView(key as StageTrackViewMode);
           setParam("mode", key);

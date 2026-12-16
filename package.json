@@ -50,7 +50,9 @@
     "probe:contrast": "node tools/design-fidelity/stage/a11y-contrast.mjs",
     "verify:s8": "bash tools/design-fidelity/stage/run-s8.sh",
     "compare:app": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-shell.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --pct 12",
-    "compare:content": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-content.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --baseline tools/design-fidelity/stage/content-baseline.json"
+    "compare:content": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-content.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/app --thr 2 --baseline tools/design-fidelity/stage/content-baseline.json",
+    "mock:capture": "node tools/design-fidelity/stage/mock-capture.mjs --url http://localhost:5678",
+    "compare:masked": "tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare-app-masked.py tools/design-fidelity/stage/out/ref-a tools/design-fidelity/stage/out/mock --rects tools/design-fidelity/stage/out/mock/rects.json --thr 2"
   },
   "dependencies": {
     "@heroui/react": "^2.8.7",

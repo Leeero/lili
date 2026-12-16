@@ -82,6 +82,7 @@ const Favorites = () => {
       title: info?.title,
       desc: info?.intro,
       upMid: info?.upper?.mid,
+      upName: info?.upper?.mid === userMid ? "我" : info?.upper?.name,
       mediaCount: info?.media_count,
     }),
 

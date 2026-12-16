@@ -4,7 +4,6 @@ import { addToast } from "@heroui/react";
 import { useDebounceFn } from "ahooks";
 import moment from "moment";
 
-import { formatDuration, formatSecondsToDate } from "@/common/utils/time";
 import { postHistoryClear } from "@/service/history-clear";
 import { postHistoryDelete } from "@/service/history-delete";
 import { searchWebInterfaceHistory, type HistoryListItem } from "@/service/web-interface-history-search";
@@ -14,6 +13,7 @@ import { usePlayList } from "@/store/play-list";
 import { useUser } from "@/store/user";
 import { StageCover } from "@/ui/stage/cover";
 import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { formatTime } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
 import { StageButton, StageChip, StageField, StageIconButton } from "@/ui/stage/primitives";
 
@@ -28,6 +28,20 @@ const toPlayItem = (item: HistoryListItem) => ({
   ownerName: item.author_name,
   ownerMid: item.author_mid,
 });
+
+/** 观看时间：今天 / 昨天显示到分钟，同年显示月日，跨年带年份（与原型一致）。 */
+const formatHistoryTime = (timestamp: number) => {
+  if (!timestamp) return "—";
+  const date = new Date(timestamp * 1000);
+  const now = new Date();
+  const startOfDay = (value: Date) => new Date(value.getFullYear(), value.getMonth(), value.getDate()).getTime();
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
+  const hm = `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+  if (days === 0) return `今天 ${hm}`;
+  if (days === 1) return `昨天 ${hm}`;
+  if (date.getFullYear() === now.getFullYear()) return `${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+  return `${date.getFullYear()} 年 ${date.getMonth() + 1} 月 ${date.getDate()} 日`;
+};
 
 const History = () => {
   const user = useUser(state => state.user);
@@ -357,7 +371,7 @@ const History = () => {
               return (
                 <div className={`row history-row ${current ? "is-current" : ""}`} key={`${item.kid}-${index}`}>
                   <div className="row-lead">
-                    <span className="row-idx num">{index + 1}</span>
+                    <span className="row-idx" />
                     <button
                       type="button"
                       className="row-play"
@@ -376,7 +390,7 @@ const History = () => {
                   <div className="row-main">
                     <div className="row-title">
                       <span className="t">{item.title}</span>
-                      {item.history.cid !== undefined && <span className="tag">分P</span>}
+                      {item.videos && item.videos > 1 && <span className="tag">第 {item.history.page ?? 1} 集</span>}
                     </div>
                     <div className="row-sub">{item.author_name}</div>
                   </div>
@@ -385,7 +399,7 @@ const History = () => {
                       <i style={{ width: `${percent * 100}%` }} />
                     </div>
                   </div>
-                  <div className="row-col num history-at">{formatSecondsToDate(item.view_at)}</div>
+                  <div className="row-col num history-at">{formatHistoryTime(item.view_at)}</div>
                   <div className="row-actions">
                     <StageIconButton icon="next" label="下一首播放" onClick={() => void handleAction("next", item)} />
                     <StageIconButton icon="queue" label="加入队列" onClick={() => void handleAction("queue", item)} />
@@ -400,7 +414,7 @@ const History = () => {
                       onClick={() => void handleAction("delete", item)}
                     />
                   </div>
-                  <div className="row-dur num">{formatDuration(duration)}</div>
+                  <div className="row-dur num">{formatTime(duration)}</div>
                 </div>
               );
             })}

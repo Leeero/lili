@@ -14,10 +14,11 @@ import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-
 import { executeTrackAction, type TrackActionKey } from "@/features/track/actions";
 import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { StageCover } from "@/ui/stage/cover";
+import { StageAvatar } from "@/ui/stage/cover";
 import { StageSkeleton, StageState } from "@/ui/stage/display";
 import { StageIcon } from "@/ui/stage/icons";
 import { StageMenu, StageModal, type StageMenuEntry } from "@/ui/stage/overlay";
-import { StageButton, StageSegmented, StageTag } from "@/ui/stage/primitives";
+import { StageButton, StageSegmented, StageSelect, StageTag } from "@/ui/stage/primitives";
 
 import type { CollectionDetailConfig } from "./types";
 
@@ -259,6 +260,14 @@ export const CollectionDetail = <TMedia, TInfo>({
               <StageTag>{isPrivateFav(headerProps.attr ?? 0) ? "私密" : "公开"}</StageTag>
             )}
             <StageTag>{headerProps.mediaCount ?? filteredMedias.length} 首</StageTag>
+            {headerProps.upMid !== undefined && (
+              <>
+                <StageAvatar name={headerProps.upName || "我"} size={20} hue={coverHue} />
+                <button type="button" className="link" onClick={() => navigate(`/user/${headerProps.upMid}`)}>
+                  {headerProps.upName || "我"}
+                </button>
+              </>
+            )}
           </div>
           {headerProps.desc && (
             <p className={`pl-desc ${descOpen ? "open" : ""}`}>
@@ -296,9 +305,10 @@ export const CollectionDetail = <TMedia, TInfo>({
               筛选：{keywordParam}
             </StageButton>
           )}
-          <StageButton icon="filter" onClick={event => open("sort", event)}>
-            {config.orderOptions.find(option => option.key === order)?.label ?? "排序"}
-          </StageButton>
+          <StageSelect
+            onClick={event => open("sort", event)}
+            label={config.orderOptions.find(option => option.key === order)?.label ?? "排序"}
+          />
           <span className="sp" />
           <StageButton size="sm" icon="download" onClick={() => void onBatchDownload()}>
             批量下载

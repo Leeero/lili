@@ -355,7 +355,7 @@ export const StageSkeleton = ({ kind = "rows", rows = 8 }: StageSkeletonProps) =
   if (kind === "tiles") {
     return (
       <div className="tiles" aria-busy="true" aria-label="加载中">
-        {Array.from({ length: 10 }, (_, index) => (
+        {Array.from({ length: 8 }, (_, index) => (
           <div className="tile" key={index}>
             <div className="sk" style={{ aspectRatio: "1", borderRadius: "var(--r-frame)" }} />
             <div className="sk" style={{ height: 12, width: "70%", marginTop: 10 }} />

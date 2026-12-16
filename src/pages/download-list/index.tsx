@@ -5,12 +5,7 @@ import { filesize } from "filesize";
 
 import { formatMillisecond } from "@/common/utils/time";
 import { openBiliVideoLink } from "@/common/utils/url";
-import {
-  countDownloadStatuses,
-  createDownloadTaskViews,
-  getDownloadTaskCapabilities,
-  type DownloadFilter,
-} from "@/features/downloads/model";
+import { createDownloadTaskViews, getDownloadTaskCapabilities, type DownloadFilter } from "@/features/downloads/model";
 import { useModalStore } from "@/store/modal";
 import { useSettings } from "@/store/settings";
 import { StageCover } from "@/ui/stage/cover";
@@ -22,18 +17,25 @@ const STATUS_LABEL: Record<MediaDownloadStatus, string> = {
   downloading: "下载中",
   downloadPaused: "下载暂停",
   merging: "合并分块中",
-  mergePaused: "合并暂停",
+  mergePaused: "合并已暂停",
   converting: "转换中",
-  convertPaused: "转换暂停",
+  convertPaused: "转换已暂停",
   completed: "已完成",
-  failed: "任务出错",
+  failed: "失败",
+};
+
+/** 统一成 0..1：Electron 侧上报的是百分比整数（0–100），老数据也可能是小数。 */
+const normalizeProgress = (value?: number) => {
+  const raw = value ?? 0;
+  return Math.min(1, Math.max(0, raw > 1 ? raw / 100 : raw));
 };
 
 const getProgress = (task: MediaDownloadTask) => {
-  if (["completed", "failed", "waiting"].includes(task.status)) return undefined;
-  if (task.status === "merging" || task.status === "mergePaused") return task.mergeProgress ?? 0;
-  if (task.status === "converting" || task.status === "convertPaused") return task.convertProgress ?? 0;
-  return task.downloadProgress ?? 0;
+  if (task.status === "completed") return 1;
+  if (task.status === "merging" || task.status === "mergePaused") return normalizeProgress(task.mergeProgress);
+  if (task.status === "converting" || task.status === "convertPaused") return normalizeProgress(task.convertProgress);
+  if (task.status === "waiting") return 0;
+  return normalizeProgress(task.downloadProgress);
 };
 
 const statusClass = (status: MediaDownloadStatus) =>
@@ -78,7 +80,6 @@ const DownloadList = () => {
   }, [load]);
 
   const views = useMemo(() => createDownloadTaskViews(tasks, filter), [filter, tasks]);
-  const counts = useMemo(() => countDownloadStatuses(tasks), [tasks]);
 
   const runTaskAction = useCallback(
     async (id: string, action: string) => {
@@ -145,7 +146,6 @@ const DownloadList = () => {
     );
   }
 
-  const running = counts.downloading + counts.processing;
   const tabItems = [
     { key: "all", label: "全部", count: tasks.length },
     { key: "audio", label: "音频", count: tasks.filter(task => task.outputFileType === "audio").length },
@@ -156,7 +156,7 @@ const DownloadList = () => {
     <div className="stage-page">
       <StagePageHead
         title="下载管理"
-        sub={`共 ${tasks.length} 个任务 · ${running} 个进行中${downloadPath ? ` · …/${downloadPath.split(/[\\/]/).filter(Boolean).at(-1)}` : ""}`}
+        sub={`共 ${tasks.length} 个任务${downloadPath ? ` · 下载目录 ${downloadPath}` : ""}`}
         actions={
           <>
             <StageButton icon="folder" onClick={() => void window.electron.openDirectory(downloadPath)}>

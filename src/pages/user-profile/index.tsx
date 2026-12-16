@@ -10,9 +10,10 @@ import { getRelationStat } from "@/service/relation-stat";
 import { getXSpaceSettings } from "@/service/space-setting";
 import { getSpaceWbiAccInfo } from "@/service/space-wbi-acc-info";
 import { getSpaceWbiAccRelation } from "@/service/space-wbi-acc-relation";
+import { openLoginModal } from "@/store/login-modal";
 import { useUser } from "@/store/user";
 import { StageAvatar } from "@/ui/stage/cover";
-import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageGuestBar, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageButton, StageTabs, StageTag } from "@/ui/stage/primitives";
 import { hslChannels } from "@/ui/stage/tint";
@@ -161,6 +162,17 @@ const UserProfile = () => {
 
   return (
     <div className="stage-page profile-stage" ref={scrollRef}>
+      {!user?.isLogin && (
+        <StageGuestBar
+          action={
+            <StageButton size="sm" onClick={openLoginModal}>
+              登录
+            </StageButton>
+          }
+        >
+          未登录可以浏览和播放公开内容。关注、查看收藏需要登录。
+        </StageGuestBar>
+      )}
       <div className="cr-banner" style={heroStyle} aria-hidden="true" />
       <div className="cr-head">
         <StageAvatar name={userInfo.name} src={userInfo.face} hue={hue} size={88} />
@@ -185,15 +197,20 @@ const UserProfile = () => {
             </span>
           </div>
         </div>
-        {Boolean(user?.isLogin) && !isSelf && (
-          <StageButton
-            variant={isFollow ? "ghost" : "lamp"}
-            icon={isFollow ? "check" : "plus"}
-            onClick={() => void toggleFollow()}
-          >
-            {isFollow ? "已关注" : "关注"}
-          </StageButton>
-        )}
+        {!isSelf &&
+          (user?.isLogin ? (
+            <StageButton
+              variant={isFollow ? "ghost" : "lamp"}
+              icon={isFollow ? "check" : "plus"}
+              onClick={() => void toggleFollow()}
+            >
+              {isFollow ? "已关注" : "关注"}
+            </StageButton>
+          ) : (
+            <StageButton variant="lamp" icon="plus" onClick={openLoginModal}>
+              关注
+            </StageButton>
+          ))}
       </div>
       <StageTabs
         items={tabs.map(tab => ({ key: tab.key, label: tab.label }))}

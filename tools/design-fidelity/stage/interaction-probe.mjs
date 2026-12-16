@@ -363,6 +363,10 @@ const SETTING_STEPS = [
 ];
 for (const [label, heading] of SETTING_STEPS) {
   await clickText(label, "button", ".set-nav");
+  await until(
+    `document.querySelector('.set-nav [aria-current="true"]')?.textContent?.trim() === ${JSON.stringify(label)}`,
+    3000,
+  );
   const current = await evaluate(`document.querySelector('.set-nav [aria-current="true"]')?.textContent?.trim() ?? ""`);
   check(`设置切到「${label}」`, current === label, current);
   if (heading) {

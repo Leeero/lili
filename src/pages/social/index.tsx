@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { getSocialTab, type SocialTab } from "@/features/social/model";
@@ -17,6 +18,7 @@ const SocialPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const user = useUser(state => state.user);
   const selectedTab = getSocialTab(searchParams.get("tab"));
+  const [creatorCount, setCreatorCount] = useState<number | null>(null);
 
   if (!user?.isLogin) {
     return (
@@ -39,15 +41,23 @@ const SocialPage = () => {
     <div className="stage-page social-stage">
       <StagePageHead
         title={selectedTab === "updates" ? "最新动态" : "我的关注"}
-        sub={selectedTab === "updates" ? "关注的创作者最新发布的音乐视频" : "关注与分组来自 B 站"}
+        sub={
+          selectedTab === "updates"
+            ? "关注的创作者最新发布的音乐视频"
+            : `${creatorCount ?? "—"} 位创作者 · 关注与分组来自 B 站`
+        }
       />
       <StageTabs
-        items={SOCIAL_TABS}
+        items={SOCIAL_TABS.map(tab =>
+          tab.key === "following" && creatorCount !== null ? { ...tab, label: `${tab.label} ${creatorCount}` } : tab,
+        )}
         active={selectedTab}
         onChange={key => setSearchParams({ tab: key })}
         label="关注内容类型"
       />
-      <div className="social-stage-body">{selectedTab === "updates" ? <DynamicFeed /> : <FollowList />}</div>
+      <div className="social-stage-body">
+        {selectedTab === "updates" ? <DynamicFeed /> : <FollowList onTotalChange={setCreatorCount} />}
+      </div>
     </div>
   );
 };

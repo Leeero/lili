@@ -266,6 +266,12 @@
   background: var(--ink-2);
 }
 
+.lili-theme-stage .creator-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .lili-theme-stage .creator-card .n {
   display: flex;
   overflow: hidden;
@@ -895,17 +901,16 @@
 }
 
 .lili-theme-stage .check-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
+  display: grid;
+  gap: 2px;
   max-width: 520px;
 }
 
 .lili-theme-stage .check-list .fav-item {
-  width: auto;
-  min-width: 144px;
-  max-width: 260px;
+  width: 100%;
+  max-width: none;
   height: 32px;
+  justify-content: flex-start;
 }
 
 

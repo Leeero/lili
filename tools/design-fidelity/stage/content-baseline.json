@@ -30,14 +30,14 @@
     "tiles": 25
   },
   "downloads__empty__1200.png": {
-    "pct2": 2.6362,
-    "pct8": 2.4372,
-    "tiles": 46
+    "pct2": 2.5992,
+    "pct8": 2.4022,
+    "tiles": 43
   },
   "downloads__empty__1280.png": {
-    "pct2": 2.3876,
-    "pct8": 2.2073,
-    "tiles": 46
+    "pct2": 2.3542,
+    "pct8": 2.1756,
+    "tiles": 43
   },
   "follow__guest__1200.png": {
     "pct2": 0.3452,
@@ -120,14 +120,14 @@
     "tiles": 0
   },
   "settings__default__1200.png": {
-    "pct2": 12.8885,
-    "pct8": 12.4328,
-    "tiles": 380
+    "pct2": 9.4687,
+    "pct8": 8.9861,
+    "tiles": 307
   },
   "settings__default__1280.png": {
-    "pct2": 11.8941,
-    "pct8": 11.4738,
-    "tiles": 387
+    "pct2": 8.7537,
+    "pct8": 8.3168,
+    "tiles": 307
   },
   "track__error__1200.png": {
     "pct2": 1.5616,

@@ -11,7 +11,7 @@ import { getSpaceWbiArcSearch, type SpaceArcVListItem } from "@/service/space-wb
 import { useSettings } from "@/store/settings";
 import { StageSkeleton, StageState } from "@/ui/stage/display";
 import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
-import { StageButton, StageField } from "@/ui/stage/primitives";
+import { StageButton, StageField, StageSelect } from "@/ui/stage/primitives";
 
 const VideoPost = () => {
   const { id } = useParams();
@@ -191,9 +191,10 @@ const VideoPost = () => {
             if (event.key === "Enter") setKeyword(inputValue);
           }}
         />
-        <StageButton icon="filter" onClick={event => open("sort", event)}>
-          {order === "pubdate" ? "最新发布" : order === "click" ? "最多播放" : "最多收藏"}
-        </StageButton>
+        <StageSelect
+          onClick={event => open("sort", event)}
+          label={order === "pubdate" ? "最新发布" : order === "click" ? "最多播放" : "最多收藏"}
+        />
       </div>
       {initialLoading ? (
         <StageSkeleton rows={6} />

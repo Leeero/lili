@@ -29,6 +29,8 @@ export interface List {
   cid?: string;
   bvid?: string;
   total_vv?: number;
+  /** 时长（秒）；接口未文档化，存在时用于列表展示。 */
+  duration?: number;
 }
 
 export const getNewMusic = async () => {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { addToast } from "@heroui/react";
 
@@ -14,7 +14,7 @@ import { openLoginModal } from "@/store/login-modal";
 import { useModalStore } from "@/store/modal";
 import { usePlayList } from "@/store/play-list";
 import { useUser } from "@/store/user";
-import { StageCover } from "@/ui/stage/cover";
+import { StageAvatar, StageCover } from "@/ui/stage/cover";
 import { StageGuestBar, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
@@ -39,6 +39,7 @@ const partTitle = (data: WebInterfaceViewData, page: VideoPage) =>
 
 const TrackDetail = () => {
   const { bvid } = useParams<{ bvid: string }>();
+  const navigate = useNavigate();
   const user = useUser(state => state.user);
   const [detail, setDetail] = useState<WebInterfaceViewData>();
   const [loading, setLoading] = useState(true);
@@ -216,7 +217,14 @@ const TrackDetail = () => {
         <div>
           <h1 className="pl-title">{track.title}</h1>
           <div className="pl-meta">
-            <span>{track.creator?.name}</span>
+            {track.creator && (
+              <StageAvatar name={track.creator.name} src={track.creator.avatar} size={22} hue={coverHue} />
+            )}
+            {track.creator && (
+              <button type="button" className="link" onClick={() => navigate(`/user/${track.creator?.id}`)}>
+                {track.creator.name}
+              </button>
+            )}
             <span>·</span>
             <span className="num">{formatSecondsToDate(detail.pubdate)} 发布</span>
           </div>
@@ -318,7 +326,7 @@ const TrackDetail = () => {
           <dt>分P 数</dt>
           <dd className="num">{pages.length}</dd>
           <dt>分辨率</dt>
-          <dd>{detail.dimension ? `${detail.dimension.width} × ${detail.dimension.height}` : "—"}</dd>
+          <dd>{detail.dimension?.height ? `${detail.dimension.height}P` : "—"}</dd>
           <dt>版权</dt>
           <dd>{detail.copyright === 1 ? "未经作者授权，禁止转载" : "转载"}</dd>
           <dt>BV 号</dt>

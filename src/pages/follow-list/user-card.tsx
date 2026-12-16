@@ -12,7 +12,7 @@ import { UserRelationAction, postRelationModify } from "@/service/relation-modif
 import { useModalStore } from "@/store/modal";
 import { StageAvatar } from "@/ui/stage/cover";
 import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
-import { StageIconButton, StageTag } from "@/ui/stage/primitives";
+import { StageButton, StageIconButton, StageTag } from "@/ui/stage/primitives";
 
 interface Props {
   u: RelationListItem | RelationTagUser;
@@ -68,12 +68,17 @@ const UserCard = ({ u, groupLabel, refresh, onSetGroup }: Props) => {
           >
             {u.uname}
           </button>
-          {u.official_verify?.type === 0 && <StageTag>个人认证</StageTag>}
-          {u.official_verify?.type === 1 && <StageTag>机构认证</StageTag>}
+          {u.official_verify?.type === 0 && <StageTag>{u.official_verify.desc || "个人认证"}</StageTag>}
+          {u.official_verify?.type === 1 && <StageTag>{u.official_verify.desc || "机构认证"}</StageTag>}
         </div>
         <div className="s">{u.sign || groupLabel || "已关注"}</div>
       </div>
-      <StageIconButton icon="more" label={`更多操作：${u.uname}`} onClick={event => open(String(u.mid), event)} />
+      <div className="creator-card-actions">
+        <StageButton size="sm" variant="ghost" onClick={handleUnfollow}>
+          已关注
+        </StageButton>
+        <StageIconButton icon="more" label={`更多操作：${u.uname}`} onClick={event => open(String(u.mid), event)} />
+      </div>
       {menu?.kind === String(u.mid) && (
         <StageMenu
           items={items}

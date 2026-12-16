@@ -35,6 +35,8 @@
 - `a11y-keyboard.mjs`（`pnpm probe:a11y`）：Tab 焦点遍历、`:focus-visible` 与可见指示、左轨 Space 导航、搜索框输入 + Enter。
 - `a11y-contrast.mjs`（`pnpm probe:contrast`）：运行时按 WCAG AA 检查各路由可见文字；跳过禁用控件与渐变背景子树。
 - `run-s8.sh`（`pnpm verify:s8 -- <base-url>`）：串起壳层矩阵、舞台几何、交互回归、键盘焦点与运行时对比度。
+- `mock-capture.mjs` / `mock-data.mjs`（`pnpm mock:capture`）：用 CDP 网络夹具把原型数据注入实现，采集默认 / 空 / 加载 / 错误 / 未登录态到 `out/mock`，并记录艺术元素矩形。
+- `compare-app-masked.py`（`pnpm compare:masked`）：遮蔽占位封面 / 头像后比较内容区，专注文字与版式。
 - 实现侧采集建议对**生产构建**运行（`serve-app.mjs` 静态伺服），避开 dev HMR 整页刷新。
 
 ## 复现性
@@ -61,6 +63,10 @@ pnpm verify:stage discover
 node tools/design-fidelity/stage/capture.mjs --out tools/design-fidelity/stage/out/ref-a
 tools/design-fidelity/.venv/bin/python tools/design-fidelity/stage/compare.py A B --thr 2
 node tools/design-fidelity/stage/matrix.mjs
+
+# 夹具态采集 + 遮蔽占位艺术后的内容比对
+pnpm mock:capture
+pnpm compare:masked
 ```
 
 依赖：本机 Chrome/Chromium；`tools/design-fidelity/.venv`（pillow + numpy）。

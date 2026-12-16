@@ -6,6 +6,7 @@ import { useShallow } from "zustand/react/shallow";
 
 import { useAppUpdateStore } from "@/store/app-update";
 import { useSettings } from "@/store/settings";
+import { StagePageHead } from "@/ui/stage/display";
 
 import LibrarySettings from "./library-settings";
 import ProxySettings from "./proxy-settings";
@@ -209,6 +210,7 @@ const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
 
   return (
     <div className="stage-page">
+      <StagePageHead title="设置" />
       <div className="set-wrap">
         <nav className="set-nav" aria-label="设置分类">
           {SETTINGS_NAV_ITEMS.map(item => (

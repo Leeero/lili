@@ -148,6 +148,15 @@ const Library = () => {
     );
   }
 
+  if (loading && !createdFavorites.length && !collectedFavorites.length && !seasonSeries.length) {
+    return (
+      <div className="stage-page">
+        <StagePageHead title="我的音乐" />
+        <StageSkeleton kind="tiles" />
+      </div>
+    );
+  }
+
   const visibleCreated = filterVisibleFavorites(createdFavorites, hiddenLibraryKeys ?? []);
   const visibleCollected = filterVisibleFavorites(collectedFavorites, hiddenLibraryKeys ?? []);
   const visibleSeasons = filterVisibleFavorites(seasonSeries, hiddenLibraryKeys ?? []);
