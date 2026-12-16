@@ -118,6 +118,13 @@
 - 壳层带复测：发现音乐顶栏超阈 11.60% → **7.46%**，本地音乐 11.97% → **7.63%**；其余屏幕维持 ≤7.63%，左轨 4.96–5.20%，均低于 12% 例外上限。
 - 残差说明：原型在验收状态显示「有新版本」chip（98px），实现 Web 无更新状态，导致搜索框宽度 288/321px vs 342/375px；属于状态差异，不是版式错位。
 
+## 3.8 运行时文字对比度（2026-12-16）
+
+- 工具：`probe:contrast`（`a11y-contrast.mjs`）；生产构建、1280×800、14 条路由。
+- 方法：遍历带直接文本的可见元素，读计算后的文字色与逐层合成的祖先背景，按字号 / 字重选 AA 阈值（4.5 或 3.0）；跳过禁用控件、隐藏元素、透明文字，以及背景含图片 / 渐变的子树。
+- 结果：14 条路由全部通过，每条检查 15–39 处文字（合计 250 处），无 AA 未达标项。
+- 说明：舞台封面 / 舞台光渐变区域不参与取色；这些区域的文字使用 `paper` / `paper-2`，已在令牌级核对。
+
 ## 4. 未关闭项（G8 前必须清零）
 
 1. ~~设置中「我的音乐显示」勾选组、检查更新/导出导入按钮仍是旧组件外观。~~ 已舞台化。
@@ -144,9 +151,10 @@ node tools/design-fidelity/stage/app-probe.mjs --url http://127.0.0.1:4174 --sho
 node tools/design-fidelity/stage/stage-geometry.mjs --url http://127.0.0.1:4174
 node tools/design-fidelity/stage/interaction-probe.mjs --url http://127.0.0.1:4174
 node tools/design-fidelity/stage/a11y-keyboard.mjs --url http://127.0.0.1:4174
+node tools/design-fidelity/stage/a11y-contrast.mjs --url http://127.0.0.1:4174
 pnpm compare:app
 pnpm compare:content
 ```
 
-- `probe:app` / `probe:stage` / `probe:interaction` / `probe:a11y` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
+- `probe:app` / `probe:stage` / `probe:interaction` / `probe:a11y` / `probe:contrast` 默认指向 `http://localhost:5678`；建议对**生产构建**运行，避免 dev server 的 HMR 整页刷新打断多点采样。
 - `compare:content` 读取已记录的 `content-baseline.json`，只拦回归，不代表同数据像素通过。
