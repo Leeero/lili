@@ -19,6 +19,8 @@ const SocialPage = () => {
   const user = useUser(state => state.user);
   const selectedTab = getSocialTab(searchParams.get("tab"));
   const [creatorCount, setCreatorCount] = useState<number | null>(null);
+  const [expired, setExpired] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   if (!user?.isLogin) {
     return (
@@ -31,6 +33,34 @@ const SocialPage = () => {
             <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
               登录
             </StageButton>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (expired) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="error"
+          title="登录已失效"
+          desc="关注列表与动态需要有效的登录状态。"
+          actions={
+            <>
+              <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
+                重新登录
+              </StageButton>
+              <StageButton
+                icon="refresh"
+                onClick={() => {
+                  setExpired(false);
+                  setReloadKey(value => value + 1);
+                }}
+              >
+                重新加载
+              </StageButton>
+            </>
           }
         />
       </div>
@@ -55,8 +85,12 @@ const SocialPage = () => {
         onChange={key => setSearchParams({ tab: key })}
         label="关注内容类型"
       />
-      <div className="social-stage-body">
-        {selectedTab === "updates" ? <DynamicFeed /> : <FollowList onTotalChange={setCreatorCount} />}
+      <div className="social-stage-body" key={reloadKey}>
+        {selectedTab === "updates" ? (
+          <DynamicFeed />
+        ) : (
+          <FollowList onTotalChange={setCreatorCount} onExpired={() => setExpired(true)} />
+        )}
       </div>
     </div>
   );

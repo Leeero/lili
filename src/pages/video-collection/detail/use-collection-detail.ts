@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { addToast } from "@heroui/react";
 import { useRequest } from "ahooks";
 
+import { SessionExpiredError } from "@/common/utils/session";
+
 import type { CollectionDetailConfig, CollectionDetailEntry } from "./types";
 
 /**
@@ -28,6 +30,8 @@ export const useCollectionDetail = <TMedia, TInfo>(
   const [listLoading, setListLoading] = useState(false);
   /** 首屏列表失败：页头若已就绪，页内显示错误块，而不是伪装成空列表。 */
   const [listError, setListError] = useState(false);
+  /** 列表请求返回 -101：整页显示「登录已失效」。 */
+  const [listExpired, setListExpired] = useState(false);
 
   const pageRef = useRef(1);
   // config 由壳页每轮 render 用字面量构造，不能进 effect 依赖；ref 持最新一份。
@@ -38,6 +42,7 @@ export const useCollectionDetail = <TMedia, TInfo>(
   const {
     loading: infoLoading,
     data: info,
+    error: infoError,
     refreshAsync: refreshInfo,
     mutate: mutateInfo,
   } = useRequest(async () => (id ? configRef.current.fetchInfo(id) : undefined), {
@@ -64,15 +69,17 @@ export const useCollectionDetail = <TMedia, TInfo>(
     const s = configRef.current.listStrategy;
     setListLoading(true);
     setListError(false);
+    setListExpired(false);
     try {
       const page = await s.fetchPage(1, keywordValue, orderValue);
       pageRef.current = 1;
       setHasMore(page.hasMore);
       setMedias(page.medias);
-    } catch {
+    } catch (error) {
       // 首屏失败由页内错误块承接，不再叠加 toast。
       setHasMore(false);
-      setListError(true);
+      if (error instanceof SessionExpiredError) setListExpired(true);
+      else setListError(true);
     } finally {
       setListLoading(false);
     }
@@ -102,15 +109,21 @@ export const useCollectionDetail = <TMedia, TInfo>(
       if (configRef.current.listStrategy.kind !== "client" || !id) return;
       const s = configRef.current.listStrategy;
       setListLoading(true);
-      if (!append) setListError(false);
+      if (!append) {
+        setListError(false);
+        setListExpired(false);
+      }
       try {
         const batch = await s.fetchAll(id, infoRef.current);
         if (batch) {
           setMedias(prev => (append ? prev.concat(batch) : batch));
         }
-      } catch {
+      } catch (error) {
         // 追加失败保留已有列表；首屏失败由页内错误块承接。
-        if (!append) setListError(true);
+        if (!append) {
+          if (error instanceof SessionExpiredError) setListExpired(true);
+          else setListError(true);
+        }
       } finally {
         setListLoading(false);
       }
@@ -127,6 +140,7 @@ export const useCollectionDetail = <TMedia, TInfo>(
     setMedias([]);
     setHasMore(false);
     setListError(false);
+    setListExpired(false);
     pageRef.current = 1;
     infoRef.current = undefined;
     if (!id) return;
@@ -223,6 +237,8 @@ export const useCollectionDetail = <TMedia, TInfo>(
     hasMore,
     listLoading,
     listError,
+    listExpired,
+    infoError,
     retryList,
     handleOrderChange,
     handleKeywordSearch,

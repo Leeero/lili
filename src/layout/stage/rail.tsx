@@ -121,9 +121,14 @@ export const StageRail = () => {
             await useUser.getState().updateUser();
             const mid = useUser.getState().user?.mid;
             if (mid) {
-              await useFavoritesStore.getState().updateCreatedFavorites(mid);
-              await useFavoritesStore.getState().updateCollectedFavorites(mid);
-              await useFavoritesStore.getState().updateSeasonSeries(mid);
+              try {
+                await useFavoritesStore.getState().updateCreatedFavorites(mid);
+                await useFavoritesStore.getState().updateCollectedFavorites(mid);
+                await useFavoritesStore.getState().updateSeasonSeries(mid);
+              } catch {
+                addToast({ title: "登录状态可能已失效，请重新登录", color: "warning" });
+                return;
+              }
             }
             addToast({ title: "数据已刷新", color: "success" });
           },

@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import { CollectionType } from "@/common/constants/collection";
+import { SessionExpiredError, isSessionExpiredCode } from "@/common/utils/session";
 import { getFavFolderCollectedList } from "@/service/fav-folder-collected-list";
 import { getFavFolderCreatedList } from "@/service/fav-folder-created-list";
 import { getSpaceNavnum } from "@/service/space-navnum";
@@ -210,6 +211,10 @@ async function getAllCreatedFavorites(userMid: number | string) {
     mid: userMid,
   });
 
+  if (isSessionExpiredCode(res.code)) {
+    throw new SessionExpiredError();
+  }
+
   if (res.code !== 0) {
     return [];
   }
@@ -242,6 +247,10 @@ async function getAllCreatedFavorites(userMid: number | string) {
 
     const response = result.value;
 
+    if (isSessionExpiredCode(response.code)) {
+      throw new SessionExpiredError();
+    }
+
     if (response.code !== 0 || !response.data?.list?.length) {
       return;
     }
@@ -273,6 +282,10 @@ async function getAllCollectedFavorites(userMid: number | string) {
     pn: 1,
     platform: "web",
   });
+
+  if (isSessionExpiredCode(firstRes.code)) {
+    throw new SessionExpiredError();
+  }
 
   if (firstRes.code !== 0 || !firstRes.data) {
     return [];
@@ -320,6 +333,10 @@ async function getAllCollectedFavorites(userMid: number | string) {
     }
 
     const response = result.value;
+
+    if (isSessionExpiredCode(response.code)) {
+      throw new SessionExpiredError();
+    }
 
     if (response.code !== 0 || !response.data?.list?.length) {
       return;
@@ -388,6 +405,10 @@ async function getAllSeasonSeries(userMid: number | string) {
     web_location: "0.0",
   });
 
+  if (isSessionExpiredCode(firstRes.code)) {
+    throw new SessionExpiredError();
+  }
+
   if (firstRes.code !== 0 || !firstRes.data) {
     return [];
   }
@@ -415,6 +436,9 @@ async function getAllSeasonSeries(userMid: number | string) {
 
   results.forEach(result => {
     if (result.status === "fulfilled") {
+      if (isSessionExpiredCode(result.value.code)) {
+        throw new SessionExpiredError();
+      }
       pushPage(result.value, items);
     }
   });

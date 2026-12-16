@@ -51,6 +51,7 @@ const History = () => {
   const [loadingMore, setLoadingMore] = useState(false);
   const [list, setList] = useState<HistoryListItem[]>([]);
   const [loadError, setLoadError] = useState<null | string>(null);
+  const [expired, setExpired] = useState(false);
   const [loadMoreError, setLoadMoreError] = useState<null | string>(null);
   const [hasMore, setHasMore] = useState(true);
   const [keyword, setKeyword] = useState("");
@@ -85,6 +86,7 @@ const History = () => {
       if (pageRef.current === 1) {
         setList([]);
         setHasMore(false);
+        setExpired(message === "请先登录");
         setLoadError(message);
       } else {
         setLoadMoreError(message);
@@ -96,6 +98,7 @@ const History = () => {
   const refreshList = useCallback(async () => {
     pageRef.current = 1;
     setLoadError(null);
+    setExpired(false);
     setLoadMoreError(null);
     setLoading(true);
     try {
@@ -316,8 +319,8 @@ const History = () => {
       ) : loadError ? (
         <StageState
           kind="error"
-          title="登录已失效"
-          desc="B 站历史需要有效的登录状态。"
+          title={expired ? "登录已失效" : "请先登录"}
+          desc={expired ? "B 站历史需要有效的登录状态。" : "B 站历史需要登录后才能读取。登录状态可能已失效。"}
           actions={
             <>
               <StageButton variant="lamp" icon="login" onClick={openLoginModal}>

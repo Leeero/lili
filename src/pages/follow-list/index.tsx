@@ -5,6 +5,7 @@ import { addToast, useDisclosure } from "@heroui/react";
 import type { RelationListItem } from "@/service/relation-followings";
 import type { RelationTag, RelationTagUser } from "@/service/relation-tag";
 
+import { isSessionExpiredCode } from "@/common/utils/session";
 import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { getRelationFollowings } from "@/service/relation-followings";
 import { deleteRelationTag, getRelationTag, getRelationTags, searchFollowings } from "@/service/relation-tag";
@@ -20,7 +21,13 @@ import UserCard from "./user-card";
 
 const PAGE_SIZE = 20;
 
-const FollowList = ({ onTotalChange }: { onTotalChange?: (total: number) => void }) => {
+const FollowList = ({
+  onTotalChange,
+  onExpired,
+}: {
+  onTotalChange?: (total: number) => void;
+  onExpired?: () => void;
+}) => {
   const user = useUser(state => state.user);
   const onOpenConfirmModal = useModalStore(state => state.onOpenConfirmModal);
   const { menu, open, close } = useStageMenu();
@@ -66,6 +73,10 @@ const FollowList = ({ onTotalChange }: { onTotalChange?: (total: number) => void
         const res = searchKeyword
           ? await searchFollowings({ vmid: user.mid, pn: nextPage, ps: PAGE_SIZE, name: searchKeyword })
           : await getRelationFollowings({ vmid: user.mid, pn: nextPage, ps: PAGE_SIZE });
+        if (isSessionExpiredCode(res.code)) {
+          onExpired?.();
+          return;
+        }
         if (res.code === 0) {
           if (!searchKeyword) {
             setAllCount(res.data.total);
@@ -76,6 +87,10 @@ const FollowList = ({ onTotalChange }: { onTotalChange?: (total: number) => void
         } else failed = true;
       } else {
         const res = await getRelationTag({ tagid: Number(activeTab), pn: nextPage, ps: PAGE_SIZE });
+        if (isSessionExpiredCode(res.code)) {
+          onExpired?.();
+          return;
+        }
         if (res.code === 0) {
           nextList = res.data ?? [];
           total = tags.find(tag => tag.tagid === Number(activeTab))?.count ?? 0;
@@ -100,7 +115,7 @@ const FollowList = ({ onTotalChange }: { onTotalChange?: (total: number) => void
       });
       setPage(nextPage);
     },
-    [activeTab, onTotalChange, searchKeyword, tags, user?.mid],
+    [activeTab, onExpired, onTotalChange, searchKeyword, tags, user?.mid],
   );
 
   const init = useCallback(async () => {

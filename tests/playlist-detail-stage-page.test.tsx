@@ -8,6 +8,7 @@ import type { Track } from "@/domain/track";
 import type { CollectionDetailConfig } from "@/pages/video-collection/detail/types";
 
 import { CollectionType } from "@/common/constants/collection";
+import { SessionExpiredError } from "@/common/utils/session";
 import { CollectionDetail } from "@/pages/video-collection/detail/collection-detail";
 
 vi.mock("@/store/play-list", () => ({
@@ -116,5 +117,21 @@ describe("播放列表详情舞台页", () => {
     expect(retry).toBeTruthy();
     await act(async () => retry?.click());
     await vi.waitFor(() => expect(calls).toBeGreaterThanOrEqual(2));
+  });
+
+  test("登录态失效时整页显示登录已失效", async () => {
+    const expired: CollectionDetailConfig<Track, { title: string }> = {
+      ...config,
+      fetchInfo: async () => {
+        throw new SessionExpiredError();
+      },
+    };
+
+    const container = await render(expired);
+    await vi.waitFor(() => expect(container.textContent).toContain("登录已失效"));
+    expect(container.textContent).toContain("这个播放列表来自你的 B 站账户");
+    expect(container.textContent).toContain("重新登录");
+    expect(container.textContent).toContain("重新加载");
+    expect(container.querySelector(".pl-head")).toBeNull();
   });
 });

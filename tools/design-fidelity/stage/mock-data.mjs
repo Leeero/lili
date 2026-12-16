@@ -686,3 +686,21 @@ export const trayFixture = ({ empty = false } = {}) => ({
         { type: "normal", label: "退出 lili", action: "quit", enabled: true, checked: false },
       ],
 });
+
+const expired = { code: -101, message: "账号未登录", ttl: 1, data: null };
+
+export const libraryExpiredFixtures = () => ({
+  navnum: expired,
+  created: expired,
+  collected: expired,
+  seasons: expired,
+});
+
+export const playlistExpiredFixtures = () => ({ info: expired, list: expired });
+
+export const followExpiredFixtures = () => ({
+  tags: followFixtures().tags,
+  followings: expired,
+});
+
+export const historyExpiredFixtures = () => ({ list: expired });

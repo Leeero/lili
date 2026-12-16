@@ -8,13 +8,14 @@ import type { Track } from "@/domain/track";
 import { toMediaDownloadInfo } from "@/adapters/track/actions";
 import { CollectionType } from "@/common/constants/collection";
 import { isPrivateFav } from "@/common/utils/fav";
+import { SessionExpiredError } from "@/common/utils/session";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
 import { hueFromString } from "@/features/stage/hue";
 import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
 import { executeTrackAction, type TrackActionKey } from "@/features/track/actions";
 import { useStageMenu } from "@/layout/stage/use-stage-menu";
-import { StageCover } from "@/ui/stage/cover";
-import { StageAvatar } from "@/ui/stage/cover";
+import { openLoginModal } from "@/store/login-modal";
+import { StageAvatar, StageCover } from "@/ui/stage/cover";
 import { StageSkeleton, StageState } from "@/ui/stage/display";
 import { StageIcon } from "@/ui/stage/icons";
 import { StageMenu, StageModal, type StageMenuEntry } from "@/ui/stage/overlay";
@@ -60,6 +61,9 @@ export const CollectionDetail = <TMedia, TInfo>({
     hasMore,
     listLoading,
     listError,
+    listExpired,
+    infoError,
+    refreshInfo,
     retryList,
     handleOrderChange,
     handleKeywordSearch,
@@ -191,6 +195,34 @@ export const CollectionDetail = <TMedia, TInfo>({
         ]
       : []),
   ];
+
+  if (infoError instanceof SessionExpiredError || listExpired) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="error"
+          title="登录已失效"
+          desc="这个播放列表来自你的 B 站账户，登录状态过期后无法读取。"
+          actions={
+            <>
+              <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
+                重新登录
+              </StageButton>
+              <StageButton
+                icon="refresh"
+                onClick={() => {
+                  void refreshInfo();
+                  retryList();
+                }}
+              >
+                重新加载
+              </StageButton>
+            </>
+          }
+        />
+      </div>
+    );
+  }
 
   if (infoLoading && !info) {
     return (

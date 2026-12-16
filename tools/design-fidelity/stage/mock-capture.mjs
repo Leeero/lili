@@ -26,8 +26,12 @@ import {
   playlistFixtures,
   followFixtures,
   downloadsFixture,
+  historyExpiredFixtures,
   historyFixtures,
+  libraryExpiredFixtures,
   localMusicFixture,
+  playlistExpiredFixtures,
+  followExpiredFixtures,
   searchFixtures,
   trackFixtures,
   trayFixture,
@@ -68,6 +72,10 @@ const follow = followFixtures();
 const followEmpty = followFixtures({ empty: true });
 const history = historyFixtures();
 const historyEmpty = historyFixtures({ empty: true });
+const libraryExpired = libraryExpiredFixtures();
+const playlistExpired = playlistExpiredFixtures();
+const followExpired = followExpiredFixtures();
+const historyExpired = historyExpiredFixtures();
 const creator = creatorFixtures();
 const creatorEmpty = creatorFixtures({ empty: true });
 const creatorBlocked = creatorFixtures({ blocked: true });
@@ -100,15 +108,18 @@ const SCENARIOS = [
   { id: "library/loading", route: "/library", guest: false, data: "delay" },
   { id: "library/error", route: "/library", guest: false, data: "fail" },
   { id: "library/guest", route: "/library", guest: true, data: library },
+  { id: "library/expired", route: "/library", guest: false, data: libraryExpired },
   { id: "playlist/default", route: "/collection/2?type=11", guest: false, data: playlist },
   { id: "playlist/empty", route: "/collection/2?type=11", guest: false, data: playlistEmpty },
   { id: "playlist/loading", route: "/collection/2?type=11", guest: false, data: "delay" },
   { id: "playlist/error", route: "/collection/2?type=11", guest: false, data: "fail" },
   { id: "playlist/guest", route: "/collection/2?type=11", guest: true, data: playlist },
+  { id: "playlist/expired", route: "/collection/2?type=11", guest: false, data: playlistExpired },
   { id: "track/default", route: "/track/BV1t1xK7", guest: false, data: track },
   { id: "track/loading", route: "/track/BV1t1xK7", guest: false, data: "delay" },
   { id: "track/error", route: "/track/BV1t1xK7", guest: false, data: "fail" },
   { id: "track/guest", route: "/track/BV1t1xK7", guest: true, data: track },
+  { id: "track/empty", route: "/track", guest: false, data: "na" },
   { id: "search/default", route: "/search", guest: false, data: search, search: true },
   { id: "search/empty", route: "/search", guest: false, data: searchEmpty, search: true },
   { id: "search/loading", route: "/search", guest: false, data: "delay", search: true },
@@ -119,11 +130,13 @@ const SCENARIOS = [
   { id: "follow/loading", route: "/follow", guest: false, data: "delay" },
   { id: "follow/error", route: "/follow", guest: false, data: "fail" },
   { id: "follow/guest", route: "/follow", guest: true, data: follow },
+  { id: "follow/expired", route: "/follow", guest: false, data: followExpired },
   { id: "history/default", route: "/history", guest: false, data: history },
   { id: "history/empty", route: "/history", guest: false, data: historyEmpty },
   { id: "history/loading", route: "/history", guest: false, data: "delay" },
   { id: "history/error", route: "/history", guest: false, data: "fail" },
   { id: "history/guest", route: "/history", guest: true, data: history },
+  { id: "history/expired", route: "/history", guest: false, data: historyExpired },
   { id: "creator/default", route: "/user/100", guest: false, data: creator },
   { id: "creator/empty", route: "/user/100", guest: false, data: creatorEmpty },
   { id: "creator/loading", route: "/user/100", guest: false, data: "delay" },

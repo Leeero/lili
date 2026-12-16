@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import type { LibraryTile } from "@/features/library/model";
 
+import { SessionExpiredError } from "@/common/utils/session";
 import { buildLibraryTileGroups, filterVisibleFavorites } from "@/features/library/grouping";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
 import { loadAllPlaylistTracks, type PlaylistTrackSource } from "@/features/playlist/load-tracks";
@@ -85,20 +86,23 @@ const Library = () => {
   const hiddenLibraryKeys = useSettings(state => state.hiddenLibraryKeys);
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [expired, setExpired] = useState(false);
   const [bulkPending, setBulkPending] = useState(false);
 
   const refresh = useCallback(async () => {
     if (!user?.mid) return;
     setLoading(true);
     setLoadError(false);
+    setExpired(false);
     try {
       await Promise.all([
         updateCreatedFavorites(user.mid),
         updateCollectedFavorites(user.mid),
         updateSeasonSeries(user.mid),
       ]);
-    } catch {
-      setLoadError(true);
+    } catch (error) {
+      if (error instanceof SessionExpiredError) setExpired(true);
+      else setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -142,6 +146,28 @@ const Library = () => {
             <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
               登录
             </StageButton>
+          }
+        />
+      </div>
+    );
+  }
+
+  if (expired) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="error"
+          title="登录已失效"
+          desc="B 站账户的登录状态已过期，收藏夹暂时无法读取。"
+          actions={
+            <>
+              <StageButton variant="lamp" icon="login" onClick={openLoginModal}>
+                重新登录
+              </StageButton>
+              <StageButton icon="refresh" onClick={() => void refresh()}>
+                重新加载
+              </StageButton>
+            </>
           }
         />
       </div>

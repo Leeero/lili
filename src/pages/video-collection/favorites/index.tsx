@@ -7,6 +7,7 @@ import type { FavResourceInfo } from "@/service/fav-resource-infos";
 import { adaptFavoriteResourceToTrack } from "@/adapters/track/favorite";
 import { CollectionType } from "@/common/constants/collection";
 import { getAllFavTracks } from "@/common/utils/fav";
+import { SessionExpiredError, isSessionExpiredCode } from "@/common/utils/session";
 import FavoritesEditModal from "@/components/favorites-edit-modal";
 import { executeTrackAction } from "@/features/track/actions";
 import { postFavFolderDel } from "@/service/fav-folder-del";
@@ -45,6 +46,7 @@ const Favorites = () => {
 
     fetchInfo: async id => {
       const res = await getFavFolderInfo({ media_id: id });
+      if (isSessionExpiredCode(res?.code)) throw new SessionExpiredError();
       return res?.data ?? undefined;
     },
 
@@ -61,6 +63,7 @@ const Favorites = () => {
           tid: 0,
           type: 0,
         });
+        if (isSessionExpiredCode(res?.code)) throw new SessionExpiredError();
         if (!res?.data) throw new Error("获取收藏夹内容失败");
         return { medias: res.data.medias ?? [], hasMore: res.data.has_more ?? false };
       },

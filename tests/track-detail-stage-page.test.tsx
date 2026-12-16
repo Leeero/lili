@@ -53,15 +53,16 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const mounted: Array<{ root: ReturnType<typeof createRoot>; container: HTMLDivElement }> = [];
 
-const render = async () => {
+const render = async (path = "/track/BV1") => {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   mounted.push({ root, container });
   await act(async () =>
     root.render(
-      <MemoryRouter initialEntries={["/track/BV1"]}>
+      <MemoryRouter initialEntries={[path]}>
         <Routes>
+          <Route path="/track" element={<TrackDetail />} />
           <Route path="/track/:bvid" element={<TrackDetail />} />
         </Routes>
       </MemoryRouter>,
@@ -88,5 +89,13 @@ describe("曲目详情舞台页", () => {
     expect(container.querySelector(".td-desc")?.textContent).toContain("一首夏夜的歌");
     expect(container.querySelector(".kv")?.textContent).toContain("原创音乐");
     expect(container.textContent).toContain("BV1");
+  });
+
+  test("缺少 BV 号时显示空态而不是错误态", async () => {
+    const container = await render("/track");
+    expect(container.textContent).toContain("找不到这个曲目");
+    expect(container.textContent).toContain("链接可能不完整");
+    expect(container.textContent).toContain("去搜索");
+    expect(container.textContent).not.toContain("曲目信息加载失败");
   });
 });

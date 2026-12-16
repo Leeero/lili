@@ -53,6 +53,10 @@ const routes: RouteObject[] = [
         element: <Folder />,
       },
       {
+        path: "track",
+        element: <TrackDetail />,
+      },
+      {
         path: "track/:bvid",
         element: <TrackDetail />,
       },

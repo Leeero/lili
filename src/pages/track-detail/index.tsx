@@ -56,7 +56,7 @@ const TrackDetail = () => {
   useEffect(() => {
     if (!bvid) {
       setLoading(false);
-      setError(true);
+      setError(false);
       return;
     }
     let cancelled = false;
@@ -159,6 +159,24 @@ const TrackDetail = () => {
   };
 
   const playLabel = showPause ? "暂停" : isThisVideo ? "继续播放" : "播放";
+
+  if (!bvid) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="empty"
+          icon="music"
+          title="找不到这个曲目"
+          desc="链接可能不完整。"
+          actions={
+            <StageButton variant="lamp" onClick={() => navigate("/search")}>
+              去搜索
+            </StageButton>
+          }
+        />
+      </div>
+    );
+  }
 
   if (loading) {
     return (
