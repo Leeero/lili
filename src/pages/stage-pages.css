@@ -936,3 +936,187 @@
 .lili-theme-stage .login-form .field-error {
   margin-top: -6px;
 }
+
+/* ── 我的音乐：左栏播放列表 + 右栏内容（master-detail） ──────── */
+.lili-theme-stage .lib-page .page-head {
+  padding: 0 0 10px;
+}
+
+.lili-theme-stage .lib-body {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* 列表长的时候自己滚，右栏读起来不会被左栏拉长。 */
+.lili-theme-stage .lib-rail {
+  position: sticky;
+  top: 0;
+  display: grid;
+  gap: 10px;
+  max-height: calc(100vh - 260px);
+  padding-right: 8px;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  scrollbar-color: var(--ink-4) transparent;
+  scrollbar-width: thin;
+}
+
+.lili-theme-stage .lib-sec {
+  display: grid;
+  gap: 2px;
+}
+
+.lili-theme-stage .lib-sec-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 2px 4px;
+  color: var(--paper-3);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.lili-theme-stage button.lib-sec-head {
+  cursor: pointer;
+}
+
+.lili-theme-stage button.lib-sec-head:hover {
+  color: var(--paper-2);
+}
+
+.lili-theme-stage .lib-sec-head .cnt {
+  margin-left: auto;
+  font-size: 11px;
+}
+
+.lili-theme-stage .lib-item {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  text-align: left;
+}
+
+.lili-theme-stage .lib-item:hover {
+  background: var(--ink-2);
+}
+
+.lili-theme-stage .lib-item.is-active {
+  background: var(--ink-3);
+}
+
+.lili-theme-stage .lib-item.is-active .lib-item-title {
+  color: var(--lamp);
+}
+
+.lili-theme-stage .lib-item-cover {
+  width: 32px;
+  border-radius: 6px;
+}
+
+.lili-theme-stage .lib-item-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lili-theme-stage .lib-item-title {
+  overflow: hidden;
+  color: var(--paper);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lili-theme-stage .lib-item-sub {
+  color: var(--paper-3);
+  font-size: 11px;
+}
+
+.lili-theme-stage .lib-hidden-note {
+  color: var(--paper-3);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lili-theme-stage .lib-pane {
+  min-width: 0;
+
+  /* 内联列窄到一定程度先丢序号列，把宽度让给标题（1200 最小窗口下右栏约 400–470px）。 */
+  container-type: inline-size;
+  container-name: libpane;
+}
+
+.lili-theme-stage .lib-pane-inner {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.lili-theme-stage .lib-pane-head {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.lili-theme-stage .lib-pane-title {
+  color: var(--paper);
+  font: 600 20px/1.3 var(--serif);
+}
+
+.lili-theme-stage .lib-pane-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--paper-3);
+  font-size: 12px;
+}
+
+/* 过滤行与动作行分成两排：宽窄两档都稳定，不会出现「播放全部孤零零一行」。 */
+.lili-theme-stage .lib-tools {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.lili-theme-stage .lib-tools .inline-tools {
+  margin-bottom: 0;
+}
+
+/* 窄窗下先压缩搜索框，避免工具栏换行把动作挤成两段。 */
+.lili-theme-stage .lib-search {
+  flex: 1 1 180px;
+  width: auto;
+  min-width: 140px;
+  height: 34px;
+}
+
+@container libpane (max-width: 520px) {
+  .lili-theme-stage .lib-pane .row,
+  .lili-theme-stage .lib-pane .row-head {
+    grid-template-columns: 40px minmax(0, 1fr) auto 52px;
+  }
+
+  .lili-theme-stage .lib-pane .row .row-lead {
+    display: none;
+  }
+
+  .lili-theme-stage .lib-pane .row-head > span:first-child {
+    display: none;
+  }
+
+  /* 窄栏里动作按钮收成图标，避免工具栏被挤成三排（文字仍由 aria-label 提供）。 */
+  .lili-theme-stage .lib-pane .lib-actions .btn > span:not(.ic) {
+    display: none;
+  }
+
+  .lili-theme-stage .lib-pane .lib-actions .btn {
+    padding: 0 10px;
+  }
+}

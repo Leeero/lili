@@ -819,6 +819,17 @@ body.hide-demo .frame {
   background: var(--ink-2);
 }
 
+/* 没有自定义列的行少一个轨道，否则末尾 52px 空轨道会把标题挤成省略号。 */
+.row.no-cols,
+.row-head.no-cols {
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto 52px;
+}
+
+.rows.compact .row.no-cols,
+.rows.compact .row-head.no-cols {
+  grid-template-columns: 36px minmax(0, 1fr) auto 52px;
+}
+
 .row-lead {
   position: relative;
   display: grid;
@@ -868,6 +879,8 @@ body.hide-demo .frame {
 }
 
 .row-title .t {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -904,14 +917,15 @@ body.hide-demo .frame {
 }
 
 .row-actions .ib {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 
 .row-dur {
   color: var(--paper-3);
   font-size: 12px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .row.is-current .row-title {
@@ -979,7 +993,7 @@ body.hide-demo .frame {
 
 .row-head {
   display: grid;
-  grid-template-columns: 36px 40px minmax(0, 1fr) auto auto 52px;
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto 52px;
   align-items: center;
   gap: 12px;
   height: 30px;

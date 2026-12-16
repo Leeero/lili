@@ -66,6 +66,26 @@
 
 ## 变更记录
 
+### 2026-12-16 · 列表行去掉尾部空轨道 + 我的音乐密度（原型同步修正）
+
+- 变更：`.row` / `.row-head` 在**没有自定义列**时用 5 列模板（新增 `no-cols` 修饰类），带自定义列（榜单的播放量列）时仍是 6 列；`.row-title .t` 显式 `flex: 1 1 auto; min-width: 0`；行内悬停操作按钮 28 → 24px；`.row-dur` 加 `white-space: nowrap`。原型 `ui.js` / `app.css` 同步（`L.row` 与 `L.rows` 输出 `no-cols`）。
+- 原因：子元素只有 5 个（序号 / 封面 / 主体 / 操作 / 时长），模板却是 6 列，末尾 52px 空轨道白吃宽度；再加标题 `.t` 没有显式收缩基准，窄栏下长标题被压成「【无…」。实测 1200 宽时标题可用宽度从 ~50px 回到 ~190px。
+- 我的音乐同批收紧：左栏 236 → 208px、条目 36 → 32px 封面、分组间距与内边距减小；页头的「刷新数据」收进副标题行（省掉一整排）；右栏标题 22 → 20px；工具栏固定两排（排序 / 列表内搜索 ；动作 / 视图）；右栏 `container-type: inline-size`，窄于 520px 时丢序号列、动作收成图标（文字由 `aria-label` 提供）。
+- 影响：所有列表屏的行布局（时长列右移、标题变宽）→ 参考图 212 张按新版原型重采两轮，`|Δ|=0`、超阈 0%，全部通过。
+- 验证：`design-stage-components` / `library-stage-page` / `chart-stage-page` / `queue` / `local-music` / `history` / `playlist-detail` / `downloads` 共 9 文件 20 条通过；夹具截图复核 1280 / 1200 / 1100 三档（1100 为窄窗兜底，非验收宽度）。
+
+### 2026-12-16 · 「我的音乐」改为左栏播放列表 + 右栏内容（master-detail）
+
+- 变更：一级页去掉播放列表卡片墙，改为左侧 236px 播放列表栏（我创建的 / 我追的平铺，合集 / 系列折叠）+ 右侧直接显示所选列表的曲目；工具栏拆成「排序 / 列表内搜索 / 视图」与「播放全部 / 随机播放 / 批量下载」两排。actions：
+  1. 卡片墙直接替换，不保留网格视图切换；
+  2. 「播放全部 / 随机播放」作用域 = 当前选中的播放列表（原来的「所有可见收藏夹」取消）；
+  3. 合集 / 系列在左栏折叠，默认收起。
+- 原因：一级页只有少量收藏夹时大面积空白（实测一屏仅 1 枚 200px 卡片），而「进我的音乐听歌」是高频动作，两级跳转把高频动作挂在低频动作后面；桌面最小窗口 1200 有横向空间，与网易云 / Apple Music / Spotify 的 master-detail 一致。
+- 实现：左栏分区由 `features/library/sections.ts` 生成（复用显隐配置的 `${source}:${id}` 键）；右栏复用详情页的数据源配置与 `useCollectionDetail`（排序、列表内搜索、分页、失效标记同源），外壳不含页头封面与编辑/删除动作，那些仍在 `/collection/:id`。选中项进 URL（`?folder=`）+ localStorage 记忆，可深链。
+- 影响 / 偏差：**原型 `prototype/` 的 library 屏仍是瓦片网格，本文件记录的是设计变更，但原型未同步** —— 参考图未重采，library 屏的像素比对（`compare:app` / `compare:content`）在原型同步前不作通过依据。QA 夹具 `tools/design-fidelity/stage/mock-data.mjs` 的 `libraryFixtures()` 补了 `info` / `list`（右栏现在进页就要这两个接口）。
+- 验证：`library-stage-page`（含 `?folder=` 深链）、`library-sections`、`library-grouping`、`library-settings`、`design-stage-components`、`playlist-detail-stage-page`、`collection-detail-hook`、`session-expired-pages` 共 8 文件 / 24 条通过；夹具截图 1280×800 与 1200×800 目视复核（左栏 236px、右栏工具两排、列表行不再被挤压）。
+- 签字：2026-12-16 用户确认替换卡片墙、播放范围限定当前收藏夹、合集/系列折叠。
+
 ### 2026-12-16 · 下拉菜单锚点对齐原型（实现修正，无设计变更）
 
 - 变更：`StageSelect` 传 `items` / `onSelect` 时自带下拉——贴控件下方 6px、左边缘对齐、与控件同宽（不小于 196），贴底翻到上方，滚动时跟随，超长列表就地滚动；`StageMenu` 新增 `anchorElement` / `focusOnOpen`，打开后焦点落在第一项，方向键 / Home / End / Esc 可用。字体、区号、排序、设置各下拉统一走这条路径。

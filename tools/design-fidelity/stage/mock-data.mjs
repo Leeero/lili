@@ -207,6 +207,7 @@ const seriesMeta = playlist => ({
 });
 
 export const libraryFixtures = ({ empty = false } = {}) => {
+  const playlistList = playlistFixtures({ empty });
   const own = L.playlists.created;
   const followed = L.playlists.followed;
   const ownFav = own.filter(p => p.kind === "fav");
@@ -253,6 +254,10 @@ export const libraryFixtures = ({ empty = false } = {}) => {
         },
       },
     },
+    // 我的音乐改成「左栏播放列表 + 右栏内容」后，进页就要拉所选收藏夹的
+    // info 与媒体列表；夹具沿用播放列表详情那一份，保证右栏有内容可看。
+    info: playlistList.info,
+    list: playlistList.list,
   };
 };
 

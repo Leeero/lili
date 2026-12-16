@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
-import type { LibraryTile } from "@/features/library/model";
+import classNames from "classnames";
+
+import type { LibrarySection, LibrarySectionKey } from "@/features/library/sections";
+import type { FavoriteItem } from "@/store/favorite";
 
 import { SessionExpiredError } from "@/common/utils/session";
-import { buildLibraryTileGroups, filterVisibleFavorites } from "@/features/library/grouping";
-import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
-import { loadAllPlaylistTracks, type PlaylistTrackSource } from "@/features/playlist/load-tracks";
+import { favoriteTileKey } from "@/features/library/grouping";
+import { buildLibrarySections, countLibraryItems, pickDefaultSelection } from "@/features/library/sections";
 import { hueFromString } from "@/features/stage/hue";
 import { useFavoritesStore } from "@/store/favorite";
 import { openLoginModal } from "@/store/login-modal";
@@ -15,67 +17,99 @@ import { useUser } from "@/store/user";
 import { StageCover } from "@/ui/stage/cover";
 import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
 import { StageIcon } from "@/ui/stage/icons";
-import { StageButton, StageTabs } from "@/ui/stage/primitives";
+import { StageButton } from "@/ui/stage/primitives";
 
-const TRACK_SOURCES = new Set<PlaylistTrackSource>(["favorite-folder", "season", "series"]);
+import { LibraryPane } from "./pane";
 
-const LibraryTileCard = ({
-  tile,
-  pending,
-  onOpen,
-  onPlay,
-}: {
-  tile: LibraryTile;
-  pending: boolean;
-  onOpen: () => void;
-  onPlay: () => void;
-}) => (
-  <div
-    className="tile"
-    role="button"
-    tabIndex={0}
-    data-id={tile.key}
-    aria-label={`${tile.title}，${tile.badge}`}
-    onClick={onOpen}
-    onKeyDown={event => {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        onOpen();
-      }
-    }}
+/** 上次打开的播放列表键（`${source}:${id}`），下次进入直接落到它。 */
+const LAST_SELECTION_KEY = "lili:library:last-selection";
+
+const readLastSelection = () => {
+  try {
+    return window.localStorage.getItem(LAST_SELECTION_KEY) ?? undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+const writeLastSelection = (key: string) => {
+  try {
+    window.localStorage.setItem(LAST_SELECTION_KEY, key);
+  } catch {
+    /* localStorage 不可用时只是少了记忆，不影响使用 */
+  }
+};
+
+const badgeOf = (item: FavoriteItem) =>
+  item.source === "season" ? "合集" : item.source === "series" ? "系列" : "收藏夹";
+
+const RailItem = ({ item, active, onSelect }: { item: FavoriteItem; active: boolean; onSelect: () => void }) => (
+  <button
+    type="button"
+    className={classNames("lib-item", active && "is-active")}
+    aria-current={active ? "true" : undefined}
+    data-key={favoriteTileKey(item)}
+    onClick={onSelect}
   >
-    <div className="tile-cover">
-      <StageCover
-        src={tile.cover}
-        alt={tile.title}
-        hue={hueFromString(tile.key || tile.title)}
-        seed={hueFromString(tile.key || tile.title) % 4}
-      />
-      <button
-        type="button"
-        className="tile-play"
-        aria-label={`播放 ${tile.title}`}
-        disabled={pending}
-        onClick={event => {
-          event.stopPropagation();
-          onPlay();
-        }}
-      >
-        <StageIcon name="play" size={16} />
-      </button>
-    </div>
-    <div className="tile-title">{tile.title}</div>
-    <div className="tile-sub">
-      {tile.badge}
-      {tile.meta ? ` · ${tile.meta}` : ""}
-    </div>
-  </div>
+    <StageCover
+      src={item.cover}
+      alt={item.title}
+      hue={hueFromString(favoriteTileKey(item))}
+      seed={hueFromString(favoriteTileKey(item)) % 4}
+      className="lib-item-cover"
+    />
+    <span className="lib-item-copy">
+      <span className="lib-item-title">{item.title}</span>
+      <span className="lib-item-sub">
+        {badgeOf(item)}
+        {item.trackCount ? ` · ${item.trackCount} 首` : ""}
+      </span>
+    </span>
+  </button>
 );
+
+const RailSection = ({
+  section,
+  activeKey,
+  collapsed,
+  onToggle,
+  onSelect,
+}: {
+  section: LibrarySection;
+  activeKey?: string;
+  collapsed: boolean;
+  onToggle: () => void;
+  onSelect: (item: FavoriteItem, section: LibrarySectionKey) => void;
+}) => {
+  if (!section.items.length) return null;
+  return (
+    <div className="lib-sec" data-section={section.key}>
+      {section.collapsible ? (
+        <button type="button" className="lib-sec-head" aria-expanded={!collapsed} onClick={onToggle}>
+          <StageIcon name={collapsed ? "down" : "up"} size={14} />
+          <span>{section.title}</span>
+          <span className="cnt num">{section.items.length}</span>
+        </button>
+      ) : (
+        <div className="lib-sec-head is-static">
+          <span>{section.title}</span>
+          <span className="cnt num">{section.items.length}</span>
+        </div>
+      )}
+      {!collapsed &&
+        section.items.map(item => {
+          const key = favoriteTileKey(item);
+          return (
+            <RailItem key={key} item={item} active={key === activeKey} onSelect={() => onSelect(item, section.key)} />
+          );
+        })}
+    </div>
+  );
+};
 
 const Library = () => {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const tab = searchParams.get("tab") === "followed" ? "followed" : "created";
+  const [searchParams, setSearchParams] = useSearchParams();
   const user = useUser(state => state.user);
   const createdFavorites = useFavoritesStore(state => state.createdFavorites);
   const collectedFavorites = useFavoritesStore(state => state.collectedFavorites);
@@ -87,7 +121,7 @@ const Library = () => {
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [expired, setExpired] = useState(false);
-  const [bulkPending, setBulkPending] = useState(false);
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({ season: true, series: true });
 
   const refresh = useCallback(async () => {
     if (!user?.mid) return;
@@ -112,27 +146,43 @@ const Library = () => {
     void refresh();
   }, [refresh]);
 
-  const loadTilesTracks = useCallback(async (tiles: LibraryTile[]) => {
-    const remote = tiles.filter(tile => tile.source !== "local-dir" && TRACK_SOURCES.has(tile.source));
-    const results = await Promise.allSettled(
-      remote.map(tile => loadAllPlaylistTracks(tile.source as PlaylistTrackSource, String(tile.favorite?.id ?? ""))),
-    );
-    return results.flatMap(result => (result.status === "fulfilled" ? result.value : []));
-  }, []);
+  const sections = useMemo(
+    () =>
+      buildLibrarySections({
+        createdFavorites,
+        collectedFavorites,
+        seasonSeries,
+        hiddenKeys: hiddenLibraryKeys ?? [],
+      }),
+    [collectedFavorites, createdFavorites, hiddenLibraryKeys, seasonSeries],
+  );
 
-  const playTiles = useCallback(
-    async (tiles: LibraryTile[], shuffle: boolean) => {
-      setBulkPending(true);
-      try {
-        const tracks = await loadTilesTracks(tiles);
-        if (!tracks.length) return;
-        const items = shuffle ? [...tracks].sort(() => Math.random() - 0.5) : tracks;
-        await executePlaylistBulkAction("play-all", items);
-      } finally {
-        setBulkPending(false);
-      }
+  const hiddenCount =
+    createdFavorites.length + collectedFavorites.length + seasonSeries.length - countLibraryItems(sections);
+
+  // 选中项：URL 优先（可深链 / 可分享），其次上次打开，最后第一个非空分组的第一项。
+  const selectionParam = searchParams.get("folder");
+  const selection = useMemo(() => {
+    if (selectionParam) {
+      const [source, id] = selectionParam.split(":");
+      const hit = sections
+        .flatMap(section => section.items.map(item => ({ section: section.key, item })))
+        .find(entry => favoriteTileKey(entry.item) === `${source}:${id}`);
+      if (hit) return hit;
+    }
+    return pickDefaultSelection(sections, readLastSelection());
+  }, [sections, selectionParam]);
+
+  const select = useCallback(
+    (item: FavoriteItem, section: LibrarySectionKey) => {
+      const key = favoriteTileKey(item);
+      writeLastSelection(key);
+      const next = new URLSearchParams(searchParams);
+      next.set("folder", key);
+      next.set("tab", section === "created" ? "created" : "followed");
+      setSearchParams(next, { replace: true });
     },
-    [loadTilesTracks],
+    [searchParams, setSearchParams],
   );
 
   if (!user?.isLogin) {
@@ -174,74 +224,24 @@ const Library = () => {
     );
   }
 
-  if (loading && !createdFavorites.length && !collectedFavorites.length && !seasonSeries.length) {
-    return (
-      <div className="stage-page">
-        <StagePageHead title="我的音乐" />
-        <StageSkeleton kind="tiles" />
-      </div>
-    );
-  }
-
-  const visibleCreated = filterVisibleFavorites(createdFavorites, hiddenLibraryKeys ?? []);
-  const visibleCollected = filterVisibleFavorites(collectedFavorites, hiddenLibraryKeys ?? []);
-  const visibleSeasons = filterVisibleFavorites(seasonSeries, hiddenLibraryKeys ?? []);
-  const groups = buildLibraryTileGroups(visibleCreated, visibleCollected, visibleSeasons, []);
-  const created = groups.created;
-  const followed = groups.followed;
-  const hiddenCount =
-    createdFavorites.length + collectedFavorites.length + seasonSeries.length - (created.length + followed.length);
-  const visibleTiles = tab === "created" ? created : followed;
-  const otherTab = tab === "created" ? "followed" : "created";
-
-  const head = (
-    <StagePageHead
-      title="我的音乐"
-      sub={`${created.length + followed.length} 个播放列表 · 本地音乐与下载在左轨单独进入`}
-      actions={
-        <>
-          <StageButton
-            variant="lamp"
-            icon="play"
-            disabled={bulkPending || !visibleTiles.length}
-            onClick={() => void playTiles(visibleTiles, false)}
-          >
-            全部播放
-          </StageButton>
-          <StageButton
-            icon="shuffle"
-            disabled={bulkPending || !visibleTiles.length}
-            onClick={() => void playTiles(visibleTiles, true)}
-          >
-            随机播放
-          </StageButton>
-          <span className="sp" />
-          <StageButton size="sm" variant="ghost" icon="refresh" onClick={() => void refresh()}>
-            刷新数据
-          </StageButton>
-        </>
-      }
-    />
-  );
-
-  const tabs = (
-    <StageTabs
-      items={[
-        { key: "created", label: "我创建的", count: created.length },
-        { key: "followed", label: "我追的", count: followed.length },
-      ]}
-      active={tab}
-      onChange={key => navigate(`/library?tab=${key}`)}
-      label="我的音乐分类"
-    />
-  );
+  const totalItems = countLibraryItems(sections);
 
   return (
-    <div className="stage-page">
-      {head}
-      {tabs}
-      {loading && !visibleTiles.length ? (
-        <StageSkeleton kind="tiles" />
+    <div className="stage-page lib-page">
+      <StagePageHead
+        title="我的音乐"
+        sub={
+          <>
+            {totalItems} 个播放列表 · 本地音乐与下载在左轨单独进入 ·{" "}
+            <button type="button" className="link" disabled={loading} onClick={() => void refresh()}>
+              {loading ? "刷新中…" : "刷新数据"}
+            </button>
+          </>
+        }
+      />
+
+      {loading && !totalItems ? (
+        <StageSkeleton rows={6} />
       ) : loadError ? (
         <StageState
           kind="error"
@@ -258,44 +258,49 @@ const Library = () => {
             </>
           }
         />
-      ) : !visibleTiles.length ? (
+      ) : !totalItems ? (
         <StageState
           kind="empty"
           icon="library"
-          title={tab === "created" ? "还没有创建播放列表" : "还没有追别人的播放列表"}
-          desc={
-            tab === "created"
-              ? "在 B 站收藏曲目时会自动进入默认收藏夹。也可以在播放列表详情里新建。"
-              : "在别人的收藏夹或合集页点「收藏」，它就会出现在这里。"
-          }
+          title="还没有播放列表"
+          desc="在 B 站创建收藏夹，或在「设置 → 常规 → 我的音乐显示」里恢复被隐藏的条目。"
           actions={
-            <>
-              <StageButton variant="lamp" onClick={() => navigate(`/library?tab=${otherTab}`)}>
-                去看「{otherTab === "created" ? "我创建的" : "我追的"}」
-              </StageButton>
-              <StageButton onClick={() => navigate("/")}>去发现音乐</StageButton>
-            </>
+            <StageButton variant="lamp" onClick={() => navigate("/")}>
+              去发现音乐
+            </StageButton>
           }
         />
       ) : (
-        <>
-          <div className="tiles">
-            {visibleTiles.map(tile => (
-              <LibraryTileCard
-                key={tile.key}
-                tile={tile}
-                pending={bulkPending}
-                onOpen={() => navigate(tile.href)}
-                onPlay={() => void playTiles([tile], false)}
+        <div className="lib-body">
+          <aside className="lib-rail" aria-label="播放列表">
+            {sections.map(section => (
+              <RailSection
+                key={section.key}
+                section={section}
+                activeKey={selection ? favoriteTileKey(selection.item) : undefined}
+                collapsed={section.collapsible && (collapsed[section.key] ?? true)}
+                onToggle={() => setCollapsed(state => ({ ...state, [section.key]: !(state[section.key] ?? true) }))}
+                onSelect={select}
               />
             ))}
-          </div>
-          {hiddenCount > 0 && (
-            <p className="sec-count" style={{ marginTop: 20 }}>
-              已隐藏 {hiddenCount} 个播放列表 · 在「设置 → 常规 → 我的音乐显示」中恢复
-            </p>
-          )}
-        </>
+            {hiddenCount > 0 && (
+              <p className="lib-hidden-note">已隐藏 {hiddenCount} 个播放列表，在「设置 → 常规 → 我的音乐显示」中恢复</p>
+            )}
+          </aside>
+
+          <section className="lib-pane">
+            {selection ? (
+              <LibraryPane key={favoriteTileKey(selection.item)} item={selection.item} />
+            ) : (
+              <StageState
+                kind="empty"
+                icon="inbox"
+                title="选一个播放列表"
+                desc="左栏里选一个收藏夹，内容会直接显示在这里。"
+              />
+            )}
+          </section>
+        </div>
       )}
     </div>
   );

@@ -25,33 +25,47 @@ vi.mock("@/store/favorite", () => {
     updateCreatedFavorites: vi.fn(async () => undefined),
     updateCollectedFavorites: vi.fn(async () => undefined),
     updateSeasonSeries: vi.fn(async () => undefined),
+    modifyCreatedFavorite: vi.fn(),
   };
-  return { useFavoritesStore: (selector: (value: unknown) => unknown) => selector(state) };
+  const useFavoritesStore = (selector: (value: unknown) => unknown) => selector(state);
+  useFavoritesStore.getState = () => state;
+  return { useFavoritesStore };
 });
 
 vi.mock("@/store/settings", () => ({
   useSettings: (selector: (state: unknown) => unknown) => selector({ hiddenLibraryKeys: [] }),
 }));
 
-vi.mock("@/features/playlist/load-tracks", () => ({ loadAllPlaylistTracks: vi.fn(async () => []) }));
+vi.mock("@/service/fav-folder-info", () => ({
+  getFavFolderInfo: vi.fn(async () => ({
+    code: 0,
+    data: { id: 1, title: "我创建的收藏夹", cover: "a.jpg", media_count: 12, type: 11 },
+  })),
+}));
+
+vi.mock("@/service/fav-resource", () => ({
+  getFavResourceList: vi.fn(async () => ({ code: 0, data: { info: { id: 1 }, medias: [], has_more: false } })),
+}));
+
 vi.mock("@/features/playlist/bulk-actions", () => ({ executePlaylistBulkAction: vi.fn(async () => undefined) }));
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const mounted: Array<{ root: ReturnType<typeof createRoot>; container: HTMLDivElement }> = [];
 
-const render = async () => {
+const render = async (entry = "/library") => {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   mounted.push({ root, container });
   await act(async () =>
     root.render(
-      <MemoryRouter initialEntries={["/library"]}>
+      <MemoryRouter initialEntries={[entry]}>
         <Library />
       </MemoryRouter>,
     ),
   );
+  await act(async () => undefined);
   return container;
 };
 
@@ -63,14 +77,27 @@ afterEach(async () => {
 });
 
 describe("我的音乐舞台页", () => {
-  test("页头、分类页签与播放列表瓦片", async () => {
+  test("左栏列出播放列表，右栏直接显示所选列表内容", async () => {
     const container = await render();
 
     expect(container.querySelector(".page-title")?.textContent).toBe("我的音乐");
-    expect(container.querySelectorAll(".tab")).toHaveLength(2);
-    expect(container.querySelectorAll(".tile")).toHaveLength(2);
+    expect(container.querySelector(".lib-rail")).not.toBeNull();
+    expect(container.querySelector(".lib-pane")).not.toBeNull();
+
+    // 收藏夹平铺；合集默认折叠（只留分组头）
+    expect(container.querySelectorAll('[data-section="created"] .lib-item')).toHaveLength(1);
+    expect(container.querySelector('[data-section="season"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-section="season"] .lib-item')).toHaveLength(0);
+
     expect(container.textContent).toContain("我创建的收藏夹");
-    expect(container.textContent).toContain("收藏夹");
     expect(container.textContent).toContain("合集");
+    // 空分组不渲染（这里没有「我追的」条目）
+    expect(container.textContent).not.toContain("我追的");
+  });
+
+  test("深链 ?folder= 选中指定播放列表", async () => {
+    const container = await render("/library?folder=favorite-folder:1");
+
+    expect(container.querySelector(".lib-item.is-active")?.getAttribute("data-key")).toBe("favorite-folder:1");
   });
 });

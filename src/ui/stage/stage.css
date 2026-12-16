@@ -500,6 +500,18 @@
   background: var(--ink-2);
 }
 
+/* 没有自定义列的行：序号 / 封面 / 主体 / 操作 / 时长 = 5 个格子，
+   模板必须跟着少一列，否则末尾多出的 52px 空轨道会把标题挤成省略号。 */
+.lili-theme-stage .row.no-cols,
+.lili-theme-stage .row-head.no-cols {
+  grid-template-columns: 36px 40px minmax(0, 1fr) auto 52px;
+}
+
+.lili-theme-stage .rows.compact .row.no-cols,
+.lili-theme-stage .rows.compact .row-head.no-cols {
+  grid-template-columns: 36px minmax(0, 1fr) auto 52px;
+}
+
 .lili-theme-stage .row-lead {
   position: relative;
   display: grid;
@@ -549,6 +561,8 @@
 }
 
 .lili-theme-stage .row-title .t {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -585,14 +599,15 @@
 }
 
 .lili-theme-stage .row-actions .ib {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
 
 .lili-theme-stage .row-dur {
   color: var(--paper-3);
   font-size: 12px;
   text-align: right;
+  white-space: nowrap;
 }
 
 .lili-theme-stage .row .rank {

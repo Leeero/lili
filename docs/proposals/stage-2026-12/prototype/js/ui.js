@@ -116,7 +116,7 @@
     const playBtn = bad
       ? ""
       : `<button class="row-play" data-act="play" data-id="${t.id}" aria-label="${cur && playing ? "暂停" : "播放"} ${L.esc(t.t)}">${ic(cur && playing ? "pause" : "play")}</button>`;
-    return `<div class="row ${cur ? "is-current" : ""} ${bad ? "is-invalid" : ""}" data-id="${t.id}" data-preview="${t.id}" tabindex="0">
+    return `<div class="row ${cols ? "" : "no-cols "}${cur ? "is-current" : ""} ${bad ? "is-invalid" : ""}" data-id="${t.id}" data-preview="${t.id}" tabindex="0">
       <div class="row-lead">${lead}${playBtn}</div>
       ${o.cover === false ? "" : L.cover(t, "row-cover")}
       <div class="row-main">
@@ -138,7 +138,7 @@
     const cols = h.length > 2 ? h.slice(2, -1) : [];
     const dur = h.length > 2 ? h[h.length - 1] : "时长";
     const head = o.head
-      ? `<div class="row-head"><span>${lead}</span>${o.cover === false ? "" : "<span></span>"}<span>${main}</span>${cols.map(x => `<span>${x}</span>`).join("")}<span></span><span>${dur}</span></div>`
+      ? `<div class="row-head ${cols.length ? "" : "no-cols"}"><span>${lead}</span>${o.cover === false ? "" : "<span></span>"}<span>${main}</span>${cols.map(x => `<span>${x}</span>`).join("")}<span></span><span>${dur}</span></div>`
       : "";
     // cols 可以是数组（每行相同），也可以是 (曲目, 序号) => 数组（每行不同）
     const rowCols = typeof o.cols === "function" ? o.cols : () => o.cols;

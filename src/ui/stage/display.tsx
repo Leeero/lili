@@ -92,7 +92,12 @@ export const StageRow = ({
 
   return (
     <div
-      className={classNames("row", isCurrent && "is-current", isInvalid && "is-invalid")}
+      className={classNames(
+        "row",
+        columns.length === 0 && "no-cols",
+        isCurrent && "is-current",
+        isInvalid && "is-invalid",
+      )}
       data-id={track.id}
       style={columnsStyle}
       onDoubleClick={onDoubleClick ? () => onDoubleClick(track) : undefined}
@@ -204,7 +209,7 @@ export const StageRows = ({
   <div className={classNames("rows", compact && "compact")}>
     {head && head.length > 1 && (
       <div
-        className="row-head"
+        className={classNames("row-head", !rowProps?.columns?.length && "no-cols")}
         aria-hidden="true"
         style={rowProps?.columns?.length ? { gridTemplateColumns: rowGrid(showCover, rowProps.columns) } : undefined}
       >
