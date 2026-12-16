@@ -4,8 +4,6 @@ import type { SwitchProps } from "@heroui/react";
 
 import { twMerge } from "tailwind-merge";
 
-import { useStageMenu } from "@/layout/stage/use-stage-menu";
-import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
 import { StageSegmented, StageSelect, StageSwitch } from "@/ui/stage/primitives";
 
 interface SettingsSectionProps {
@@ -89,28 +87,18 @@ export const SettingsSelect = ({
   options: readonly { value: string; label: string }[];
   onChange: (value: string) => void;
 }) => {
-  const { menu, open, close } = useStageMenu();
   const current = options.find(option => option.value === value)?.label ?? options[0]?.label ?? "请选择";
-  const items: StageMenuEntry[] = options.map(option => ({
-    key: option.value,
-    label: option.label,
-    checked: option.value === value,
-    onSelect: () => {
-      onChange(option.value);
-      close();
-    },
-  }));
-
   return (
-    <>
-      <StageSelect label={current} onClick={event => open("select", event)} />
-      {menu?.kind === "select" && (
-        <StageMenu
-          items={items}
-          label={label}
-          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
-        />
-      )}
-    </>
+    <StageSelect
+      label={current}
+      menuLabel={label}
+      ariaLabel={label}
+      items={options.map(option => ({
+        key: option.value,
+        label: option.label,
+        checked: option.value === value,
+      }))}
+      onSelect={onChange}
+    />
   );
 };

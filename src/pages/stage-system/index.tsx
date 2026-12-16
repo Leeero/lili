@@ -260,7 +260,7 @@ const StageSystemPage = () => {
           </div>
         </GalleryBlock>
 
-        <GalleryBlock title="瓦片" note="封面 1:1；悬停压暗封面并浮出播放键">
+        <GalleryBlock title="瓦片" note="封面 16:9 跟随源图（v1.3）；悬停压暗封面并浮出播放键">
           <StageTiles tracks={TRACKS.slice(0, 4)} currentId={currentId} playing={playing} onPlay={play} />
         </GalleryBlock>
 

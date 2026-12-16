@@ -15,7 +15,7 @@
 | 决策 | 内容 | 来源 |
 | --- | --- | --- |
 | 当前视觉真值 =「场灯」 | 真值源 `docs/proposals/stage-2026-12/prototype/` 与同目录 README；4188、C+ 均为历史资料 | [`docs/proposals/stage-2026-12/README.md`](./../proposals/stage-2026-12/README.md) |
-| 封面比例 | 16:9 源图居中裁切 1:1 | [`SPEC-CHANGELOG.md`](./../proposals/stage-2026-12/SPEC-CHANGELOG.md) 已决事项 1 |
+| 封面比例 | 网格瓦片跟随源图 16:9 不裁切；舞台 232 封面与列表行 40px 缩略图仍方形居中裁切（2026-12-16 修订，替代原「统一裁切 1:1」） | [`SPEC-CHANGELOG.md`](./../proposals/stage-2026-12/SPEC-CHANGELOG.md) v1.3（已决事项 1 已修订） |
 | 宋体跨平台 | 按平台回退，不内置字体；验收以 macOS 为准 | 同上 2 |
 | 最小窗口 | 保持 1200×800；窄窗灯带仅防御性规则 | 同上 3 |
 | 抗锯齿例外 | 壳层带 `|Δ|>2` 超阈 ≤12% 判 PASS；内容区不套用 | [`S8-ACCEPTANCE.md`](./../proposals/stage-2026-12/S8-ACCEPTANCE.md) §3.1 |

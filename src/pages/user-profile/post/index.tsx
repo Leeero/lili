@@ -6,17 +6,14 @@ import { addToast } from "@heroui/react";
 import { adaptCreatorPostToTrack } from "@/adapters/track/creator";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
 import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
-import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { getSpaceWbiArcSearch, type SpaceArcVListItem } from "@/service/space-wbi-arc-search";
 import { useSettings } from "@/store/settings";
 import { StageSkeleton, StageState } from "@/ui/stage/display";
-import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
 import { StageButton, StageField, StageSelect } from "@/ui/stage/primitives";
 
 const VideoPost = () => {
   const { id } = useParams();
   const displayMode = useSettings(state => state.displayMode);
-  const { menu, open, close } = useStageMenu();
   const [inputValue, setInputValue] = useState("");
 
   const [keyword, setKeyword] = useState("");
@@ -161,11 +158,11 @@ const VideoPost = () => {
     }
   }, [id, keyword, order]);
 
-  const sortItems: StageMenuEntry[] = [
-    { key: "pubdate", label: "最新发布", checked: order === "pubdate", onSelect: () => (setOrder("pubdate"), close()) },
-    { key: "click", label: "最多播放", checked: order === "click", onSelect: () => (setOrder("click"), close()) },
-    { key: "stow", label: "最多收藏", checked: order === "stow", onSelect: () => (setOrder("stow"), close()) },
-  ];
+  const sortOptions = [
+    { key: "pubdate", label: "最新发布" },
+    { key: "click", label: "最多播放" },
+    { key: "stow", label: "最多收藏" },
+  ] as const;
 
   return (
     <div>
@@ -192,8 +189,11 @@ const VideoPost = () => {
           }}
         />
         <StageSelect
-          onClick={event => open("sort", event)}
           label={order === "pubdate" ? "最新发布" : order === "click" ? "最多播放" : "最多收藏"}
+          menuLabel="排序"
+          ariaLabel="排序方式"
+          items={sortOptions.map(option => ({ ...option, checked: option.key === order }))}
+          onSelect={key => setOrder(key)}
         />
       </div>
       {initialLoading ? (
@@ -216,13 +216,6 @@ const VideoPost = () => {
             </div>
           )}
         </>
-      )}
-      {menu?.kind === "sort" && (
-        <StageMenu
-          items={sortItems}
-          label="排序"
-          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
-        />
       )}
     </div>
   );

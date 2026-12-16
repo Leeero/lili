@@ -5,12 +5,10 @@ import { addToast } from "@heroui/react";
 import { useRequest } from "ahooks";
 
 import { useGeetest } from "@/common/hooks/use-geetest";
-import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { getGenericCountryList } from "@/service/generic-country-list";
 import { getPassportLoginDefaultCountry } from "@/service/passport-login-web-country";
 import { getPassportLoginWebLoginSms } from "@/service/passport-login-web-login-sms";
 import { passportLoginWebSmsSend } from "@/service/passport-login-web-sms-send";
-import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
 import { StageButton, StageField, StageSelect } from "@/ui/stage/primitives";
 
 interface CodeLoginForm {
@@ -72,7 +70,6 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
   const [captchaKey, setCaptchaKey] = useState<string>("");
   const [countdown, setCountdown] = useState<number>(0);
   const [sending, setSending] = useState(false);
-  const { menu, open, close } = useStageMenu();
 
   // 倒计时逻辑保持不变
   useEffect(() => {
@@ -162,22 +159,20 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
   };
 
   const activeCountry = countryList?.find(item => item.id === Number(countryId));
-  const countryItems: StageMenuEntry[] = (countryList ?? []).map(country => ({
-    key: String(country.id),
-    label: `${country.cname}(+${country.country_id})`,
-    checked: String(country.id) === countryId,
-    onSelect: () => {
-      setCountryId(String(country.id));
-      close();
-    },
-  }));
 
   return (
     <form className="login-form" onSubmit={handleSubmit(onSubmitCodeLogin)}>
       <div className="login-field-row">
         <StageSelect
           label={activeCountry ? `+${activeCountry.country_id}` : "区号"}
-          onClick={event => open("country", event)}
+          ariaLabel="国家/地区区号"
+          menuLabel="选择国家/地区"
+          items={(countryList ?? []).map(country => ({
+            key: String(country.id),
+            label: `${country.cname}(+${country.country_id})`,
+            checked: String(country.id) === countryId,
+          }))}
+          onSelect={key => setCountryId(key)}
         />
         <Controller
           control={control}
@@ -241,18 +236,6 @@ const CodeLogin = ({ onClose, updateUserData }: Props) => {
       <StageButton variant="lamp" block disabled={isSubmitting} type="submit">
         {isSubmitting ? "登录中…" : "登录"}
       </StageButton>
-
-      {menu?.kind === "country" && (
-        <StageMenu
-          items={countryItems}
-          label="选择国家/地区"
-          style={{
-            position: "fixed",
-            left: Math.max(8, Math.min(menu.x, window.innerWidth - 240)),
-            top: Math.max(8, menu.y - 40),
-          }}
-        />
-      )}
     </form>
   );
 };

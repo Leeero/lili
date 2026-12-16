@@ -9,7 +9,6 @@ import { adaptSearchVideoToTrack } from "@/adapters/track/search";
 import { formatUrlProtocol } from "@/common/utils/url";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
 import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
-import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { postRelationModify, UserRelationAction } from "@/service/relation-modify";
 import { getRelationRelations } from "@/service/relation-relations";
 import {
@@ -24,7 +23,6 @@ import { StageAvatar } from "@/ui/stage/cover";
 import { StageGuestBar, StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
-import { StageMenu, type StageMenuEntry } from "@/ui/stage/overlay";
 import { StageButton, StageChip, StageSegmented, StageTag, StageTabs } from "@/ui/stage/primitives";
 
 import type { SortOrder } from "./search-sort";
@@ -109,7 +107,6 @@ const SearchPage = () => {
   const [error, setError] = useState(false);
   const [followed, setFollowed] = useState<Record<number, boolean>>({});
   const seq = useRef(0);
-  const { menu, open, close } = useStageMenu();
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params);
@@ -235,16 +232,6 @@ const SearchPage = () => {
     }
   };
 
-  const sortItems: StageMenuEntry[] = SORT_OPTIONS.map(option => ({
-    key: option.value,
-    label: option.label,
-    checked: option.value === order,
-    onSelect: () => {
-      setParam("order", option.value === "totalrank" ? null : option.value);
-      close();
-    },
-  }));
-
   const localSearch = () => navigate(`/local-music?key=${encodeURIComponent(keyword)}`);
 
   if (!keyword) {
@@ -298,8 +285,15 @@ const SearchPage = () => {
   const tools = (
     <div className="page-tools">
       <StageSelect
-        onClick={event => open("sort", event)}
         label={SORT_OPTIONS.find(option => option.value === order)?.label ?? "综合排序"}
+        menuLabel="排序"
+        ariaLabel="排序方式"
+        items={SORT_OPTIONS.map(option => ({
+          key: option.value,
+          label: option.label,
+          checked: option.value === order,
+        }))}
+        onSelect={key => setParam("order", key === "totalrank" ? null : key)}
       />
       <StageChip label="仅音乐分区" active={musicOnly} onClick={() => setParam("music", null)} />
       <StageChip label="全部分区" active={!musicOnly} onClick={() => setParam("music", "0")} />
@@ -429,14 +423,6 @@ const SearchPage = () => {
             {videoBlock(videos, true)}
           </section>
         </>
-      )}
-
-      {menu?.kind === "sort" && (
-        <StageMenu
-          items={sortItems}
-          label="排序"
-          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
-        />
       )}
     </div>
   );

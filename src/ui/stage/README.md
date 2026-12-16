@@ -25,8 +25,9 @@ src/pages/stage-system/  DEV 组件展厅（/#/stage-system），只用于逐件
 | `StageTabs` / `StageSegmented` / `StageChip` | `role=tablist/tab` + `aria-selected`；分段与药丸用 `aria-pressed` |
 | `StageSwitch` | `role=switch` + `aria-checked` |
 | `StageRows` / `StageRow` | 行高 56 / 紧凑 44；当前行灯黄标题与灯柱；失效行无播放键；本地文件不出现收藏/下载 |
-| `StageCover` | 真实封面居中裁切；缺失时按 `hue/seed` 生成确定性封套；`noCover` 显示「无封面」 |
-| `StageMenu` | `role=menu/menuitem`；分隔线 `role=separator`；危险项与禁用项保留语义 |
+| `StageCover` | 真实封面：方形画幅（舞台 / 行）居中裁切，`.tile` 内跟随源图 16:9 不裁切（v1.3）；缺失时按 `hue/seed` 生成确定性封套；`noCover` 显示「无封面」 |
+| `StageSelect` | 传 `items` / `onSelect` 时自带下拉：贴控件下方、左对齐、与控件同宽（不小于 196），贴底翻到上方，滚动跟随；`aria-haspopup=menu` + `aria-expanded`；Esc / 点外部关闭并归还焦点 |
+| `StageMenu` | `role=menu/menuitem`；分隔线 `role=separator`；危险项与禁用项保留语义；传 `anchorElement` 时自贴锚点并支持方向键 / Home / End / Esc |
 | `StageModal` | `role=dialog` + `aria-modal` + `aria-labelledby`；Esc 与遮罩关闭 |
 | `StageState` | 空 / 错误 / 未登录；错误态 `role=alert`，其余 `role=status` |
 | `StageSkeleton` | `aria-busy`，行 / 瓦片 / 头图三种同形骨架，不用转圈 |

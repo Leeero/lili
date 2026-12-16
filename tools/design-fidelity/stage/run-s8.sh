@@ -28,4 +28,4 @@ run "键盘与焦点 probe:a11y" "$HERE/a11y-keyboard.mjs" --url "$BASE"
 run "运行时对比度 probe:contrast" "$HERE/a11y-contrast.mjs" --url "$BASE"
 
 echo
-echo "✔ S8 实现侧门禁通过（$BASE）"
+echo "✔ S8 实现侧门禁通过（${BASE}）"

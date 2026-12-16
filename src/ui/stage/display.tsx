@@ -244,7 +244,14 @@ interface StageTileProps {
 export const StageTile = ({ track, sub, current = false, playing = false, onPlay = NOOP }: StageTileProps) => (
   <div className={classNames("tile", current && "is-current")} data-preview={track.id}>
     <div className="tile-cover">
-      <StageCover alt={track.title} hue={track.hue} hue2={track.hue2} seed={track.seed} noCover={track.noCover} />
+      <StageCover
+        src={track.cover}
+        alt={track.title}
+        hue={track.hue}
+        hue2={track.hue2}
+        seed={track.seed}
+        noCover={track.noCover}
+      />
       <button
         type="button"
         className="tile-play"
@@ -357,7 +364,7 @@ export const StageSkeleton = ({ kind = "rows", rows = 8 }: StageSkeletonProps) =
       <div className="tiles" aria-busy="true" aria-label="加载中">
         {Array.from({ length: 8 }, (_, index) => (
           <div className="tile" key={index}>
-            <div className="sk" style={{ aspectRatio: "1", borderRadius: "var(--r-frame)" }} />
+            <div className="sk" style={{ aspectRatio: "16 / 9", borderRadius: "var(--r-frame)" }} />
             <div className="sk" style={{ height: 12, width: "70%", marginTop: 10 }} />
             <div className="sk" style={{ height: 10, width: "40%", marginTop: 8 }} />
           </div>

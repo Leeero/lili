@@ -14,6 +14,8 @@
   - 交互回归 42 项、键盘焦点 193 个停靠点、运行时对比度 250 处；
   - 夹具态内容比对 66 场景 / 128 张（含登录失效与 track 空态），遮蔽占位封面后比对；
   - 全量 vitest **54 文件 / 232 条**、生产构建、`verify:s8` 通过。
+- **v1.3 修订（2026-12-16，未提交）**：网格瓦片封面改为跟随源图 16:9 不裁切（替代已决事项 1 的「统一裁切 1:1」），舞台封面与行缩略图仍方形；原型、参考图 212 张（两轮 `|Δ|≤2`、超阈 0%）、`run-s8.sh` 五项探针与三份 stage 测试均已复验。详见 [`SPEC-CHANGELOG.md`](../proposals/stage-2026-12/SPEC-CHANGELOG.md) v1.3。
+- **下拉菜单锚点修正（2026-12-16，未提交）**：`StageSelect` 自带下拉（左对齐、贴下方 6px、与控件同宽、贴底翻转、滚动跟随），取代各页手写的「贴右侧 + 上移 40px」定位；设置 / 字体 / 区号 / 排序全部统一。参考矩阵无下拉展开屏，无需重采；`run-s8.sh` 全绿。
 - 关键文档：[`S8-ACCEPTANCE.md`](../proposals/stage-2026-12/S8-ACCEPTANCE.md)、[`S8-SIGNOFF.md`](../proposals/stage-2026-12/S8-SIGNOFF.md)、[`S8-MANUAL-REGRESSION.md`](../proposals/stage-2026-12/S8-MANUAL-REGRESSION.md)、[`IMPLEMENTATION-PLAN.md`](../proposals/stage-2026-12/IMPLEMENTATION-PLAN.md)。
 
 ## 阻塞 / 待核实

@@ -1034,6 +1034,12 @@ body.hide-demo .frame {
   position: relative;
 }
 
+/* 瓦片封面跟随源图 16:9（v1.3）：B 站投稿与歌单封面都是横版，
+   塞进 1:1 框居中裁切会丢左右各约 22% 的画面。舞台封面与行缩略图仍为方形。 */
+.tile .cover {
+  aspect-ratio: 16 / 9;
+}
+
 .tile:hover .tile-cover .cover {
   filter: brightness(0.7);
 }

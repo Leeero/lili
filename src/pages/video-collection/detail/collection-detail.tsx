@@ -155,16 +155,6 @@ export const CollectionDetail = <TMedia, TInfo>({
       }));
   };
 
-  const sortItems: StageMenuEntry[] = config.orderOptions.map(option => ({
-    key: option.key,
-    label: option.label,
-    checked: option.key === order,
-    onSelect: () => {
-      handleOrderChange(option.key);
-      close();
-    },
-  }));
-
   const moreItems: StageMenuEntry[] = [
     ...(config.deletePlaylist && isCreatedBySelf
       ? [
@@ -338,8 +328,15 @@ export const CollectionDetail = <TMedia, TInfo>({
             </StageButton>
           )}
           <StageSelect
-            onClick={event => open("sort", event)}
             label={config.orderOptions.find(option => option.key === order)?.label ?? "排序"}
+            menuLabel="排序"
+            ariaLabel="排序方式"
+            items={config.orderOptions.map(option => ({
+              key: option.key,
+              label: option.label,
+              checked: option.key === order,
+            }))}
+            onSelect={key => handleOrderChange(key)}
           />
           <span className="sp" />
           <StageButton size="sm" icon="download" onClick={() => void onBatchDownload()}>
@@ -405,13 +402,6 @@ export const CollectionDetail = <TMedia, TInfo>({
         </>
       )}
 
-      {menu?.kind === "sort" && (
-        <StageMenu
-          items={sortItems}
-          label="排序"
-          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
-        />
-      )}
       {menu?.kind === "more" && moreItems.length > 0 && (
         <StageMenu
           items={moreItems}

@@ -1,8 +1,16 @@
-import type { ButtonHTMLAttributes, ComponentPropsWithRef, ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ComponentPropsWithRef,
+  type ReactNode,
+} from "react";
 
 import classNames from "classnames";
 
 import { StageIcon, type StageIconName } from "./icons";
+import { StageMenu } from "./overlay";
 
 /* ── 按钮 ─────────────────────────────────────────────── */
 export type StageButtonVariant = "default" | "lamp" | "ghost" | "danger";
@@ -180,18 +188,115 @@ export const StageSwitch = ({ label, checked, onChange, className }: StageSwitch
   />
 );
 
+export interface StageSelectItem {
+  key: string;
+  label: ReactNode;
+  checked?: boolean;
+  disabled?: boolean;
+}
+
 interface StageSelectProps {
   label: ReactNode;
   onClick?: ButtonHTMLAttributes<HTMLButtonElement>["onClick"];
   className?: string;
+  /**
+   * 传入选项后组件自己管下拉：贴控件下方、左对齐、与控件同宽，Esc / 点外部关闭。
+   * 不传时保持「纯按钮 + 调用方自己开菜单」的旧行为。
+   */
+  items?: readonly StageSelectItem[];
+  onSelect?: (key: string) => void;
+  /** 下拉头部的说明文字（如「代理类型」）。 */
+  menuLabel?: ReactNode;
+  ariaLabel?: string;
+  disabled?: boolean;
 }
 
-export const StageSelect = ({ label, onClick, className }: StageSelectProps) => (
-  <button type="button" className={classNames("select", className)} onClick={onClick}>
-    <span>{label}</span>
-    <StageIcon name="down" size={14} />
-  </button>
-);
+export const StageSelect = ({
+  label,
+  onClick,
+  className,
+  items,
+  onSelect,
+  menuLabel,
+  ariaLabel,
+  disabled,
+}: StageSelectProps) => {
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  const hasMenu = Boolean(items?.length);
+  const menuOpen = open && hasMenu;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest(".menu") || buttonRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [menuOpen]);
+
+  return (
+    <>
+      <button
+        ref={buttonRef}
+        type="button"
+        className={classNames("select", className)}
+        aria-haspopup={hasMenu ? "menu" : undefined}
+        aria-expanded={hasMenu ? menuOpen : undefined}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        onClick={event => {
+          onClick?.(event);
+          if (hasMenu) setOpen(value => !value);
+        }}
+        onKeyDown={event => {
+          if (!hasMenu || menuOpen) return;
+          if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+            event.preventDefault();
+            setOpen(true);
+          }
+        }}
+      >
+        <span>{label}</span>
+        <StageIcon name="down" size={14} />
+      </button>
+      {menuOpen && (
+        <StageMenu
+          items={(items ?? []).map(item => ({
+            key: item.key,
+            label: item.label,
+            checked: item.checked,
+            disabled: item.disabled,
+            onSelect: () => {
+              setOpen(false);
+              buttonRef.current?.focus({ preventScroll: true });
+              onSelect?.(item.key);
+            },
+          }))}
+          label={menuLabel}
+          anchorElement={buttonRef.current}
+          focusOnOpen
+          onRequestClose={() => {
+            setOpen(false);
+            buttonRef.current?.focus({ preventScroll: true });
+          }}
+        />
+      )}
+    </>
+  );
+};
 
 export const StageField = ({ className, ...props }: ComponentPropsWithRef<"input">) => (
   <input {...props} className={classNames("field", className)} />
