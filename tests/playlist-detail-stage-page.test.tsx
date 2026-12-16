@@ -58,7 +58,7 @@ globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const mounted: Array<{ root: ReturnType<typeof createRoot>; container: HTMLDivElement }> = [];
 
-const render = async () => {
+const render = async (detailConfig: CollectionDetailConfig<Track, { title: string }> = config) => {
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
@@ -66,7 +66,7 @@ const render = async () => {
   await act(async () =>
     root.render(
       <MemoryRouter initialEntries={["/collection/1?type=11"]}>
-        <CollectionDetail id="1" config={config} />
+        <CollectionDetail id="1" config={detailConfig} />
       </MemoryRouter>,
     ),
   );
@@ -91,5 +91,30 @@ describe("播放列表详情舞台页", () => {
     expect(container.textContent).toContain("2 首");
     expect(container.querySelectorAll(".row")).toHaveLength(2);
     expect(container.querySelector(".pl-desc")?.textContent).toContain("一些歌");
+  });
+
+  test("首屏列表失败：保留页头并显示错误块与重试", async () => {
+    let calls = 0;
+    const failing: CollectionDetailConfig<Track, { title: string }> = {
+      ...config,
+      listStrategy: {
+        kind: "client",
+        fetchAll: async () => {
+          calls += 1;
+          throw new Error("boom");
+        },
+      },
+    };
+
+    const container = await render(failing);
+    await vi.waitFor(() => expect(container.textContent).toContain("播放列表读取失败"));
+
+    expect(container.querySelector(".pl-title")?.textContent).toBe("我的收藏夹");
+    expect(container.textContent).not.toContain("这个播放列表是空的");
+
+    const retry = [...container.querySelectorAll("button")].find(button => button.textContent?.includes("重新加载"));
+    expect(retry).toBeTruthy();
+    await act(async () => retry?.click());
+    await vi.waitFor(() => expect(calls).toBeGreaterThanOrEqual(2));
   });
 });

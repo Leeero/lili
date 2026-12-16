@@ -58,6 +58,8 @@ export const CollectionDetail = <TMedia, TInfo>({
     filteredMedias,
     hasMore,
     listLoading,
+    listError,
+    retryList,
     handleOrderChange,
     handleKeywordSearch,
     handleLoadMore,
@@ -287,28 +289,41 @@ export const CollectionDetail = <TMedia, TInfo>({
         </div>
       </div>
 
-      <div className="inline-tools">
-        {keywordParam && (
-          <StageButton size="sm" variant="ghost" icon="close" onClick={() => handleKeywordSearch("")}>
-            筛选：{keywordParam}
+      {!(listError && !tracks.length) && (
+        <div className="inline-tools">
+          {keywordParam && (
+            <StageButton size="sm" variant="ghost" icon="close" onClick={() => handleKeywordSearch("")}>
+              筛选：{keywordParam}
+            </StageButton>
+          )}
+          <StageButton icon="filter" onClick={event => open("sort", event)}>
+            {config.orderOptions.find(option => option.key === order)?.label ?? "排序"}
           </StageButton>
-        )}
-        <StageButton icon="filter" onClick={event => open("sort", event)}>
-          {config.orderOptions.find(option => option.key === order)?.label ?? "排序"}
-        </StageButton>
-        <span className="sp" />
-        <StageButton size="sm" icon="download" onClick={() => void onBatchDownload()}>
-          批量下载
-        </StageButton>
-        <StageSegmented
-          items={VIEW_ITEMS}
-          active={view}
-          onChange={key => setView(key as StageTrackViewMode)}
-          label="显示样式"
-        />
-      </div>
+          <span className="sp" />
+          <StageButton size="sm" icon="download" onClick={() => void onBatchDownload()}>
+            批量下载
+          </StageButton>
+          <StageSegmented
+            items={VIEW_ITEMS}
+            active={view}
+            onChange={key => setView(key as StageTrackViewMode)}
+            label="显示样式"
+          />
+        </div>
+      )}
 
-      {listLoading && !tracks.length ? (
+      {listError && !tracks.length ? (
+        <StageState
+          kind="error"
+          title="播放列表读取失败"
+          desc="这个列表可能已被删除或设为私密。"
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={retryList}>
+              重新加载
+            </StageButton>
+          }
+        />
+      ) : listLoading && !tracks.length ? (
         <StageSkeleton rows={6} />
       ) : !tracks.length ? (
         <StageState
