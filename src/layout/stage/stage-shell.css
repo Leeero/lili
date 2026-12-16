@@ -887,6 +887,8 @@
 }
 
 .lili-theme-stage .stage[data-mode="dark"] .dark-cols {
+  position: relative;
+  z-index: 3;
   display: flex;
   grid-row: 2;
   grid-column: 3;
@@ -918,8 +920,11 @@
   width: min(100%, 760px);
 }
 
-.lili-theme-stage .stage[data-mode="dark"].video-on .panel-scroll,
-.lili-theme-stage .stage[data-mode="dark"].video-on .dark-cols {
+/* 画面独占时把侧栏收掉。这里必须带上 `.stage-panel` 抬高特异性：
+   否则 `.show-parts .panel-scroll[data-panel="parts"]` 的 6 级选择器会赢，
+   分P 面板会漏在独占画面外面（暗场视频 + 分P 页签时的错位）。 */
+.lili-theme-stage .stage[data-mode="dark"].video-on .stage-panel .panel-scroll,
+.lili-theme-stage .stage[data-mode="dark"].video-on .stage-panel .dark-cols {
   display: none;
 }
 

@@ -66,6 +66,12 @@
 
 ## 变更记录
 
+### 2026-12-16 · 暗场视频模式三处修正（实现，无设计变更）
+
+- 修正 1：画面独占（`.video-on`）时侧栏收不掉 —— `.show-parts .panel-scroll[data-panel="parts"]`（6 级选择器）压过 `.video-on .panel-scroll`（5 级），分P 面板会漏在独占画面外侧，表现为视频右侧露出「N 个分P / 搜索分集」半截内容。改法：独占规则加上 `.stage-panel` 提升到 6 级并置于 `.show-parts` 之后。
+- 修正 2：暗场右栏「队列 / 分P」切换点不动 —— 该行 `margin-top: -4px` 落在第 2 行，与 `.panel-scroll`（同格、同 `align-self: start`、DOM 更靠后）重叠 22px，点击被列表面板吞掉。改法：`.dark-cols` 加 `position: relative; z-index: 3`，只调层级不动位置（位置与参考图一致）。
+- 修正 3：视频画面底部居中叠着占位文案「视频画面 · 标题」，与画面自带字幕撞在一起。改法：仅在**没有真实画面**（无 `videoUrl`）时渲染该文案 —— 原型没有真实视频，所以参考图仍是原样，不算偏离。
+- 验证：夹具驱动实测 1280×800 —— 分P 页签 → 开视频：`.video-on` 下 `panel-scroll[data-panel="parts"]` 计算样式 `display: none`（修正前是 `block`）；点「分P」后 `aria-pressed=true`、`show-parts` 生效、面板 `display: block`；有 `videoUrl` 时 `.stage-video-note` 不渲染。`run-s8.sh` 五项探针全绿。
 ### 2026-12-16 · 列表行去掉尾部空轨道 + 我的音乐密度（原型同步修正）
 
 - 变更：`.row` / `.row-head` 在**没有自定义列**时用 5 列模板（新增 `no-cols` 修饰类），带自定义列（榜单的播放量列）时仍是 6 列；`.row-title .t` 显式 `flex: 1 1 auto; min-width: 0`；行内悬停操作按钮 28 → 24px；`.row-dur` 加 `white-space: nowrap`。原型 `ui.js` / `app.css` 同步（`L.row` 与 `L.rows` 输出 `no-cols`）。
