@@ -157,8 +157,17 @@ const Library = () => {
     [collectedFavorites, createdFavorites, hiddenLibraryKeys, seasonSeries],
   );
 
-  const hiddenCount =
-    createdFavorites.length + collectedFavorites.length + seasonSeries.length - countLibraryItems(sections);
+  /**
+   * 被隐藏的条目数。
+   *
+   * 三个来源可能有同一条目（合集既在 `seasonSeries`，也可能被收进 `collectedFavorites`），
+   * 直接减长度会凭空多算，所以先按条目键去重，再和左栏可见键求差。
+   */
+  const hiddenCount = useMemo(() => {
+    const allKeys = new Set([...createdFavorites, ...collectedFavorites, ...seasonSeries].map(favoriteTileKey));
+    const visibleKeys = new Set(sections.flatMap(section => section.items.map(favoriteTileKey)));
+    return [...allKeys].filter(key => !visibleKeys.has(key)).length;
+  }, [collectedFavorites, createdFavorites, sections, seasonSeries]);
 
   // 选中项：URL 优先（可深链 / 可分享），其次上次打开，最后第一个非空分组的第一项。
   const selectionParam = searchParams.get("folder");
@@ -225,6 +234,8 @@ const Library = () => {
   }
 
   const totalItems = countLibraryItems(sections);
+  /** 「我的音乐显示」勾选列表所在页签，恢复被隐藏的播放列表只走这个入口。 */
+  const openHiddenSettings = () => navigate("/settings?tab=general");
 
   return (
     <div className="stage-page lib-page">
@@ -232,7 +243,7 @@ const Library = () => {
         title="我的音乐"
         sub={
           <>
-            {totalItems} 个播放列表 · 本地音乐与下载在左轨单独进入 ·{" "}
+            {totalItems} 个播放列表 ·{" "}
             <button type="button" className="link" disabled={loading} onClick={() => void refresh()}>
               {loading ? "刷新中…" : "刷新数据"}
             </button>
@@ -263,11 +274,18 @@ const Library = () => {
           kind="empty"
           icon="library"
           title="还没有播放列表"
-          desc="在 B 站创建收藏夹，或在「设置 → 常规 → 我的音乐显示」里恢复被隐藏的条目。"
+          desc="在 B 站创建收藏夹，这里会列出你创建的收藏夹、合集和系列。"
           actions={
-            <StageButton variant="lamp" onClick={() => navigate("/")}>
-              去发现音乐
-            </StageButton>
+            <>
+              <StageButton variant="lamp" onClick={() => navigate("/")}>
+                去发现音乐
+              </StageButton>
+              {hiddenCount > 0 && (
+                <StageButton icon="settings" onClick={openHiddenSettings}>
+                  恢复被隐藏的 {hiddenCount} 个播放列表
+                </StageButton>
+              )}
+            </>
           }
         />
       ) : (
@@ -284,7 +302,12 @@ const Library = () => {
               />
             ))}
             {hiddenCount > 0 && (
-              <p className="lib-hidden-note">已隐藏 {hiddenCount} 个播放列表，在「设置 → 常规 → 我的音乐显示」中恢复</p>
+              <p className="lib-hidden-note">
+                已隐藏 {hiddenCount} 个播放列表 ·{" "}
+                <button type="button" className="link" aria-label="恢复被隐藏的播放列表" onClick={openHiddenSettings}>
+                  恢复
+                </button>
+              </p>
             )}
           </aside>
 
@@ -292,12 +315,7 @@ const Library = () => {
             {selection ? (
               <LibraryPane key={favoriteTileKey(selection.item)} item={selection.item} />
             ) : (
-              <StageState
-                kind="empty"
-                icon="inbox"
-                title="选一个播放列表"
-                desc="左栏里选一个收藏夹，内容会直接显示在这里。"
-              />
+              <StageState kind="empty" icon="inbox" title="选一个播放列表" desc="在左栏选择一个播放列表" />
             )}
           </section>
         </div>

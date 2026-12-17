@@ -185,14 +185,7 @@ const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
       case "playback":
         return <SystemSettingsTab {...system} section="playback" />;
       case "download":
-        return (
-          <>
-            <SystemSettingsTab {...system} section="download" />
-            <p className="settings4188-empty-note mt-6">
-              本地音乐目录仍在「本地音乐」页面中管理，已有目录配置保持不变。
-            </p>
-          </>
-        );
+        return <SystemSettingsTab {...system} section="download" />;
       case "shortcut":
         return <ShortcutSettingsPage />;
       case "advanced":

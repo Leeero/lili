@@ -85,16 +85,11 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
         </div>
       </div>
       {itemCount === 0 ? (
-        <p className="sec-count">
-          {user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后同步 B 站收藏，即可在此选择展示内容。"}
-        </p>
+        <p className="sec-count">{user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后可在此选择展示内容。"}</p>
       ) : (
         <div className="settings4188-library-groups">
           {renderGroup("我创建的", groups.created, true)}
           {renderGroup("我追的", groups.followed, true)}
-          {groups.local.length > 0 && (
-            <p className="sec-count">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
-          )}
         </div>
       )}
     </SettingsSection>

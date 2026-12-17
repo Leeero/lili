@@ -13,7 +13,7 @@ import { getSpaceWbiAccRelation } from "@/service/space-wbi-acc-relation";
 import { openLoginModal } from "@/store/login-modal";
 import { useUser } from "@/store/user";
 import { StageAvatar } from "@/ui/stage/cover";
-import { StageGuestBar, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageButton, StageTabs, StageTag } from "@/ui/stage/primitives";
 import { hslChannels } from "@/ui/stage/tint";
@@ -162,17 +162,6 @@ const UserProfile = () => {
 
   return (
     <div className="stage-page profile-stage" ref={scrollRef}>
-      {!user?.isLogin && (
-        <StageGuestBar
-          action={
-            <StageButton size="sm" onClick={openLoginModal}>
-              登录
-            </StageButton>
-          }
-        >
-          未登录可以浏览和播放公开内容。关注、查看收藏需要登录。
-        </StageGuestBar>
-      )}
       <div className="cr-banner" style={heroStyle} aria-hidden="true" />
       <div className="cr-head">
         <StageAvatar name={userInfo.name} src={userInfo.face} hue={hue} size={88} />

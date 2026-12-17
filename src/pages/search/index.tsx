@@ -20,7 +20,7 @@ import { openLoginModal } from "@/store/login-modal";
 import { useSearchHistory } from "@/store/search-history";
 import { useUser } from "@/store/user";
 import { StageAvatar } from "@/ui/stage/cover";
-import { StageGuestBar, StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
 import { StageButton, StageChip, StageSegmented, StageTag, StageTabs } from "@/ui/stage/primitives";
@@ -241,7 +241,7 @@ const SearchPage = () => {
           kind="empty"
           icon="search"
           title="搜索音乐视频或创作者"
-          desc="输入歌名、创作者或一段旋律的关键词。也可以在顶栏搜索框里直接输入。"
+          desc="输入歌名、创作者或一段旋律的关键词。"
           actions={
             <StageButton
               variant="lamp"
@@ -260,7 +260,7 @@ const SearchPage = () => {
   const head = (
     <StagePageHead
       title={`「${keyword}」`}
-      sub={`找到 ${videoTotal ?? "—"} 个音乐视频、${userTotal ?? "—"} 位创作者 · 搜索范围是 B 站视频与用户，不是歌曲曲库`}
+      sub={`找到 ${videoTotal ?? "—"} 个音乐视频、${userTotal ?? "—"} 位创作者`}
       actions={
         <StageButton icon="disc" onClick={localSearch}>
           在本地音乐中搜索
@@ -336,7 +336,7 @@ const SearchPage = () => {
     <StageTrackList
       tracks={preview ? list.slice(0, 6) : list}
       view={view}
-      emptyText="没有找到音乐视频。换个关键词，或者扩大到全部分区再搜一次。"
+      emptyText="没有找到音乐视频，换个关键词试试。"
     />
   );
 
@@ -344,17 +344,6 @@ const SearchPage = () => {
     <div className="stage-page">
       {head}
       {tabs}
-      {!user?.isLogin && (
-        <StageGuestBar
-          action={
-            <StageButton size="sm" onClick={openLoginModal}>
-              登录
-            </StageButton>
-          }
-        >
-          未登录可以搜索和播放。关注创作者、收藏曲目需要先登录。
-        </StageGuestBar>
-      )}
       {loading ? (
         <StageSkeleton rows={8} />
       ) : error ? (

@@ -1045,6 +1045,15 @@
   line-height: 1.5;
 }
 
+/* 计数旁的「恢复」是行内动作：11px 灰字里只靠悬停变色太弱，加下划线点明可点。 */
+.lili-theme-stage .lib-hidden-note .link {
+  /* 11px 行高的点击区只有 17px，用负外边距撑到 ~25px 而不改变排版。 */
+  margin: -4px -2px;
+  padding: 4px 2px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .lili-theme-stage .lib-pane {
   min-width: 0;
 

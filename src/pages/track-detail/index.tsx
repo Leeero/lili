@@ -220,7 +220,7 @@ const TrackDetail = () => {
             </StageButton>
           }
         >
-          未登录可以播放和下载。收藏需要先登录。
+          未登录可以播放和下载，收藏需要先登录。
         </StageGuestBar>
       )}
 

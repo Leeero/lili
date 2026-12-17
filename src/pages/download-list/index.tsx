@@ -226,7 +226,7 @@ const DownloadList = () => {
           kind="empty"
           icon="download"
           title={filter === "all" ? "还没有下载任务" : `没有${filter === "audio" ? "音频" : "视频"}任务`}
-          desc="在任意曲目的菜单里选「下载音频」，或到播放列表里批量下载。"
+          desc="从曲目菜单选「下载音频」，或到播放列表批量下载。"
           actions={
             filter === "all" ? (
               <StageButton variant="lamp" onClick={() => navigate("/")}>

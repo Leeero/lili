@@ -73,8 +73,6 @@ const StageVideo = ({ item, isPlaying, rate }: { item?: PlayData; isPlaying: boo
   return (
     <div className="stage-video">
       {item?.videoUrl && <video ref={videoRef} src={item.videoUrl} aria-label="当前播放视频画面" muted playsInline />}
-      {/* 有真实画面时不再叠占位说明：它会和画面自带字幕撞在底部中央。 */}
-      {!item?.videoUrl && <div className="stage-video-note">视频画面 · {item?.pageTitle || item?.title}</div>}
     </div>
   );
 };

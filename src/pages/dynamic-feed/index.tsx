@@ -82,7 +82,7 @@ const DynamicFeedPage = () => {
             </div>
           ) : (
             <p className="sec-count" style={{ marginTop: 16, textAlign: "center" }}>
-              已显示全部动态
+              已全部载入
             </p>
           )}
         </>

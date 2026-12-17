@@ -439,7 +439,7 @@ const History = () => {
           )}
           {!hasMore && (
             <p className="sec-count" style={{ marginTop: 20, textAlign: "center" }}>
-              已显示全部 {list.length} 条
+              已全部载入
             </p>
           )}
         </>

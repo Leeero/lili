@@ -139,7 +139,7 @@ describe("library settings", () => {
 
     const container = await render(<Harness />);
 
-    expect(container.textContent).toContain("登录后同步 B 站收藏");
+    expect(container.textContent).toContain("登录后可在此选择展示内容");
     expect(container.querySelectorAll("input[type='checkbox']")).toHaveLength(0);
   });
 });

@@ -71,11 +71,7 @@ const SocialPage = () => {
     <div className="stage-page social-stage">
       <StagePageHead
         title={selectedTab === "updates" ? "最新动态" : "我的关注"}
-        sub={
-          selectedTab === "updates"
-            ? "关注的创作者最新发布的音乐视频"
-            : `${creatorCount ?? "—"} 位创作者 · 关注与分组来自 B 站`
-        }
+        sub={selectedTab === "updates" ? "关注的创作者最新发布的音乐视频" : `${creatorCount ?? "—"} 位创作者`}
       />
       <StageTabs
         items={SOCIAL_TABS.map(tab =>

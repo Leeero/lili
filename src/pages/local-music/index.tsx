@@ -196,7 +196,7 @@ const LocalMusicPage = () => {
     <div className="stage-page">
       <StagePageHead
         title="本地音乐"
-        sub={`${items.length} 个文件 · 来自 ${localDirs.length} 个目录 · 与在线曲目进入同一个播放队列`}
+        sub={`${items.length} 个文件 · 来自 ${localDirs.length} 个目录`}
         actions={
           <>
             <StageButton variant="lamp" icon="play" disabled={!entries.length} onClick={() => playAll(false)}>

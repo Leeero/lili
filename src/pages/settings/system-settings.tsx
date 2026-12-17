@@ -184,7 +184,7 @@ export const SystemSettingsTab = ({
           </SettingsSection>
 
           <SettingsSection title="自动暂停">
-            <SettingRow title="锁屏或休眠时暂停" description="人离开电脑时自动静音，回来不会突然出声">
+            <SettingRow title="锁屏或休眠时暂停" description="锁屏或休眠时自动暂停播放">
               <Controller
                 control={control}
                 name="autoPauseOnLock"

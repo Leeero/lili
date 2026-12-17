@@ -195,7 +195,7 @@ export const StageRail = () => {
         type="button"
         className="rail-btn"
         aria-pressed={moreActive}
-        title="更多：播放队列、关注与动态、B站历史"
+        title="更多"
         onClick={event => open("more", event)}
       >
         <StageIcon name="more" />

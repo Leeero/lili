@@ -15,11 +15,9 @@ import { StageTrackList } from "@/features/stage/track-list";
 import { getMusicComprehensiveWebRank } from "@/service/music-comprehensive-web-rank";
 import { getNewMusic } from "@/service/web-interface-new-music";
 import { getNewMusicBanner } from "@/service/web-interface-new-music-banner";
-import { openLoginModal } from "@/store/login-modal";
 import { usePlayList } from "@/store/play-list";
-import { useUser } from "@/store/user";
 import { StageCover } from "@/ui/stage/cover";
-import { StageGuestBar, StageSection, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageSection, StageSkeleton, StageState } from "@/ui/stage/display";
 import { StageButton, StageTag } from "@/ui/stage/primitives";
 import { hslChannels } from "@/ui/stage/tint";
 
@@ -27,7 +25,6 @@ const PAGE_SIZE = 12;
 
 const MusicRecommend = () => {
   const navigate = useNavigate();
-  const user = useUser(state => state.user);
   const [bannerTrack, setBannerTrack] = useState<Track | null>(null);
   const [newTracks, setNewTracks] = useState<Track[]>([]);
   const [rankTracks, setRankTracks] = useState<Track[]>([]);
@@ -100,7 +97,7 @@ const MusicRecommend = () => {
           kind="empty"
           icon="compass"
           title="今天还没有新内容"
-          desc="音乐中心暂时没有返回推荐曲目。去榜单或搜索看看。"
+          desc="暂时没有推荐曲目。"
           actions={
             <>
               <StageButton variant="lamp" onClick={() => navigate("/chart")}>
@@ -119,18 +116,6 @@ const MusicRecommend = () => {
 
   return (
     <div className="stage-page">
-      {!user?.isLogin && status === "ready" && (
-        <StageGuestBar
-          action={
-            <StageButton size="sm" onClick={openLoginModal}>
-              登录
-            </StageButton>
-          }
-        >
-          未登录也能浏览和播放。登录后可以收藏曲目、管理播放列表。
-        </StageGuestBar>
-      )}
-
       {content ?? (
         <>
           {hero && (

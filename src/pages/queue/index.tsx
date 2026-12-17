@@ -80,7 +80,7 @@ const QueuePage = () => {
   const head = (
     <StagePageHead
       title="播放队列"
-      sub={`共 ${queue.length} 首 · 在线曲目与本地文件在同一个队列里`}
+      sub={`共 ${queue.length} 首`}
       actions={
         <>
           <StageButton
@@ -155,7 +155,6 @@ const QueuePage = () => {
           kind="empty"
           icon="queue"
           title={`队列里没有${filter === "online" ? "音乐视频" : "本地文件"}`}
-          desc="切换到「全部」查看其它来源的曲目。"
           actions={
             <StageButton variant="lamp" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
               查看全部
@@ -249,9 +248,6 @@ const QueuePage = () => {
               );
             })}
           </div>
-          <p className="sec-count" style={{ marginTop: 14 }}>
-            用「下移一位」调整顺序 · 当前曲目用灯柱标出
-          </p>
         </>
       )}
 

@@ -20,6 +20,7 @@
 - **我的音乐改 master-detail（2026-12-16，未提交）**：一级页去掉卡片墙，左栏播放列表（合集/系列折叠）+ 右栏内联曲目，右栏复用详情页数据源配置与 `useCollectionDetail`；原型 library 屏尚未同步，像素比对暂不作数。
 - **下拉菜单锚点修正（2026-12-16，未提交）**：`StageSelect` 自带下拉（左对齐、贴下方 6px、与控件同宽、贴底翻转、滚动跟随），取代各页手写的「贴右侧 + 上移 40px」定位；设置 / 字体 / 区号 / 排序全部统一。参考矩阵无下拉展开屏，无需重采；`run-s8.sh` 全绿。
 - **浮层贴边（2026-12-17，未提交）**：暗场工具条贴窗口下沿，`position: fixed` 的「更多」/ 倍速 / 音量浮层会整块被窗口裁掉。`ui/stage/overlay` 新增 `useViewportFit`：量自然尺寸后把浮层夹进视口（越界才向上 / 向左收），比视口还高则加 `data-contained` 就地滚动；`StageMenu` 与新增的 `StagePopover`（音量）共用一套，左轨 / 列表行 / 关注 / 动态 / 队列 / 本地音乐等 10 处 `useStageMenu` 调用点一并生效。顶栏搜索建议列表补 `max-height`。新增 `pnpm probe:menu`（暗场 + 场灯 6 个浮层 × 多分辨率量四边溢出，越界退出码 1）：1400×900 下「更多」原溢出 6px、「倍速」27px，现全部为负值；1200×260 触发 `data-contained` 滚动路径。
+- **非必需提示文案精简（2026-12-17，未提交）**：按 [`lili-microcopy-hints-audit-2026-12.md`](../lili-microcopy-hints-audit-2026-12.md) 的 A+B 清单执行——页头 sub 只留计数（我的音乐 / 队列 / 本地音乐 / 关注 / 搜索 / 榜单），删掉「左轨单独进入」「在同一个队列里」「来自 B 站」「不是歌曲曲库」这类跨页机制说明；我的音乐隐藏计数改成可点的「恢复」（跳 `/settings?tab=general`），全隐藏时空态给恢复按钮；未登录提示条从 5 套措辞收敛为详情页 1 条；队列页尾操作说明、设置页两处「本地音乐目录」指路、舞台视频占位注释、左轨「更多」长 tooltip 删除；搜索 / 下载 / 推荐 / 错误兜底与硬编码空态按 B 组改写；列表尾注统一「已全部载入」。连带修掉 `hiddenCount` 未去重导致的多算。浏览器实测 1400×900 / 1200×800 通过，相关 vitest 全绿。
 - 关键文档：[`S8-ACCEPTANCE.md`](../proposals/stage-2026-12/S8-ACCEPTANCE.md)、[`S8-SIGNOFF.md`](../proposals/stage-2026-12/S8-SIGNOFF.md)、[`S8-MANUAL-REGRESSION.md`](../proposals/stage-2026-12/S8-MANUAL-REGRESSION.md)、[`IMPLEMENTATION-PLAN.md`](../proposals/stage-2026-12/IMPLEMENTATION-PLAN.md)。
 
 ## 阻塞 / 待核实

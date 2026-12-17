@@ -6,10 +6,8 @@ import { toPlayItem } from "@/adapters/track/actions";
 import { adaptRankItemToTrack, dedupeTracks } from "@/adapters/track/recommendation";
 import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
 import { getMusicComprehensiveWebRank } from "@/service/music-comprehensive-web-rank";
-import { openLoginModal } from "@/store/login-modal";
 import { usePlayList } from "@/store/play-list";
-import { useUser } from "@/store/user";
-import { StageGuestBar, StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
 import { StageButton, StageSegmented } from "@/ui/stage/primitives";
@@ -23,7 +21,6 @@ const VIEW_ITEMS = [
 ];
 
 const Chart = () => {
-  const user = useUser(state => state.user);
   const [tracks, setTracks] = useState<Track[]>([]);
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
@@ -96,7 +93,7 @@ const Chart = () => {
   const head = (
     <StagePageHead
       title="音乐榜单"
-      sub="B 站音乐综合榜，按热度排序。榜单每日更新，名次来自 B 站。"
+      sub="B 站音乐综合榜，按热度排序。"
       actions={
         <>
           <StageButton variant="lamp" icon="play" disabled={!tracks.length} onClick={playAll}>
@@ -121,17 +118,6 @@ const Chart = () => {
   return (
     <div className="stage-page">
       {head}
-      {!user?.isLogin && status === "ready" && (
-        <StageGuestBar
-          action={
-            <StageButton size="sm" onClick={openLoginModal}>
-              登录
-            </StageButton>
-          }
-        >
-          未登录可以浏览和播放榜单。收藏曲目需要先登录。
-        </StageGuestBar>
-      )}
 
       {status === "loading" && <StageSkeleton rows={8} />}
 
@@ -209,7 +195,7 @@ const Chart = () => {
           )}
           {!hasMore && (
             <p className="sec-count" style={{ marginTop: 20, textAlign: "center" }}>
-              已显示全部 {tracks.length} 首
+              已全部载入
             </p>
           )}
         </>

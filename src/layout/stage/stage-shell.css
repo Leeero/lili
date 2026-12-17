@@ -378,16 +378,6 @@
   object-fit: contain;
 }
 
-.lili-theme-stage .stage-video-note {
-  position: absolute;
-  right: 0;
-  bottom: 10px;
-  left: 0;
-  color: var(--paper-2);
-  font-size: 12px;
-  text-align: center;
-}
-
 .lili-theme-stage .stage-switch {
   position: absolute;
   top: 8px;
