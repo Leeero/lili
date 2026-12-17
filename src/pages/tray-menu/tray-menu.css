@@ -14,7 +14,8 @@ body {
 
 /*
  * 窗口尺寸 = 内容 + 四周留白（主进程的 SHADOW_PAD）：
- * CSS 阴影必须画在窗口内部，否则会被窗口边界裁掉。
+ * CSS 阴影必须画在窗口内部，否则会被窗口边界裁掉 —— 裁掉的不是"少画一点"，
+ * 而是在窗口边界留下一道硬边，整块留白看起来就成了一层半透明底色。
  */
 .trayMenuViewport {
   box-sizing: border-box;
@@ -28,7 +29,15 @@ body {
   border: 1px solid var(--line-strong);
   border-radius: 12px;
   background: var(--ink-1);
-  box-shadow: var(--shadow-menu);
+
+  /*
+   * 阴影必须整个落在视口留白内（`.trayMenuViewport` 的 14px，对应主进程 SHADOW_PAD）。
+   * 用共享的 `--shadow-menu`（0 18px 50px）会溢出窗口边界，被窗口裁成一块**圆角矩形
+   * 的半透明底**——四周看上去多了一圈灰底。这里按 14px 预算收紧到最大外沿 13px。
+   */
+  box-shadow:
+    0 1px 2px rgb(0 0 0 / 30%),
+    0 3px 10px rgb(0 0 0 / 40%);
   color: var(--paper);
   font: 13px/1.2 var(--sans);
 }
