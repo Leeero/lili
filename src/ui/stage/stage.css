@@ -834,7 +834,8 @@
 }
 
 /* 贴锚点的下拉（字体、音质等长列表）可能比视口高，就地滚动而不是溢出窗口。 */
-.lili-theme-stage .menu[data-anchored] {
+.lili-theme-stage .menu[data-anchored],
+.lili-theme-stage .menu[data-contained] {
   max-height: calc(100vh - 16px);
   overflow-y: auto;
   overscroll-behavior: contain;

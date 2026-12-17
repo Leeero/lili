@@ -230,6 +230,10 @@
   right: 0;
   left: 0;
   z-index: 20;
+
+  /* 建议条目没有条数上限：比窗口还高时就地滚动，别顶出窗口。 */
+  max-height: calc(100vh - 96px);
+  overflow: hidden auto;
   padding: 8px;
   border: 1px solid var(--line-strong);
   border-radius: 12px;

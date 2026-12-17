@@ -6,12 +6,80 @@ import {
   useState,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject,
   type ReactNode,
 } from "react";
 
 import classNames from "classnames";
 
 import { StageIcon, type StageIconName } from "./icons";
+
+/* ── 视口贴边 ─────────────────────────────────────────── */
+
+interface ViewportFit {
+  left: number;
+  top: number;
+  /** 浮层比视口还高：由 `[data-contained]` 的 max-height 就地滚动。 */
+  contained: boolean;
+}
+
+/**
+ * 固定坐标浮层的视口贴边。
+ *
+ * 舞台工具条、列表行「更多」这类浮层用 `position: fixed` + 触发按钮的屏幕坐标，
+ * 贴在窗口下沿时会整块被窗口裁掉（暗场时工具条几乎贴底）。这里在挂载、窗口尺寸变化、
+ * 条目数变化后量一次自然尺寸，把浮层夹进视口：优先保持原位置，放不下才向上 / 向左收，
+ * 仍然超出视口高度就交给 `[data-contained]` 的 max-height 就地滚动。
+ */
+const useViewportFit = (
+  ref: RefObject<HTMLDivElement | null>,
+  enabled: boolean,
+  left: number | null,
+  top: number | null,
+  signature: string | number,
+) => {
+  const [fit, setFit] = useState<ViewportFit | null>(null);
+
+  useLayoutEffect(() => {
+    const menu = ref.current;
+    if (!enabled || left === null || top === null || !menu) {
+      setFit(null);
+      return;
+    }
+    const place = () => {
+      // 上一次的 max-height 会把高度压扁，量自然高度前先摘掉。
+      menu.style.maxHeight = "none";
+      const box = menu.getBoundingClientRect();
+      menu.style.maxHeight = "";
+      const viewportWidth = window.innerWidth;
+      const viewportHeight = window.innerHeight;
+      const available = viewportHeight - MENU_VIEWPORT_PAD * 2;
+      const height = Math.min(box.height, available);
+      const next: ViewportFit = {
+        left: Math.max(MENU_VIEWPORT_PAD, Math.min(left, viewportWidth - box.width - MENU_VIEWPORT_PAD)),
+        top: Math.max(MENU_VIEWPORT_PAD, Math.min(top, viewportHeight - MENU_VIEWPORT_PAD - height)),
+        contained: box.height > available,
+      };
+      setFit(previous =>
+        previous && previous.left === next.left && previous.top === next.top && previous.contained === next.contained
+          ? previous
+          : next,
+      );
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [ref, enabled, left, top, signature]);
+
+  return fit;
+};
+
+/** 从 `style` 里取固定坐标；非数字（百分比等）或不是 fixed 时不做贴边。 */
+const fixedAnchors = (style?: CSSProperties) => ({
+  enabled: style?.position === "fixed",
+  left: typeof style?.left === "number" ? style.left : null,
+  top: typeof style?.top === "number" ? style.top : null,
+});
 
 /* ── 菜单 ─────────────────────────────────────────────── */
 export type StageMenuEntry =
@@ -60,6 +128,8 @@ export const StageMenu = ({
   const menuRef = useRef<HTMLDivElement>(null);
   const [anchored, setAnchored] = useState<CSSProperties | null>(null);
   const itemCount = items.length;
+  const anchors = fixedAnchors(style);
+  const fit = useViewportFit(menuRef, !anchorElement && anchors.enabled, anchors.left, anchors.top, itemCount);
 
   useLayoutEffect(() => {
     const menu = menuRef.current;
@@ -136,6 +206,7 @@ export const StageMenu = ({
       role="menu"
       tabIndex={-1}
       data-anchored={anchorElement ? "" : undefined}
+      data-contained={fit?.contained ? "" : undefined}
       aria-label={typeof label === "string" ? label : undefined}
       style={{
         ...(anchorElement
@@ -147,6 +218,7 @@ export const StageMenu = ({
             }
           : null),
         ...style,
+        ...(fit ? { left: fit.left, top: fit.top } : null),
       }}
       onKeyDown={onKeyDown}
     >
@@ -174,6 +246,30 @@ export const StageMenu = ({
           </button>
         ),
       )}
+    </div>
+  );
+};
+
+/* ── 小浮层 ───────────────────────────────────────────── */
+interface StagePopoverProps {
+  children: ReactNode;
+  className?: string;
+  style?: CSSProperties;
+}
+
+/** 固定坐标的临时浮层（音量等）：与 `StageMenu` 共用同一套视口贴边。 */
+export const StagePopover = ({ children, className, style }: StagePopoverProps) => {
+  const popRef = useRef<HTMLDivElement>(null);
+  const anchors = fixedAnchors(style);
+  const fit = useViewportFit(popRef, anchors.enabled, anchors.left, anchors.top, "");
+  return (
+    <div
+      ref={popRef}
+      className={classNames("menu", className)}
+      data-contained={fit?.contained ? "" : undefined}
+      style={{ ...style, ...(fit ? { left: fit.left, top: fit.top } : null) }}
+    >
+      {children}
     </div>
   );
 };

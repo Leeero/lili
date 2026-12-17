@@ -46,6 +46,7 @@
     "probe:app": "node tools/design-fidelity/stage/app-probe.mjs --url http://localhost:5678",
     "probe:stage": "node tools/design-fidelity/stage/stage-geometry.mjs",
     "probe:interaction": "node tools/design-fidelity/stage/interaction-probe.mjs",
+    "probe:menu": "node tools/design-fidelity/stage/menu-probe.mjs --url http://localhost:5678",
     "probe:a11y": "node tools/design-fidelity/stage/a11y-keyboard.mjs",
     "probe:contrast": "node tools/design-fidelity/stage/a11y-contrast.mjs",
     "verify:s8": "bash tools/design-fidelity/stage/run-s8.sh",

@@ -15,7 +15,7 @@ import { useStageUi } from "@/store/stage-ui";
 import { StageCover } from "@/ui/stage/cover";
 import { formatTime } from "@/ui/stage/format";
 import { StageIcon, type StageIconName } from "@/ui/stage/icons";
-import { StageMenu, StageModal, type StageMenuEntry } from "@/ui/stage/overlay";
+import { StageMenu, StageModal, StagePopover, type StageMenuEntry } from "@/ui/stage/overlay";
 import { StageButton, StageIconButton, StageTag, StageTabs } from "@/ui/stage/primitives";
 import { applyTint, DEFAULT_TINT, extractTintFromImage } from "@/ui/stage/tint";
 
@@ -529,7 +529,7 @@ export const StageView = () => {
       {menu?.kind === "speed" && <StageMenu items={speedItems} label="倍速" style={panelStyle} />}
       {menu?.kind === "more" && <StageMenu items={moreItems} label="更多" style={panelStyle} />}
       {menu?.kind === "volume" && (
-        <div className="menu" style={panelStyle}>
+        <StagePopover style={panelStyle}>
           <div className="vol-pop">
             <StageIconButton
               icon={isMuted ? "mute" : "volume"}
@@ -549,7 +549,7 @@ export const StageView = () => {
             />
             <span className="num vol-value">{Math.round((isMuted ? 0 : volume) * 100)}%</span>
           </div>
-        </div>
+        </StagePopover>
       )}
       {confirmClear && (
         <StageModal

@@ -29,7 +29,7 @@ export {
   type StageSkeletonKind,
   type StageStateKind,
 } from "./display";
-export { StageMenu, StageModal, StageToast, type StageMenuEntry } from "./overlay";
+export { StageMenu, StageModal, StagePopover, StageToast, type StageMenuEntry } from "./overlay";
 export { StageIcon, STAGE_ICON_NAMES, type StageIconName } from "./icons";
 export { formatCount, formatTime } from "./format";
 export { applyTint, extractTintFromImage, normalizeTint, tintStyle, DEFAULT_TINT, type StageTint } from "./tint";

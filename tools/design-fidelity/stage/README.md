@@ -32,6 +32,7 @@
 - `compare-app-content.py`（`pnpm compare:content`）：浏览内容区像素差 + 16px 瓦片块级差异；`content-baseline.json` 记录基线，只拦回归。
 - `stage-geometry.mjs`（`pnpm probe:stage`）：原型 vs 实现的舞台三灯几何比对（±2px），实现侧注入固定播放项。
 - `interaction-probe.mjs`（`pnpm probe:interaction`）：固定播放项下的交互回归（舞台菜单 / 队列 / 收藏 / 登录 / 设置页签 / 下载提示），Web 桩不实际播放音频、不完成登录。
+- `menu-probe.mjs`（`pnpm probe:menu -- --widths 1400,1200 --heights 800,620`）：打开暗场工具条「更多」/ 播放模式 / 倍速 / 音量与左轨「更多」/ 账户浮层，量每个 `.menu` 的四边溢出与 `max-height`；任一浮层越出视口即退出码 1。
 - `a11y-keyboard.mjs`（`pnpm probe:a11y`）：Tab 焦点遍历、`:focus-visible` 与可见指示、左轨 Space 导航、搜索框输入 + Enter。
 - `a11y-contrast.mjs`（`pnpm probe:contrast`）：运行时按 WCAG AA 检查各路由可见文字；跳过禁用控件与渐变背景子树。
 - `run-s8.sh`（`pnpm verify:s8 -- <base-url>`）：串起壳层矩阵、舞台几何、交互回归、键盘焦点与运行时对比度。
