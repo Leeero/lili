@@ -24,14 +24,30 @@
  * 因此调用方只需 `import "./app/electron-browser-stub";` 且**必须把它放在
  * `import { App }` 之前**，靠模块副作用完成安装。
  */
+interface BrowserFixture {
+  localMusic?: LocalMusicItem[];
+  downloads?: MediaDownloadTask[];
+  store?: Record<string, unknown>;
+  /** 验收用：模拟扫描 / 下载列表的加载与失败。 */
+  localMusicStatus?: "loading" | "error";
+  downloadsStatus?: "loading" | "error";
+  trayItems?: TrayMenuItemModel[];
+}
+
 const installBrowserElectronStub = () => {
   if (typeof window === "undefined" || window.electron) return;
 
   const asyncUndefined = () => Promise.resolve(undefined);
   const asyncEmptyList = () => Promise.resolve([]);
 
+  /**
+   * 验收夹具：只有验收脚本通过 `Page.addScriptToEvaluateOnNewDocument`
+   * 注入 `__LILI_FIXTURE__` 时才生效；普通浏览器里没有这个全局。
+   */
+  const fixture = (globalThis as { __LILI_FIXTURE__?: BrowserFixture }).__LILI_FIXTURE__;
+
   /** 返回值会被调用方**直接消费**的方法，单独给形。其余一律解析为 undefined。 */
-  const specific: Record<string, () => unknown> = {
+  const specific: Record<string, (...args: never[]) => unknown> = {
     getMediaDownloadTaskList: asyncEmptyList,
     listLocalMusic: asyncEmptyList,
     scanLocalMusic: asyncEmptyList,
@@ -47,6 +63,32 @@ const installBrowserElectronStub = () => {
     onWindowFullScreenChange: () => () => undefined,
     onWindowMaximizeChange: () => () => undefined,
   };
+
+  if (fixture) {
+    const pending = () => new Promise<never>(() => {});
+    const localMusic = () =>
+      fixture.localMusicStatus === "error"
+        ? Promise.reject(new Error("scan failed"))
+        : fixture.localMusicStatus === "loading"
+          ? pending()
+          : Promise.resolve(fixture.localMusic ?? []);
+    const downloads = () =>
+      fixture.downloadsStatus === "error"
+        ? Promise.reject(new Error("download list failed"))
+        : fixture.downloadsStatus === "loading"
+          ? pending()
+          : Promise.resolve(fixture.downloads ?? []);
+    Object.assign(specific, {
+      getStore: (name: string) => Promise.resolve(fixture.store?.[name]),
+      listLocalMusic: localMusic,
+      scanLocalMusic: localMusic,
+      getMediaDownloadTaskList: downloads,
+      onTrayMenuSnapshot: (cb: (items: TrayMenuItemModel[]) => void) => {
+        if (fixture.trayItems) setTimeout(() => cb(fixture.trayItems ?? []), 0);
+        return () => undefined;
+      },
+    });
+  }
 
   const stub = new Proxy(
     {},

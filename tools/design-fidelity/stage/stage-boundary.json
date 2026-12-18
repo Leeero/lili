@@ -1,0 +1,30 @@
+{
+  "phase": "S0",
+  "baseline": {
+    "specCommit": "5391a36",
+    "specVersion": "v1.1",
+    "references": {
+      "rows": 106,
+      "images": 212,
+      "widths": [1280, 1200],
+      "tolerance": {
+        "maxChannelDelta": 2,
+        "overThresholdPct": 0
+      }
+    }
+  },
+  "rule": "先声明、再改代码。每次开工前在 allowedChanges 里登记本阶段允许变化的对象（screen / token / dom）。未登记的变化一律让闸门失败；登记了 token 且 visualImpact=true 的，必须同时更新 SPEC-CHANGELOG.md 并重采参考图。S0 只建工具与清单，不改产品代码，因此 allowedChanges 为空。",
+  "allowedChanges": [],
+  "history": [
+    {
+      "phase": "S0",
+      "date": "2026-12-11",
+      "note": "建立 stage 保真作用域：screens.json、capture.mjs、compare.py、matrix.mjs、run.sh。参考图由原型生成，不入库；容差 |Δ|≤2 且超阈像素 0%。未改动 src/ 与 electron/。"
+    },
+    {
+      "phase": "S0",
+      "date": "2026-12-11",
+      "note": "补齐 12 项规格缺口；新增登录失效首类状态、404 屏、5 条压力/交互变体与 4 条弹层；参考图重采为 106 行 / 212 张，两轮比对通过（|Δ|≤2、超阈 0%）。未改动 src/ 与 electron/。"
+    }
+  ]
+}

@@ -1,27 +1,20 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "react-router";
 
-import { addToast, Spinner } from "@heroui/react";
-import { RiPlayFill } from "@remixicon/react";
+import { addToast } from "@heroui/react";
 
 import { adaptCreatorPostToTrack } from "@/adapters/track/creator";
-import AsyncButton from "@/components/async-button";
-import SearchWithSort from "@/components/search-with-sort";
 import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
-import { executeTrackAction, type TrackActionKey } from "@/features/track/actions";
+import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
 import { getSpaceWbiArcSearch, type SpaceArcVListItem } from "@/service/space-wbi-arc-search";
 import { useSettings } from "@/store/settings";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageButton, StageField, StageSelect } from "@/ui/stage/primitives";
 
-import PostGridList from "./grid-list";
-import PostList from "./list";
-
-interface VideoPostProps {
-  getScrollElement: () => HTMLElement | null;
-}
-
-const VideoPost: React.FC<VideoPostProps> = ({ getScrollElement }) => {
+const VideoPost = () => {
   const { id } = useParams();
   const displayMode = useSettings(state => state.displayMode);
+  const [inputValue, setInputValue] = useState("");
 
   const [keyword, setKeyword] = useState("");
   const [order, setOrder] = useState("pubdate");
@@ -96,13 +89,6 @@ const VideoPost: React.FC<VideoPostProps> = ({ getScrollElement }) => {
     }
   }, [loadingMore, hasMore, fetchData]);
 
-  const handleMenuAction = useCallback((key: string, item: SpaceArcVListItem) => {
-    void executeTrackAction(
-      key === "bililink" ? "open-source" : (key as TrackActionKey),
-      adaptCreatorPostToTrack(item),
-    );
-  }, []);
-
   const handlePlayAll = useCallback(async () => {
     if (!id) {
       addToast({ title: "缺少用户信息", color: "warning" });
@@ -172,56 +158,64 @@ const VideoPost: React.FC<VideoPostProps> = ({ getScrollElement }) => {
     }
   }, [id, keyword, order]);
 
+  const sortOptions = [
+    { key: "pubdate", label: "最新发布" },
+    { key: "click", label: "最多播放" },
+    { key: "stow", label: "最多收藏" },
+  ] as const;
+
   return (
-    <div className="h-full w-full">
-      <div className="mb-4 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-        <div className="flex items-center">
-          <AsyncButton
-            color="primary"
-            startContent={<RiPlayFill size={18} />}
-            isDisabled={initialLoading || items.length === 0}
-            onPress={handlePlayAll}
-            className="dark:text-black"
-          >
-            播放全部
-          </AsyncButton>
-          <div className="text-default-500 pl-2 text-sm">共 {total} 首内容</div>
-        </div>
-        <div className="flex items-center gap-3">
-          <SearchWithSort
-            onKeywordSearch={setKeyword}
-            order={order}
-            orderOptions={[
-              { key: "pubdate", label: "最新发布" },
-              { key: "click", label: "最多播放" },
-              { key: "stow", label: "最多收藏" },
-            ]}
-            onOrderChange={setOrder}
-          />
-        </div>
+    <div>
+      <div className="page-tools">
+        <StageButton
+          variant="lamp"
+          icon="play"
+          disabled={initialLoading || !items.length}
+          onClick={() => void handlePlayAll()}
+        >
+          播放全部
+        </StageButton>
+        <span className="sec-count">共 {total} 首内容</span>
+        <span className="sp" />
+        <StageField
+          type="search"
+          value={inputValue}
+          placeholder="搜索投稿"
+          aria-label="搜索投稿"
+          style={{ width: 200 }}
+          onChange={event => setInputValue(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Enter") setKeyword(inputValue);
+          }}
+        />
+        <StageSelect
+          label={order === "pubdate" ? "最新发布" : order === "click" ? "最多播放" : "最多收藏"}
+          menuLabel="排序"
+          ariaLabel="排序方式"
+          items={sortOptions.map(option => ({ ...option, checked: option.key === order }))}
+          onSelect={key => setOrder(key)}
+        />
       </div>
       {initialLoading ? (
-        <div className="flex h-[280px] items-center justify-center">
-          <Spinner label="加载中" />
-        </div>
-      ) : displayMode === "card" ? (
-        <PostGridList
-          items={items}
-          hasMore={hasMore}
-          loading={loadingMore}
-          getScrollElement={getScrollElement}
-          onLoadMore={handleLoadMore}
-          onMenuAction={handleMenuAction}
-        />
+        <StageSkeleton rows={6} />
+      ) : !items.length ? (
+        <StageState kind="empty" icon="music" title="还没有投稿" desc="这位创作者还没有发布音乐内容。" />
       ) : (
-        <PostList
-          items={items}
-          hasMore={hasMore}
-          loading={loadingMore}
-          getScrollElement={getScrollElement}
-          onLoadMore={handleLoadMore}
-          onMenuAction={handleMenuAction}
-        />
+        <>
+          <StageTrackList
+            tracks={items.map(adaptCreatorPostToTrack)}
+            view={
+              (displayMode === "card" ? "grid" : displayMode === "compact" ? "compact" : "list") as StageTrackViewMode
+            }
+          />
+          {hasMore && (
+            <div className="load-more">
+              <StageButton disabled={loadingMore} onClick={handleLoadMore}>
+                {loadingMore ? "加载中…" : "加载更多"}
+              </StageButton>
+            </div>
+          )}
+        </>
       )}
     </div>
   );

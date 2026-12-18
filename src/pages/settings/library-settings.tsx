@@ -36,8 +36,10 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
   const itemCount = groups.created.length + groups.followed.length;
 
   const renderGroup = (groupName: string, tiles: LibraryTile[], withBadge = false) => (
-    <div key={groupName} className="settings4188-library-group">
-      <div className="settings4188-library-group-title">{groupName}</div>
+    <div key={groupName} className="set-sec">
+      <div className="set-sec-head">
+        <h3>{groupName}</h3>
+      </div>
       <div className="max-w-[480px] min-w-0">
         <Controller
           control={control}
@@ -75,22 +77,19 @@ const LibrarySettings: React.FC<LibrarySettingsProps> = ({ control }) => {
   );
 
   return (
-    <SettingsSection
-      title="我的音乐显示"
-      description="选择在「我的音乐」页展示的播放列表与收藏内容；取消勾选的条目不再出现在该页，也不参与全部播放"
-      rows={false}
-    >
+    <SettingsSection title="我的音乐显示" rows={false}>
+      <div className="set-row" style={{ gridTemplateColumns: "1fr" }}>
+        <div>
+          <div className="t">在「我的音乐」中显示</div>
+          <div className="d">取消勾选的播放列表不会出现在音乐库中</div>
+        </div>
+      </div>
       {itemCount === 0 ? (
-        <p className="settings4188-empty-note">
-          {user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后同步 B 站收藏，即可在此选择展示内容。"}
-        </p>
+        <p className="sec-count">{user?.isLogin ? "暂无歌单、收藏或合集可以配置。" : "登录后可在此选择展示内容。"}</p>
       ) : (
         <div className="settings4188-library-groups">
           {renderGroup("我创建的", groups.created, true)}
           {renderGroup("我追的", groups.followed, true)}
-          {groups.local.length > 0 && (
-            <p className="settings4188-empty-note">本地音乐目录不在此配置，请在「本地音乐」页添加或移除。</p>
-          )}
         </div>
       )}
     </SettingsSection>

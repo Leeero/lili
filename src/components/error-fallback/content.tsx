@@ -30,7 +30,7 @@ const ContentFallback = () => (
     kind="error"
     className="h-full"
     title="页面加载失败"
-    description="这个页面没能加载出来。可以重新加载应用，或从左侧导航切换到其他页面。"
+    description="重新加载应用，或从左侧导航切换页面。"
     actionLabel="重新加载应用"
     onAction={() => window.location.reload()}
   />

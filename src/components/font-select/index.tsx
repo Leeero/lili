@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
-import { Autocomplete, AutocompleteItem } from "@heroui/react";
-
+import { StageSelect } from "@/ui/stage/primitives";
 import { defaultAppSettings } from "@shared/settings/app-settings";
 
 export interface FontSelectProps {
@@ -10,40 +9,28 @@ export interface FontSelectProps {
   className?: string;
 }
 
-export default function FontSelect({ value = defaultAppSettings.fontFamily, onChange, className }: FontSelectProps) {
+export default function FontSelect({ value = defaultAppSettings.fontFamily, onChange }: FontSelectProps) {
   const [fonts, setFonts] = useState<Partial<IFontInfo>[]>([]);
 
-  const getFonts = async () => {
-    const fonts = await window.electron.getFonts();
-    setFonts([{ name: "系统默认", familyName: defaultAppSettings.fontFamily }, ...fonts]);
-  };
-
   useEffect(() => {
-    getFonts();
+    void window.electron.getFonts().then(list => {
+      setFonts([{ name: "系统默认", familyName: defaultAppSettings.fontFamily }, ...list]);
+    });
   }, []);
 
   const selectedValue = value === "system-default" ? "system-ui" : value;
-
+  const current = fonts.find(font => (font.familyName ?? "system-ui") === selectedValue)?.name ?? "系统默认";
   return (
-    <Autocomplete
-      aria-label="选择字体"
-      placeholder="选择字体"
-      selectedKey={selectedValue}
-      onSelectionChange={key => {
-        if (key) onChange(String(key));
-      }}
-      defaultItems={fonts}
-      className={className}
-      listboxProps={{
-        color: "primary",
-        hideSelectedIcon: true,
-      }}
-    >
-      {font => (
-        <AutocompleteItem key={font.familyName ?? "system-ui"} style={{ fontFamily: font.familyName }}>
-          {font.name}
-        </AutocompleteItem>
-      )}
-    </Autocomplete>
+    <StageSelect
+      label={current}
+      menuLabel="选择字体"
+      ariaLabel="字体"
+      items={fonts.map(font => ({
+        key: font.familyName ?? "system-ui",
+        label: font.name ?? font.familyName ?? "系统默认",
+        checked: (font.familyName ?? "system-ui") === selectedValue,
+      }))}
+      onSelect={key => onChange(key)}
+    />
   );
 }

@@ -6,14 +6,14 @@ import EmptyPage from "./pages/empty";
 import MusicRecommend from "./pages/music-recommend";
 import NotFound from "./pages/not-found";
 
-const DesignSystemPage = lazy(() => import("./pages/design-system"));
+const StageSystemPage = lazy(() => import("./pages/stage-system"));
 const DownloadList = lazy(() => import("./pages/download-list"));
 const Chart = lazy(() => import("./pages/chart"));
 const History = lazy(() => import("./pages/history"));
 const Library = lazy(() => import("./pages/library"));
 const LocalMusicPage = lazy(() => import("./pages/local-music"));
 const MiniPlayer = lazy(() => import("./pages/mini-player"));
-const NowPlaying = lazy(() => import("./pages/now-playing"));
+const StageDarkRoute = lazy(() => import("./layout/stage/dark-route"));
 const Queue = lazy(() => import("./pages/queue"));
 const Search = lazy(() => import("./pages/search"));
 const Settings = lazy(() => import("./pages/settings"));
@@ -51,6 +51,10 @@ const routes: RouteObject[] = [
       {
         path: "collection/:id",
         element: <Folder />,
+      },
+      {
+        path: "track",
+        element: <TrackDetail />,
       },
       {
         path: "track/:bvid",
@@ -91,20 +95,12 @@ const routes: RouteObject[] = [
         // layout/route-shell.ts 的路由契约决定，不写在这里——路由表只声明「哪个页面」，
         // 壳层契约集中在 route-shell.ts，便于与真值文件对照。
         path: "now-playing",
-        element: <NowPlaying />,
+        element: <StageDarkRoute />,
       },
       {
         path: "empty",
         element: <EmptyPage />,
       },
-      ...(import.meta.env.DEV
-        ? [
-            {
-              path: "design-system",
-              element: <DesignSystemPage />,
-            },
-          ]
-        : []),
       {
         // 404 落在**壳层内**：侧栏与播放栏仍然可用，用户有出口可走。
         // 放到 Layout 之外会得到一张裸页面，连导航都没有。
@@ -113,6 +109,14 @@ const routes: RouteObject[] = [
       },
     ],
   },
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: "stage-system",
+          element: <StageSystemPage />,
+        },
+      ]
+    : []),
   {
     path: "mini-player",
     element: <MiniPlayer />,

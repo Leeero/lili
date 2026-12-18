@@ -80,6 +80,7 @@ export const adaptFavoriteItemToTile = (item: FavoriteItem): LibraryTile => {
     cover: item.cover,
     artKey: `library-${item.id}`,
     href: getFavoriteItemHref(item),
+    meta: item.trackCount ? `${item.trackCount} 首` : undefined,
     favorite: item,
   };
 };

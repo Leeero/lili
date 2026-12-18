@@ -39,6 +39,7 @@ const Theme = ({ children }: Props) => {
     root.classList.remove("light");
     root.classList.add(APP_THEME);
     root.classList.add("lili-theme-4188");
+    root.classList.add("lili-theme-stage");
     root.style.colorScheme = APP_THEME;
 
     const validFontFamily = fontFamily === "system-default" ? "system-ui" : fontFamily;

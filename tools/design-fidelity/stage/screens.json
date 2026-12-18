@@ -1,0 +1,248 @@
+{
+  "spec": "docs/proposals/stage-2026-12/prototype",
+  "version": "2026-12-11",
+  "widths": [1280, 1200],
+  "height": 800,
+  "screens": {
+    "discover": ["default", "empty", "loading", "error", "guest"],
+    "chart": ["default", "empty", "loading", "error", "guest"],
+    "library": ["default", "empty", "loading", "error", "guest", "expired"],
+    "playlist": ["default", "empty", "loading", "error", "guest", "expired"],
+    "track": ["default", "empty", "loading", "error", "guest"],
+    "local": ["default", "empty", "loading", "error"],
+    "downloads": ["default", "empty", "loading", "error"],
+    "search": ["default", "empty", "loading", "error", "guest"],
+    "queue": ["default", "empty"],
+    "follow": ["default", "empty", "loading", "error", "guest", "expired"],
+    "creator": ["default", "empty", "loading", "error", "guest"],
+    "history": ["default", "empty", "loading", "error", "guest", "expired"],
+    "settings": ["default", "loading", "error", "guest"],
+    "mini": ["default", "empty"],
+    "tray": ["default", "empty"],
+    "notfound": ["default"]
+  },
+  "variants": [
+    {
+      "id": "library/followed",
+      "screen": "library",
+      "setup": "LILI.S.libTab='followed'"
+    },
+    {
+      "id": "playlist/season",
+      "screen": "playlist",
+      "setup": "LILI.S.plId='p4'"
+    },
+    {
+      "id": "track/parts",
+      "screen": "track",
+      "setup": "LILI.S.trId='t7'"
+    },
+    {
+      "id": "search/video",
+      "screen": "search",
+      "setup": "LILI.S.sTab='video'"
+    },
+    {
+      "id": "search/user",
+      "screen": "search",
+      "setup": "LILI.S.sTab='user'"
+    },
+    {
+      "id": "queue/local",
+      "screen": "queue",
+      "setup": "LILI.S.qTab='local'"
+    },
+    {
+      "id": "follow/updates",
+      "screen": "follow",
+      "setup": "LILI.S.fTab='updates'"
+    },
+    {
+      "id": "settings/general",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='general'"
+    },
+    {
+      "id": "settings/playback",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='playback'"
+    },
+    {
+      "id": "settings/download",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='download'"
+    },
+    {
+      "id": "settings/shortcut",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='shortcut'"
+    },
+    {
+      "id": "settings/advanced",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='advanced'"
+    },
+    {
+      "id": "settings/about",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='about'"
+    },
+    {
+      "id": "stage/dark-lyrics",
+      "screen": "discover",
+      "setup": "LILI.S.lights='dark';LILI.S.panel='lyrics'"
+    },
+    {
+      "id": "stage/dark-queue",
+      "screen": "discover",
+      "setup": "LILI.S.lights='dark';LILI.S.panel='queue'"
+    },
+    {
+      "id": "stage/dark-parts",
+      "screen": "discover",
+      "setup": "LILI.S.queue=['t7','t2','t3'];LILI.S.pos=0;LILI.S.time=40;LILI.S.part=0;LILI.S.lights='dark';LILI.S.panel='parts'"
+    },
+    {
+      "id": "stage/work",
+      "screen": "discover",
+      "setup": "LILI.S.lights='work'"
+    },
+    {
+      "id": "creator/blocked",
+      "screen": "creator",
+      "setup": "LILI.S.blocked=true"
+    },
+    {
+      "id": "settings/shortcut-recording",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='shortcut';LILI.S.keyEdit='播放/暂停'"
+    },
+    {
+      "id": "settings/shortcut-conflict",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='shortcut';LILI.S.keyEdit='播放/暂停';LILI.S.keyConflict=true"
+    },
+    {
+      "id": "settings/advanced-applied",
+      "screen": "settings",
+      "setup": "LILI.S.setTab='advanced';LILI.S.proxyApplied=true"
+    },
+    {
+      "id": "stage/dark-video",
+      "screen": "discover",
+      "setup": "LILI.S.lights='dark';LILI.S.panel='lyrics';LILI.S.video=true"
+    },
+    {
+      "id": "stage/dark-video-panel",
+      "screen": "discover",
+      "setup": "LILI.S.lights='dark';LILI.S.panel='lyrics';LILI.S.video=true;LILI.S.videoPanel=true"
+    },
+    {
+      "id": "playlist/stress",
+      "screen": "playlist",
+      "setup": "LILI.S.plId='pStress'"
+    },
+    {
+      "id": "search/stress",
+      "screen": "search",
+      "setup": "LILI.S.sQ='夏';LILI.S.sTab='video'"
+    },
+    {
+      "id": "queue/stress",
+      "screen": "queue",
+      "setup": "LILI.S.queue=Array.from({length:120},(_,i)=>['t1','t2','t3','t6','t8','t10'][i%6])"
+    }
+  ],
+  "overlays": [
+    {
+      "id": "overlay/login-qr",
+      "screen": "library",
+      "setup": "LILI.S.state='guest';LILI.S.guest=true",
+      "steps": [".state [data-act=\"login\"]"]
+    },
+    {
+      "id": "overlay/login-sms",
+      "screen": "library",
+      "setup": "LILI.S.state='guest';LILI.S.guest=true",
+      "steps": [".state [data-act=\"login\"]", "#overlay [data-act=\"loginTab\"][data-key=\"sms\"]"]
+    },
+    {
+      "id": "overlay/fav-picker",
+      "screen": "discover",
+      "setup": "LILI.S.state='default';LILI.S.guest=false",
+      "steps": [".row[data-id=\"t2\"] .row-actions [data-act=\"fav\"]"]
+    },
+    {
+      "id": "overlay/download-select",
+      "screen": "playlist",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.plId='p4'",
+      "steps": ["[data-act=\"plMore\"]", "#overlay .menu-item[data-act=\"plBatch\"]"]
+    },
+    {
+      "id": "overlay/playlist-edit",
+      "screen": "playlist",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.plId='p2'",
+      "steps": ["[data-act=\"plMore\"]", "#overlay .menu-item[data-act=\"plEdit\"]"]
+    },
+    {
+      "id": "overlay/confirm-delete",
+      "screen": "history",
+      "setup": "LILI.S.state='default';LILI.S.guest=false",
+      "steps": [".row [data-act=\"histDel\"]"]
+    },
+    {
+      "id": "overlay/group-set",
+      "screen": "follow",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.fTab='creators'",
+      "steps": ["[data-act=\"creatorMenu\"]", "#overlay .menu-item[data-act=\"groupSet\"]"]
+    },
+    {
+      "id": "overlay/update",
+      "screen": "discover",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.updateAvail=true",
+      "steps": ["[data-act=\"update\"]"]
+    },
+    {
+      "id": "overlay/download-select-parts",
+      "screen": "playlist",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.plId='pStress'",
+      "steps": ["[data-act=\"plMore\"]", "#overlay .menu-item[data-act=\"plBatch\"]"]
+    },
+    {
+      "id": "overlay/update-progress",
+      "screen": "discover",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.updateAvail=true",
+      "steps": ["[data-act=\"update\"]", "#overlay [data-act=\"updateGo\"]"]
+    },
+    {
+      "id": "overlay/update-done",
+      "screen": "discover",
+      "setup": "LILI.S.state='default';LILI.S.guest=false;LILI.S.updateAvail=true",
+      "steps": ["[data-act=\"update\"]", "#overlay [data-act=\"updateGo\"]", "#overlay [data-act=\"updateDone\"]"]
+    },
+    {
+      "id": "overlay/track-menu",
+      "screen": "discover",
+      "setup": "LILI.S.state='default';LILI.S.guest=false",
+      "steps": [".row[data-id=\"t2\"] .row-actions [data-act=\"menu\"]"]
+    }
+  ],
+  "routes": {
+    "discover": "/",
+    "chart": "/chart",
+    "library": "/library",
+    "playlist": "/collection/:id?type=",
+    "track": "/track/:bvid",
+    "local": "/local-music",
+    "downloads": "/download-list",
+    "search": "/search",
+    "queue": "/queue",
+    "follow": "/follow",
+    "creator": "/user/:id",
+    "history": "/history",
+    "settings": "/settings",
+    "mini": "/mini-player",
+    "tray": "/tray-menu",
+    "notfound": "*"
+  }
+}

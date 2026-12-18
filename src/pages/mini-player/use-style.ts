@@ -1,7 +1,5 @@
 import { useEffect } from "react";
 
-import { useSettings } from "@/store/settings";
-
 export const useStyle = () => {
   useEffect(() => {
     document.documentElement.style.background = "transparent";
@@ -11,11 +9,11 @@ export const useStyle = () => {
 
     const rootEl: HTMLDivElement | null = document.querySelector("#root");
     if (rootEl) {
-      rootEl.style.background = "rgb(var(--lili-color-surface) / 0.96)";
+      rootEl.style.background = "var(--ink-1)";
       rootEl.style.overflow = "hidden";
-      rootEl.style.borderRadius = `${Math.max(useSettings.getState().borderRadius, 12)}px`;
-      rootEl.style.border = "1px solid rgb(var(--lili-color-border) / 0.08)";
-      rootEl.style.boxShadow = "var(--lili-shadow-floating)";
+      rootEl.style.borderRadius = "10px";
+      rootEl.style.border = "1px solid var(--line-strong)";
+      rootEl.style.boxShadow = "var(--shadow-menu)";
     }
 
     return () => {

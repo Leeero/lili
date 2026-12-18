@@ -1,11 +1,10 @@
 import React, { useRef, useState, useCallback, useEffect } from "react";
 
-import { Spinner } from "@heroui/react";
 import { useInViewport, useMount } from "ahooks";
 
 import { DynamicType } from "@/common/constants/feed";
-import Empty from "@/components/empty";
 import { getWebDynamicFeedSpace, type WebDynamicItem } from "@/service/web-dynamic";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
 
 import DynamicItem from "./item";
 
@@ -69,15 +68,11 @@ const DynamicList: React.FC<DynamicListProps> = ({ mid, getScrollElement }) => {
   }, [inViewport, hasMore, isLoading, fetchData, offset, initialized]);
 
   if (!initialized && isLoading) {
-    return (
-      <div className="flex h-64 w-full items-center justify-center">
-        <Spinner size="lg" color="primary" />
-      </div>
-    );
+    return <StageSkeleton rows={4} />;
   }
 
   if (initialized && items.length === 0) {
-    return <Empty title="暂无动态" />;
+    return <StageState kind="empty" icon="bell" title="暂无动态" desc="这位创作者最近没有发布视频动态。" />;
   }
 
   return (
@@ -89,13 +84,8 @@ const DynamicList: React.FC<DynamicListProps> = ({ mid, getScrollElement }) => {
       </div>
 
       <div ref={loadMoreRef} className="flex w-full justify-center py-4">
-        {isLoading && (
-          <div className="text-default-500 flex items-center gap-2">
-            <Spinner size="sm" />
-            <span>Loading...</span>
-          </div>
-        )}
-        {!hasMore && items.length > 0 && <div className="text-default-500 text-sm">没有更多了</div>}
+        {isLoading && <span className="sec-count">加载中…</span>}
+        {!hasMore && items.length > 0 && <span className="sec-count">已显示全部动态</span>}
       </div>
     </div>
   );

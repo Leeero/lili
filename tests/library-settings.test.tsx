@@ -85,11 +85,11 @@ const Harness = () => {
   return <LibrarySettings control={control} />;
 };
 
-/** 找到「标题」对应复选框的 input；HeroUI 的 Checkbox 把 input 包在 label 里。 */
-const checkboxOf = (container: HTMLElement, title: string) => {
-  const label = Array.from(container.querySelectorAll("label")).find(item => item.textContent?.trim() === title);
-  return label?.querySelector("input") as HTMLInputElement | undefined;
-};
+/** 找到「标题」对应的舞台复选按钮（role=checkbox）。 */
+const checkboxOf = (container: HTMLElement, title: string) =>
+  Array.from(container.querySelectorAll<HTMLButtonElement>('[role="checkbox"]')).find(
+    item => item.textContent?.trim() === title,
+  );
 
 /**
  * 读表单当前值。
@@ -118,7 +118,7 @@ describe("library settings", () => {
     const second = checkboxOf(container, "古典");
     expect(first).toBeTruthy();
     expect(second).toBeTruthy();
-    expect(first!.checked).toBe(true);
+    expect(first).toHaveAttribute("aria-checked", "true");
 
     await act(async () => first!.click());
     expect(currentHiddenKeys()).toEqual(["favorite-folder:1"]);
@@ -139,7 +139,7 @@ describe("library settings", () => {
 
     const container = await render(<Harness />);
 
-    expect(container.textContent).toContain("登录后同步 B 站收藏");
+    expect(container.textContent).toContain("登录后可在此选择展示内容");
     expect(container.querySelectorAll("input[type='checkbox']")).toHaveLength(0);
   });
 });

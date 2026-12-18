@@ -1,9 +1,7 @@
-import React, { useState } from "react";
-
-import { Input } from "@heroui/react";
-import { RiCloseCircleFill } from "@remixicon/react";
+import { useState, type KeyboardEvent } from "react";
 
 import { formatElectronAcceleratorForDisplay, mapKeyToElectronAccelerator } from "@/common/utils/shortcut";
+import { StageIcon } from "@/ui/stage/icons";
 
 interface ShortcutRecorderProps {
   value: string;
@@ -16,48 +14,51 @@ interface ShortcutRecorderProps {
 const ShortcutKeyInput = ({ value, onChange, isDisabled, isInvalid, errorMessage }: ShortcutRecorderProps) => {
   const [focused, setFocused] = useState(false);
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    e.preventDefault();
-
-    if (e.key === "Backspace" || e.key === "Delete") {
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (isDisabled) return;
+    event.preventDefault();
+    if (event.key === "Backspace" || event.key === "Delete") {
       onChange("");
       return;
     }
-
-    if (e.key === "Escape") {
-      (e.currentTarget as HTMLElement).blur();
+    if (event.key === "Escape") {
+      event.currentTarget.blur();
       return;
     }
-
-    const shortcut = mapKeyToElectronAccelerator(e);
-    if (shortcut) {
-      onChange(shortcut);
-    }
+    const shortcut = mapKeyToElectronAccelerator(event);
+    if (shortcut) onChange(shortcut);
   };
 
   return (
-    <Input
-      value={formatElectronAcceleratorForDisplay(value)}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      onKeyDown={handleKeyDown}
-      color={focused ? "primary" : isInvalid ? "danger" : "default"}
-      endContent={
-        !isDisabled && value ? (
-          <button type="button" onClick={() => onChange("")} className="text-zinc-500 hover:text-zinc-300">
-            <RiCloseCircleFill size={16} />
+    <div>
+      <div
+        className={`field shortcut-recorder ${focused ? "is-focused" : ""} ${isInvalid ? "is-invalid" : ""} ${
+          isDisabled ? "is-disabled" : ""
+        }`}
+        role="button"
+        tabIndex={isDisabled ? -1 : 0}
+        aria-label="录制快捷键"
+        onClick={event => event.currentTarget.focus()}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        onKeyDown={handleKeyDown}
+      >
+        <span>{formatElectronAcceleratorForDisplay(value) || "未设置"}</span>
+        {!isDisabled && value && (
+          <button
+            type="button"
+            aria-label="清除快捷键"
+            onClick={event => {
+              event.stopPropagation();
+              onChange("");
+            }}
+          >
+            <StageIcon name="close" size={14} />
           </button>
-        ) : null
-      }
-      isDisabled={isDisabled}
-      isInvalid={isInvalid}
-      errorMessage={errorMessage}
-      classNames={{
-        innerWrapper: "cursor-pointer select-none",
-        input: "cursor-pointer select-none",
-      }}
-      readOnly
-    />
+        )}
+      </div>
+      {isInvalid && errorMessage && <span className="field-error">{errorMessage}</span>}
+    </div>
   );
 };
 

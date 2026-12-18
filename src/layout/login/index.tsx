@@ -1,11 +1,13 @@
-import React, { useCallback } from "react";
+import { useCallback, useState } from "react";
 
-import { Divider, Modal, ModalBody, ModalContent, Tab, Tabs, addToast } from "@heroui/react";
+import { Tab, Tabs, addToast } from "@heroui/react";
 import moment from "moment";
 
 import { useFavoritesStore } from "@/store/favorite";
 import { useToken } from "@/store/token";
 import { useUser } from "@/store/user";
+import { StageModal } from "@/ui/stage/overlay";
+import { StageButton } from "@/ui/stage/primitives";
 
 import CodeLogin from "./code-login";
 import PasswordLogin from "./password-login";
@@ -17,6 +19,7 @@ interface Props {
 }
 
 const Login = ({ isOpen, onOpenChange }: Props) => {
+  const [method, setMethod] = useState<"code" | "password">("code");
   const updateUser = useUser(state => state.updateUser);
   const updateToken = useToken(state => state.updateToken);
   const updateCreatedFavorites = useFavoritesStore(state => state.updateCreatedFavorites);
@@ -34,16 +37,13 @@ const Login = ({ isOpen, onOpenChange }: Props) => {
             nextCheckRefreshTime: moment().add(2, "days").unix(),
           });
         }
-
         await updateUser();
-
-        const user = useUser.getState().user;
-
-        if (user?.mid) {
+        const current = useUser.getState().user;
+        if (current?.mid) {
           await Promise.allSettled([
-            updateCreatedFavorites(user.mid),
-            updateCollectedFavorites(user.mid),
-            updateSeasonSeries(user.mid),
+            updateCreatedFavorites(current.mid),
+            updateCollectedFavorites(current.mid),
+            updateSeasonSeries(current.mid),
           ]);
         }
       } catch {
@@ -53,31 +53,40 @@ const Login = ({ isOpen, onOpenChange }: Props) => {
     [updateCollectedFavorites, updateCreatedFavorites, updateSeasonSeries, updateToken, updateUser],
   );
 
+  if (!isOpen) return null;
+
   return (
-    <Modal size="2xl" radius="md" isOpen={isOpen} isDismissable={false} onOpenChange={onOpenChange}>
-      <ModalContent>
-        <ModalBody className="flex-row items-center justify-center gap-8 py-8">
-          <QrcodeLogin onClose={onClose} updateUserData={updateUserData} />
-          <Divider className="h-42" orientation="vertical" />
-          <div className="w-[320px]">
-            <Tabs
-              aria-label="登录方式"
-              classNames={{ cursor: "rounded-medium", tabContent: "text-lg font-medium mb-4" }}
-              fullWidth
-              size="lg"
-              variant="underlined"
-            >
-              <Tab key="code" title="短信登录">
-                <CodeLogin onClose={onClose} updateUserData={updateUserData} />
-              </Tab>
-              <Tab key="password" title="密码登录">
-                <PasswordLogin onClose={onClose} updateUserData={updateUserData} />
-              </Tab>
-            </Tabs>
-          </div>
-        </ModalBody>
-      </ModalContent>
-    </Modal>
+    <StageModal
+      title="登录 lili"
+      desc="登录后可以同步收藏、关注与播放历史。"
+      onClose={onClose}
+      className="login-stage-modal"
+      actions={
+        <StageButton variant="ghost" onClick={onClose}>
+          关闭
+        </StageButton>
+      }
+    >
+      <div className="login-stage-body">
+        <QrcodeLogin onClose={onClose} updateUserData={updateUserData} />
+        <div className="login-stage-divider" />
+        <div className="login-stage-forms">
+          <Tabs
+            aria-label="登录方式"
+            selectedKey={method}
+            onSelectionChange={key => setMethod(key as "code" | "password")}
+            variant="underlined"
+          >
+            <Tab key="code" title="短信登录">
+              <CodeLogin onClose={onClose} updateUserData={updateUserData} />
+            </Tab>
+            <Tab key="password" title="密码登录">
+              <PasswordLogin onClose={onClose} updateUserData={updateUserData} />
+            </Tab>
+          </Tabs>
+        </div>
+      </div>
+    </StageModal>
   );
 };
 

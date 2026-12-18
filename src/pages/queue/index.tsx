@@ -1,31 +1,45 @@
-import { useMemo } from "react";
-import { useSearchParams } from "react-router";
+import { useMemo, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router";
 
-import { addToast } from "@heroui/react";
-
-import { getPlayModeList } from "@/common/constants/audio";
+import { PlayMode } from "@/common/constants/audio";
 import { buildQueueViewModel } from "@/features/player/queue";
-import { useQueueFixtureData } from "@/features/player/queue-fixture";
-import { QueueView, queueColumns, type QueueRow } from "@/features/player/queue-view";
-import SegmentNav from "@/layout/topbar/segment-nav";
-import { useRouteSegments } from "@/layout/use-route-segments";
+import { useStageMenu } from "@/layout/stage/use-stage-menu";
 import { useModalStore } from "@/store/modal";
 import { usePlayList } from "@/store/play-list";
+import { StageCover } from "@/ui/stage/cover";
+import { StagePageHead, StageState } from "@/ui/stage/display";
+import { formatTime } from "@/ui/stage/format";
+import { StageIcon } from "@/ui/stage/icons";
+import { StageMenu, StageModal, type StageMenuEntry } from "@/ui/stage/overlay";
+import { StageButton, StageIconButton, StageTabs } from "@/ui/stage/primitives";
 
-const MODE_LABEL = new Map(getPlayModeList().map(mode => [mode.value, mode.desc]));
+const MODE_LABEL: Record<PlayMode, string> = {
+  [PlayMode.Sequence]: "顺序播放",
+  [PlayMode.Loop]: "列表循环",
+  [PlayMode.Random]: "随机播放",
+  [PlayMode.Single]: "单曲循环",
+};
+
+const MODE_ICON = {
+  [PlayMode.Sequence]: "order",
+  [PlayMode.Loop]: "loop",
+  [PlayMode.Random]: "shuffle",
+  [PlayMode.Single]: "one",
+} as const;
 
 const QueuePage = () => {
-  const fixture = useQueueFixtureData();
-  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const list = usePlayList(state => state.list);
   const playId = usePlayList(state => state.playId);
   const nextId = usePlayList(state => state.nextId);
   const playMode = usePlayList(state => state.playMode);
   const keepPages = usePlayList(state => state.shouldKeepPagesOrderInRandomPlayMode);
-  const queue = useMemo(() => buildQueueViewModel(list, playId, nextId), [list, nextId, playId]);
-  const { segments, activeKey } = useRouteSegments();
-  const tabs = segments.length > 0 ? <SegmentNav segments={segments} activeKey={activeKey} /> : null;
+  const isPlaying = usePlayList(state => state.isPlaying);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const { menu, open, close } = useStageMenu();
   const filter = params.get("source") ?? "all";
+  const queue = useMemo(() => buildQueueViewModel(list, playId, nextId), [list, nextId, playId]);
   const filtered = useMemo(
     () =>
       queue.filter(row =>
@@ -33,104 +47,241 @@ const QueuePage = () => {
       ),
     [filter, queue],
   );
-  const rows = useMemo<QueueRow[]>(
-    () =>
-      filtered.map((row, index) => ({
-        id: row.id,
-        index: index + 1,
-        title: row.title,
-        subtitle: `${row.artist} · ${row.isCurrent ? "正在播放" : row.isNext ? "下一首播放" : "队列"}${row.partLabel ? ` · ${row.partLabel}` : ""}`,
-        status: row.isCurrent ? `正在播放 · ${MODE_LABEL.get(playMode)}` : `队列 · ${row.sourceLabel}`,
-        duration: row.duration,
-        art: row.cover,
-        artKey: row.id,
-      })),
-    [filtered, playMode],
-  );
 
-  const confirmClear = () =>
-    useModalStore.getState().onOpenConfirmModal({
-      title: "确认清空播放队列？",
-      description: "正在播放的内容也会停止，该操作无法撤销",
-      confirmText: "清空",
-      type: "danger",
-      onConfirm: async () => {
-        usePlayList.getState().clear();
-        return true;
-      },
-    });
-
-  const handleAction = async (row: QueueRow, key: string) => {
-    const item = list.find(candidate => candidate.id === row.id);
-    if (!item) return;
-    if (key === "play") await usePlayList.getState().playListItem(item.id);
-    if (key === "play-next") usePlayList.getState().addToNext(item);
-    if (key === "top") usePlayList.getState().reorder(list.indexOf(item), 0);
-    if (key === "remove") usePlayList.getState().delPage(item.id);
-    if (key === "favorite" && item.source !== "local") {
-      useModalStore.getState().onOpenFavSelectModal({
-        rid: item.id,
-        type: item.type === "mv" ? 2 : 12,
-        title: item.title,
-      });
-    }
-  };
-
-  if (fixture) {
-    return (
-      <QueueView
-        title={fixture.header.title}
-        lead={fixture.header.lead}
-        tabs={tabs}
-        pills={fixture.filterPills.map((pill, index) => ({ key: String(index), ...pill, action: index < 4 }))}
-        sectionTitle={fixture.section.title}
-        columns={queueColumns(fixture.section.head)}
-        rows={fixture.tracks}
-        currentId={fixture.tracks[0].id}
-        note={fixture.note}
-        onPillPress={() => undefined}
-        onRowAction={() => undefined}
-        onReorder={() => undefined}
-      />
-    );
-  }
-
-  const pills = [
-    { key: "play-all", label: "播放全部", kind: "primary" as const, action: true },
-    { key: "mode", label: `${MODE_LABEL.get(playMode)} ▾`, kind: "secondary" as const, action: true },
-    { key: "keep", label: `随机时保持分P顺序 · ${keepPages ? "开" : "关"}`, kind: "neutral" as const, action: true },
-    { key: "clear", label: "清空队列", kind: "neutral" as const, action: true },
-    { key: "count", label: `共 ${queue.length} 首`, kind: "accent" as const },
+  const tabItems = [
+    { key: "all", label: "全部", count: queue.length },
+    { key: "online", label: "音乐视频", count: queue.filter(row => row.item.source !== "local").length },
+    { key: "local", label: "本地文件", count: queue.filter(row => row.item.source === "local").length },
   ];
 
-  return (
-    <QueueView
+  const modeItems: StageMenuEntry[] = [
+    ...Object.entries(MODE_LABEL).map(([value, label]) => ({
+      key: value,
+      label,
+      icon: MODE_ICON[Number(value) as PlayMode],
+      checked: Number(value) === playMode,
+      onSelect: () => {
+        usePlayList.getState().setPlayMode(Number(value) as PlayMode);
+        close();
+      },
+    })),
+    { type: "separator" },
+    {
+      key: "keep",
+      label: "随机时保持分P顺序",
+      checked: keepPages,
+      onSelect: () => {
+        usePlayList.getState().setShouldKeepPagesOrderInRandomPlayMode(!keepPages);
+        close();
+      },
+    },
+  ];
+
+  const head = (
+    <StagePageHead
       title="播放队列"
-      lead="管理当前播放顺序，支持拖拽排序和分集展开。"
-      tabs={tabs}
-      pills={pills}
-      sectionTitle={`队列 · ${queue.length} 首`}
-      columns={queueColumns(["#", "标题", "来源 · 状态", "时长"])}
-      rows={rows}
-      currentId={playId}
-      compact
-      onPillPress={key => {
-        if (key === "play-all") {
-          const first = filtered[0];
-          if (first) void usePlayList.getState().playListItem(first.id);
-          else addToast({ title: "队列为空", color: "warning" });
-        }
-        if (key === "mode") usePlayList.getState().togglePlayMode();
-        if (key === "keep") usePlayList.getState().setShouldKeepPagesOrderInRandomPlayMode(!keepPages);
-        if (key === "clear" && list.length) confirmClear();
-      }}
-      onRowAction={(row, key) => void handleAction(row, key)}
-      onReorder={(from, to) => {
-        const source = filtered[from]?.item;
-        const target = filtered[to]?.item;
-        if (source && target) usePlayList.getState().reorder(list.indexOf(source), list.indexOf(target));
-      }}
+      sub={`共 ${queue.length} 首`}
+      actions={
+        <>
+          <StageButton
+            variant="lamp"
+            icon="play"
+            disabled={!filtered.length}
+            onClick={() => {
+              const first = filtered[0];
+              if (first) void usePlayList.getState().playListItem(first.id);
+            }}
+          >
+            播放全部
+          </StageButton>
+          <StageIconButton
+            icon={MODE_ICON[playMode]}
+            label={MODE_LABEL[playMode]}
+            onClick={event => open("mode", event)}
+          />
+          <StageButton
+            size="sm"
+            variant="ghost"
+            onClick={() => usePlayList.getState().setShouldKeepPagesOrderInRandomPlayMode(!keepPages)}
+          >
+            随机时保持分P顺序 · {keepPages ? "开" : "关"}
+          </StageButton>
+          <span className="sp" />
+          <StageButton
+            size="sm"
+            variant="danger"
+            icon="trash"
+            disabled={!queue.length}
+            onClick={() => setConfirmClear(true)}
+          >
+            清空队列
+          </StageButton>
+        </>
+      }
     />
+  );
+
+  return (
+    <div className="stage-page">
+      {head}
+      <StageTabs
+        items={tabItems}
+        active={filter}
+        onChange={key => {
+          const next = new URLSearchParams(params);
+          if (key === "all") next.delete("source");
+          else next.set("source", key);
+          setParams(next, { replace: true });
+        }}
+        label="队列来源"
+      />
+
+      {!queue.length ? (
+        <StageState
+          kind="empty"
+          icon="queue"
+          title="队列已清空"
+          desc="从音乐内容中添加歌曲，它们会按顺序在这里排队。"
+          actions={
+            <>
+              <StageButton variant="lamp" onClick={() => navigate("/")}>
+                去发现音乐
+              </StageButton>
+            </>
+          }
+        />
+      ) : !filtered.length ? (
+        <StageState
+          kind="empty"
+          icon="queue"
+          title={`队列里没有${filter === "online" ? "音乐视频" : "本地文件"}`}
+          actions={
+            <StageButton variant="lamp" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+              查看全部
+            </StageButton>
+          }
+        />
+      ) : (
+        <>
+          <div className="rows">
+            {filtered.map((row, index) => {
+              const current = row.item.id === playId;
+              const originalIndex = list.findIndex(item => item.id === row.item.id);
+              return (
+                <div className={`row ${current ? "is-current" : ""}`} key={row.id} data-preview={row.id}>
+                  <div className="row-lead">
+                    {current ? (
+                      <span className={`eq ${isPlaying ? "" : "paused"}`} aria-label="正在播放">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    ) : (
+                      <span className="row-idx num">{index + 1}</span>
+                    )}
+                    <button
+                      type="button"
+                      className="row-play"
+                      aria-label={`播放 ${row.title}`}
+                      onClick={() => void usePlayList.getState().playListItem(row.item.id)}
+                    >
+                      <StageIcon name="play" size={14} />
+                    </button>
+                  </div>
+                  <StageCover
+                    src={row.cover}
+                    alt={row.title}
+                    hue={(row.title.length * 37) % 360}
+                    className="row-cover"
+                  />
+                  <div className="row-main">
+                    <div className="row-title">
+                      <span className="t">{row.title}</span>
+                      {row.item.source === "local" && <span className="tag">本地</span>}
+                      {row.partLabel && <span className="tag">{row.partLabel}</span>}
+                    </div>
+                    <div className="row-sub">{row.artist}</div>
+                  </div>
+                  <div className="row-actions">
+                    {!current && (
+                      <StageIconButton
+                        icon="next"
+                        label="下一首播放"
+                        onClick={() => usePlayList.getState().addToNext(row.item)}
+                      />
+                    )}
+                    {index < filtered.length - 1 && (
+                      <StageIconButton
+                        icon="arrowdown"
+                        label="下移一位"
+                        onClick={() => {
+                          const target = filtered[index + 1];
+                          if (target)
+                            usePlayList.getState().reorder(
+                              originalIndex,
+                              list.findIndex(item => item.id === target.id),
+                            );
+                        }}
+                      />
+                    )}
+                    {row.item.source !== "local" && (
+                      <StageIconButton
+                        icon="heart"
+                        label="收藏到收藏夹"
+                        onClick={() =>
+                          useModalStore.getState().onOpenFavSelectModal({
+                            rid: row.item.id,
+                            type: row.item.type === "mv" ? 2 : 12,
+                            title: row.item.title,
+                          })
+                        }
+                      />
+                    )}
+                    <StageIconButton
+                      icon="close"
+                      label="移除"
+                      onClick={() => usePlayList.getState().delPage(row.item.id)}
+                    />
+                  </div>
+                  <div className="row-dur num">{formatTime(row.item.duration ?? 0)}</div>
+                </div>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {menu?.kind === "mode" && (
+        <StageMenu
+          items={modeItems}
+          label="播放模式"
+          style={{ position: "fixed", left: Math.max(8, menu.x), top: Math.max(8, menu.y - 40) }}
+        />
+      )}
+      {confirmClear && (
+        <StageModal
+          title="清空播放队列？"
+          desc="正在播放的内容也会停止，该操作无法撤销。"
+          onClose={() => setConfirmClear(false)}
+          actions={
+            <>
+              <StageButton variant="ghost" onClick={() => setConfirmClear(false)}>
+                取消
+              </StageButton>
+              <StageButton
+                variant="danger"
+                onClick={() => {
+                  usePlayList.getState().clear();
+                  setConfirmClear(false);
+                }}
+              >
+                清空队列
+              </StageButton>
+            </>
+          }
+        />
+      )}
+    </div>
   );
 };
 

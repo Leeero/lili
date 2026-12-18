@@ -15,8 +15,10 @@ import { appSettingsStore } from "../../store";
 import { sanitizeFilename } from "../../utils";
 import { getAudioWebStreamUrl } from "../api/audio-stream-url";
 import { getDashurl } from "../api/dash-url";
+import { getWebInterfaceView } from "../api/web-interface-view";
 import { convert } from "./ffmpeg-processor";
-import { ensureDir, getStreamAudioBandwidth, isUrlValid, removeDirOrFile, sortAudio } from "./utils";
+import { pickAudioStreamSource, pickDashAudioSource, pickDashVideoSource, pickPlayableCid } from "./source";
+import { ensureDir, isUrlValid, removeDirOrFile } from "./utils";
 
 const ChunkSize = 10 * 1024 * 1024; // 10MB
 const TempRootDir = path.join(os.tmpdir(), "lili-temp-downloader");
@@ -197,48 +199,71 @@ export class DownloadCore extends EventEmitter {
     await this.deleteTempFiles();
   }
 
+  /**
+   * 取播放地址必须带**真实** cid，而列表接口的 cid 不可信：
+   * 新歌/榜单接口给 `"0"`，音乐榜单甚至把 aid 填进 cid，用它们请求 playurl 只会
+   * 拿到 -400 / -404。所以这里每次都按 bvid 取一次稿件详情，只接受命中真实分P
+   * 清单的 cid（多P下载选中的分P就是清单里的），否则回落 1P。
+   */
+  private async resolveCid(): Promise<string> {
+    if (!this.bvid) throw new Error("can't get audio url：任务缺少 bvid，无法取音频流");
+    const view = await getWebInterfaceView({ bvid: this.bvid });
+    const cid = pickPlayableCid(view, this.cid);
+    if (!cid) {
+      // 稿件本身失效 / 不可见时 view 会带 code 回来（-404 无视频、62002 不可见…），
+      // 再往下请求 playurl 只会得到更含糊的 -400，所以这里直接把真实原因抛出去。
+      throw new Error(
+        `can't get audio url：稿件详情没有分P信息（bvid=${this.bvid}，code=${view?.code ?? "?"}，${view?.message ?? "无消息"}），稿件可能已失效或不可见`,
+      );
+    }
+    this.cid = cid;
+    return cid;
+  }
+
   private async setDownloadUrl() {
     if (this.sid) {
-      const getStreamUrlRes = await getAudioWebStreamUrl(this.sid);
-
-      if (getStreamUrlRes.data?.cdns?.[0]) {
-        const isFlac = getStreamUrlRes?.data?.type === 3;
-        this.audioUrl = getStreamUrlRes.data?.cdns?.[0];
-        this.audioCodecs = isFlac ? "flac" : "aac";
-        this.audioBandwidth = getStreamAudioBandwidth(getStreamUrlRes?.data?.type);
+      const streamRes = await getAudioWebStreamUrl(this.sid);
+      const source = pickAudioStreamSource(streamRes);
+      if (!source) {
+        throw new Error(
+          `can't get audio url：音频接口没有返回可用地址（sid=${this.sid}，code=${streamRes?.code ?? "?"}，${streamRes?.msg ?? "无消息"}）`,
+        );
       }
-    } else if (this.bvid && this.cid) {
+      this.audioUrl = source.url;
+      this.audioCodecs = source.codecs;
+      this.audioBandwidth = source.bandwidth;
+    } else if (this.bvid) {
+      const cid = await this.resolveCid();
       const dashData = await getDashurl({
         bvid: this.bvid,
-        cid: this.cid,
+        cid,
         fnval: 4048,
       });
 
-      const audioList = sortAudio(dashData?.data?.dash?.audio ?? []);
-      const bestVideoInfo = dashData?.data?.dash?.video?.[0];
-      const videoUrl = bestVideoInfo?.baseUrl || bestVideoInfo?.backupUrl?.[0];
-      const flacAudio = dashData?.data?.dash?.flac?.audio;
-      const dolbyAudio = dashData?.data?.dash?.dolby?.audio?.[0];
-      this.audioUrl =
-        flacAudio?.baseUrl ||
-        flacAudio?.backupUrl?.[0] ||
-        dolbyAudio?.baseUrl ||
-        dolbyAudio?.backupUrl?.[0] ||
-        audioList[0]?.baseUrl ||
-        audioList[0]?.backupUrl?.[0];
-      this.audioCodecs = flacAudio?.codecs || dolbyAudio?.codecs || audioList[0]?.codecs;
-      this.audioBandwidth = flacAudio?.bandwidth || dolbyAudio?.bandwidth || audioList[0]?.bandwidth;
+      const audio = pickDashAudioSource(dashData?.data?.dash);
+      if (audio) {
+        this.audioUrl = audio.url;
+        this.audioCodecs = audio.codecs;
+        this.audioBandwidth = audio.bandwidth;
+      } else if (this.outputFileType === "audio") {
+        throw new Error(
+          `can't get audio url：播放地址接口没有返回音频流（bvid=${this.bvid}，cid=${cid}，code=${dashData?.code ?? "?"}，${dashData?.message ?? "无消息"}）`,
+        );
+      }
+
       if (this.outputFileType === "video") {
-        this.videoUrl = videoUrl;
-        this.videoResolution = `${bestVideoInfo?.width}*${bestVideoInfo?.height}`;
-        const frameRate = bestVideoInfo?.frameRate || bestVideoInfo?.frame_rate;
-        this.videoFrameRate = frameRate ? String(Math.floor(Number(frameRate))) : "";
+        const video = pickDashVideoSource(dashData?.data?.dash);
+        this.videoUrl = video?.url;
+        this.videoResolution = video?.resolution;
+        this.videoFrameRate = video?.frameRate ?? "";
       }
     }
 
     // 有些视频可能没有音频流
     if (this.outputFileType === "audio" && !this.audioUrl) {
-      throw new Error("can't get audio url");
+      throw new Error(
+        `can't get audio url：任务缺少稿件标识（bvid=${String(this.bvid ?? "空")}，sid=${String(this.sid ?? "空")}），请删除后重新添加`,
+      );
     }
 
     if (this.outputFileType === "video" && !this.videoUrl) {

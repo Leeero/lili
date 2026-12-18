@@ -1,43 +1,38 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Controller, type Control } from "react-hook-form";
 
-import { Button, Form, Input, Select, SelectItem, addToast } from "@heroui/react";
+import { addToast } from "@heroui/react";
+
+import { StageButton, StageField } from "@/ui/stage/primitives";
+
+import { SettingsSelect } from "./settings-layout";
 
 interface ProxySettingsProps {
   control: Control<AppSettings>;
 }
 
-const PROXY_TYPE_OPTIONS: { key: ProxyType; label: string }[] = [
-  { key: "none", label: "不使用代理" },
-  { key: "http", label: "HTTP 代理" },
-  { key: "socks4", label: "SOCKS4 代理" },
-  { key: "socks5", label: "SOCKS5 代理" },
+const PROXY_TYPE_OPTIONS = [
+  { value: "none", label: "不使用代理" },
+  { value: "http", label: "HTTP 代理" },
+  { value: "socks4", label: "SOCKS4 代理" },
+  { value: "socks5", label: "SOCKS5 代理" },
 ];
 
-const EMPTY_PROXY: ProxySettings = {
-  type: "none",
-  host: "",
-  port: undefined,
-  username: "",
-  password: "",
-};
+const EMPTY_PROXY: ProxySettings = { type: "none", host: "", port: undefined, username: "", password: "" };
 
 const ProxyEditor = ({ value, onApply }: { value: ProxySettings; onApply: (value: ProxySettings) => void }) => {
   const [draft, setDraft] = useState(value);
-  // 校验时机：字段 blur 或用户尝试应用之后才标红，选完代理类型不立刻报错。
   const [touched, setTouched] = useState({ host: false, port: false });
-
   useEffect(() => setDraft(value), [value]);
 
-  const setProxy = (patch: Partial<ProxySettings>) => setDraft(current => ({ ...current, ...patch }));
+  const patch = (next: Partial<ProxySettings>) => setDraft(current => ({ ...current, ...next }));
   const needsAddress = draft.type !== "none";
-  const isValid = !needsAddress || (Boolean(draft.host.trim()) && Boolean(draft.port && draft.port <= 65535));
-  const isDirty = JSON.stringify(draft) !== JSON.stringify(value);
+  const valid = !needsAddress || (Boolean(draft.host?.trim()) && Boolean(draft.port && draft.port <= 65535));
+  const dirty = JSON.stringify(draft) !== JSON.stringify(value);
   const showPassword = draft.type === "http" || draft.type === "socks5";
 
   const apply = () => {
-    if (!isValid) {
-      // 点了应用但没填完：把两条字段的错误同时揭示出来。
+    if (!valid) {
       setTouched({ host: true, port: true });
       return;
     }
@@ -46,90 +41,86 @@ const ProxyEditor = ({ value, onApply }: { value: ProxySettings; onApply: (value
   };
 
   return (
-    <div className="w-full max-w-[520px] space-y-5">
-      <div className="w-[240px] max-sm:w-full">
-        <Select
-          disallowEmptySelection
-          aria-label="代理类型"
-          selectedKeys={new Set([draft.type])}
-          onSelectionChange={keys => {
-            const next = Array.from(keys)[0] as ProxyType | undefined;
-            setProxy({ type: next ?? "none" });
-          }}
-        >
-          {PROXY_TYPE_OPTIONS.map(option => (
-            <SelectItem key={option.key}>{option.label}</SelectItem>
-          ))}
-        </Select>
-      </div>
-
+    <div className="proxy-form">
+      <SettingsSelect
+        label="代理类型"
+        value={draft.type}
+        options={PROXY_TYPE_OPTIONS}
+        onChange={type => patch({ type: type as ProxyType })}
+      />
       {needsAddress && (
         <>
-          <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-            <Input
-              label="主机"
-              placeholder="例如 127.0.0.1"
-              value={draft.host ?? ""}
-              isInvalid={touched.host && !draft.host.trim()}
-              errorMessage="请输入代理主机"
-              onBlur={() => setTouched(t => ({ ...t, host: true }))}
-              onValueChange={host => setProxy({ host })}
-            />
-            <Input
-              label="端口"
-              placeholder="1–65535"
-              inputMode="numeric"
-              value={draft.port ? String(draft.port) : ""}
-              isInvalid={touched.port && (!draft.port || draft.port > 65535)}
-              errorMessage="请输入有效端口"
-              onBlur={() => setTouched(t => ({ ...t, port: true }))}
-              onValueChange={nextValue => {
-                const port = Number(nextValue.trim());
-                setProxy({ port: Number.isInteger(port) && port > 0 ? port : undefined });
-              }}
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 max-sm:grid-cols-1">
-            <Input
-              label="用户名（可选）"
-              value={draft.username ?? ""}
-              onValueChange={username => setProxy({ username })}
-            />
-            {showPassword && (
-              <Input
-                label="密码（可选）"
-                type="password"
-                value={draft.password ?? ""}
-                onValueChange={password => setProxy({ password })}
+          <div className="proxy-grid">
+            <div className="proxy-field">
+              <span>主机</span>
+              <StageField
+                placeholder="例如 127.0.0.1"
+                value={draft.host ?? ""}
+                aria-label="代理主机"
+                onBlur={() => setTouched(current => ({ ...current, host: true }))}
+                onChange={event => patch({ host: event.target.value })}
               />
+              {touched.host && !draft.host?.trim() && <span className="field-error">请输入代理主机</span>}
+            </div>
+            <div className="proxy-field">
+              <span>端口</span>
+              <StageField
+                placeholder="1–65535"
+                inputMode="numeric"
+                value={draft.port ? String(draft.port) : ""}
+                aria-label="代理端口"
+                onBlur={() => setTouched(current => ({ ...current, port: true }))}
+                onChange={event => {
+                  const port = Number(event.target.value.trim());
+                  patch({ port: Number.isInteger(port) && port > 0 ? port : undefined });
+                }}
+              />
+              {touched.port && (!draft.port || draft.port > 65535) && (
+                <span className="field-error">请输入有效端口</span>
+              )}
+            </div>
+          </div>
+          <div className="proxy-grid">
+            <div className="proxy-field">
+              <span>用户名（可选）</span>
+              <StageField
+                value={draft.username ?? ""}
+                aria-label="代理用户名"
+                onChange={event => patch({ username: event.target.value })}
+              />
+            </div>
+            {showPassword && (
+              <div className="proxy-field">
+                <span>密码（可选）</span>
+                <StageField
+                  type="password"
+                  value={draft.password ?? ""}
+                  aria-label="代理密码"
+                  onChange={event => patch({ password: event.target.value })}
+                />
+              </div>
             )}
           </div>
         </>
       )}
-
-      <div className="flex justify-end gap-2">
-        <Button variant="light" isDisabled={!isDirty} onPress={() => setDraft(value)}>
+      <div className="page-actions">
+        <StageButton variant="ghost" disabled={!dirty} onClick={() => setDraft(value)}>
           撤销修改
-        </Button>
-        <Button color="primary" isDisabled={!isDirty || !isValid} onPress={apply}>
+        </StageButton>
+        <StageButton variant="lamp" disabled={!dirty || !valid} onClick={apply}>
           应用代理设置
-        </Button>
+        </StageButton>
       </div>
     </div>
   );
 };
 
-const ProxySettings: React.FC<ProxySettingsProps> = ({ control }) => {
-  return (
-    <Form className="space-y-6">
-      <Controller
-        control={control}
-        name="proxySettings"
-        render={({ field }) => <ProxyEditor value={field.value ?? EMPTY_PROXY} onApply={field.onChange} />}
-      />
-    </Form>
-  );
-};
+const ProxySettings = ({ control }: ProxySettingsProps) => (
+  <Controller
+    control={control}
+    name="proxySettings"
+    render={({ field }) => <ProxyEditor value={field.value ?? EMPTY_PROXY} onApply={field.onChange} />}
+  />
+);
 
 export default ProxySettings;

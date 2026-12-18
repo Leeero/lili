@@ -283,6 +283,7 @@ export const DEFAULT_SEARCH_PLACEHOLDER = "搜索音乐视频或创作者";
  */
 export const SEARCH_PLACEHOLDER_BY_ROUTE: Readonly<Record<string, string>> = {
   "/collection/:id": "搜索收藏夹与合集",
+  "/local-music": "搜索本地音乐（按标题过滤）",
 };
 
 /** 解析某个路径的搜索占位。未登记的路由回落缺省值。 */

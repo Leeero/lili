@@ -4,10 +4,9 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import { useShallow } from "zustand/react/shallow";
 
-import ScrollContainer from "@/components/scroll-container";
 import { useAppUpdateStore } from "@/store/app-update";
 import { useSettings } from "@/store/settings";
-import { SegmentedControl, type SegmentItem } from "@/ui/primitives/segmented-control";
+import { StagePageHead } from "@/ui/stage/display";
 
 import LibrarySettings from "./library-settings";
 import ProxySettings from "./proxy-settings";
@@ -174,12 +173,6 @@ const SETTINGS_NAV_ITEMS = [
 const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
   const system = useSystemSettingsForm();
 
-  const tabItems: SegmentItem[] = SETTINGS_NAV_ITEMS.map(item => ({
-    key: item.key,
-    label: item.label,
-    href: `/settings?tab=${item.key}`,
-  }));
-
   const renderContent = () => {
     switch (selectedTab) {
       case "general":
@@ -192,14 +185,7 @@ const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
       case "playback":
         return <SystemSettingsTab {...system} section="playback" />;
       case "download":
-        return (
-          <>
-            <SystemSettingsTab {...system} section="download" />
-            <p className="settings4188-empty-note mt-6">
-              本地音乐目录仍在「本地音乐」页面中管理，已有目录配置保持不变。
-            </p>
-          </>
-        );
+        return <SystemSettingsTab {...system} section="download" />;
       case "shortcut":
         return <ShortcutSettingsPage />;
       case "advanced":
@@ -213,19 +199,27 @@ const SettingsDetails = ({ selectedTab }: { selectedTab: SettingsTab }) => {
     }
   };
 
+  const navigate = useNavigate();
+
   return (
-    <ScrollContainer enableBackToTop resetOnChange={selectedTab} className="h-full w-full">
-      <div className="settings4188-page">
-        <SegmentedControl
-          className="settings4188-tabs mb-[26px] max-md:mb-[20px]"
-          label="设置分类"
-          items={tabItems}
-          activeKey={selectedTab}
-          variant="underline"
-        />
-        {renderContent()}
+    <div className="stage-page">
+      <StagePageHead title="设置" />
+      <div className="set-wrap">
+        <nav className="set-nav" aria-label="设置分类">
+          {SETTINGS_NAV_ITEMS.map(item => (
+            <button
+              key={item.key}
+              type="button"
+              aria-current={selectedTab === item.key}
+              onClick={() => navigate(`/settings?tab=${item.key}`)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
+        <div>{renderContent()}</div>
       </div>
-    </ScrollContainer>
+    </div>
   );
 };
 

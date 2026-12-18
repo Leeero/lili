@@ -1,9 +1,9 @@
 import React, { useRef } from "react";
 
-import { Button, addToast } from "@heroui/react";
-import { RiExportFill, RiImportFill } from "@remixicon/react";
+import { addToast } from "@heroui/react";
 
 import { useSettings } from "@/store/settings";
+import { StageButton } from "@/ui/stage/primitives";
 import { defaultAppSettings } from "@shared/settings/app-settings";
 import { StoreNameMap } from "@shared/store";
 
@@ -57,12 +57,12 @@ const ImportExport = () => {
   return (
     <div className="flex items-center space-x-2">
       <input ref={fileInputRef} type="file" accept="application/json" hidden onChange={handleImportFileChange} />
-      <Button size="sm" radius="md" startContent={<RiExportFill size={16} />} onPress={handleExport}>
+      <StageButton size="sm" icon="download" onClick={() => void handleExport()}>
         导出配置
-      </Button>
-      <Button size="sm" radius="md" startContent={<RiImportFill size={16} />} onPress={handleImportClick}>
+      </StageButton>
+      <StageButton size="sm" icon="up" onClick={handleImportClick}>
         导入配置
-      </Button>
+      </StageButton>
     </div>
   );
 };

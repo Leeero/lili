@@ -1,153 +1,101 @@
 import { useEffect, useState } from "react";
 
-import { addToast, Button, Modal, ModalBody, ModalContent, ModalFooter, ModalHeader, Progress } from "@heroui/react";
-import { RiInformationLine } from "@remixicon/react";
 import { filesize } from "filesize";
 import { useShallow } from "zustand/react/shallow";
 
 import { useAppUpdateStore } from "@/store/app-update";
 import { useModalStore } from "@/store/modal";
+import { StageModal } from "@/ui/stage/overlay";
+import { StageButton } from "@/ui/stage/primitives";
 
 import Typography from "../typography";
 
 const ReleaseNoteModal = () => {
-  const { isReleaseNoteModalOpen, onReleaseNoteModalOpenChange } = useModalStore(
+  const { open, onOpenChange } = useModalStore(
     useShallow(state => ({
-      isReleaseNoteModalOpen: state.isReleaseNoteModalOpen,
-      onReleaseNoteModalOpenChange: state.onReleaseNoteModalOpenChange,
+      open: state.isReleaseNoteModalOpen,
+      onOpenChange: state.onReleaseNoteModalOpenChange,
     })),
   );
   const releaseNotes = useAppUpdateStore(state => state.releaseNotes);
   const [status, setStatus] = useState<DownloadAppUpdateStatus>();
-  const [downloadProgress, setDownloadProgress] = useState<DownloadAppProgressInfo>();
-  const [downloadInfo, setDownloadInfo] = useState<DownloadInfo>();
+  const [progress, setProgress] = useState<DownloadAppProgressInfo>();
+  const [info, setInfo] = useState<DownloadInfo>();
   const [error, setError] = useState<string>();
 
   const startDownload = async () => {
     setStatus("downloading");
     try {
       await window.electron.downloadAppUpdate();
-    } catch (e) {
+    } catch (reason) {
       setStatus("error");
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  };
-
-  const handleOpenInstaller = async () => {
-    try {
-      if (downloadInfo?.filePath) {
-        const ok = await window.electron.showFileInFolder(downloadInfo.filePath);
-        if (!ok) {
-          addToast({
-            title: "无法打开安装包文件夹",
-            color: "danger",
-          });
-        }
-        return ok;
-      }
-    } catch (e) {
-      addToast({
-        title: e instanceof Error ? e.message : String(e),
-        color: "danger",
-      });
+      setError(reason instanceof Error ? reason.message : String(reason));
     }
   };
 
   useEffect(() => {
-    const removeListener = window.electron.onDownloadAppProgress(info => {
-      setStatus(info.status);
-      switch (info.status) {
-        case "downloading":
-          setDownloadProgress(info.processInfo);
-          break;
-        case "downloaded":
-          setDownloadInfo(info.downloadInfo);
-          break;
-        case "error":
-          setError(info.error);
-          break;
-      }
+    return window.electron.onDownloadAppProgress(next => {
+      setStatus(next.status);
+      if (next.status === "downloading") setProgress(next.processInfo);
+      if (next.status === "downloaded") setInfo(next.downloadInfo);
+      if (next.status === "error") setError(next.error);
     });
-
-    return () => {
-      removeListener();
-    };
   }, []);
 
-  return (
-    <>
-      <Modal
-        radius="md"
-        shouldBlockScroll={false}
-        scrollBehavior="inside"
-        size="lg"
-        isOpen={isReleaseNoteModalOpen}
-        onOpenChange={onReleaseNoteModalOpenChange}
-        isKeyboardDismissDisabled
-        isDismissable={false}
-        disableAnimation
-        classNames={{ base: "manage4188-modal" }}
-      >
-        <ModalContent>
-          <ModalHeader>✨ 有新版本更新</ModalHeader>
-          <ModalBody className="px-0">
-            {releaseNotes?.trim() ? (
-              <Typography content={releaseNotes} />
-            ) : (
-              <div className="text-center text-sm text-zinc-500 dark:text-zinc-400">暂无更新日志</div>
-            )}
-          </ModalBody>
-          {status === "downloading" && Boolean(downloadProgress?.percent) && (
-            <Progress radius="none" className="w-full" color="primary" value={downloadProgress?.percent} />
-          )}
-          <ModalFooter className="items-center justify-between">
-            <div className="min-w-0 flex-auto">
-              {status === "downloading" && (
-                <div className="items-center">{filesize(downloadProgress?.bytesPerSecond || 0)}/s</div>
-              )}
-              {status === "error" && <span className="text-danger block truncate">{error}</span>}
-            </div>
-            {status === "downloaded" ? (
-              <div className="inline-flex items-center space-x-2">
-                <span className="inline-flex items-center space-x-1">
-                  <RiInformationLine size={16} />
-                  <span className="text-sm text-zinc-500 dark:text-zinc-400">安装包已下载完成</span>
-                </span>
-                {window.electron.isSupportAutoUpdate() ? (
-                  <Button color="primary" onPress={window.electron.quitAndInstall}>
-                    退出并安装更新
-                  </Button>
-                ) : (
-                  <Button color="primary" onPress={handleOpenInstaller}>
-                    打开安装包文件夹
-                  </Button>
-                )}
-              </div>
-            ) : (
-              <div className="inline-flex items-center space-x-2">
-                {Boolean(downloadProgress) && (
-                  <span>
-                    {downloadProgress?.transferred ? filesize(downloadProgress.transferred) : "-"}/
-                    {downloadProgress?.total ? filesize(downloadProgress.total) : "-"}
-                  </span>
-                )}
+  if (!open) return null;
 
-                <Button
-                  color="primary"
-                  isLoading={status === "downloading"}
-                  onPress={startDownload}
-                  startContent={
-                    Boolean(downloadProgress?.percent) && <span>{downloadProgress?.percent.toFixed(2)}%</span>
-                  }
-                >
-                  {status === "downloading" ? "正在下载" : "下载更新"}
-                </Button>
-              </div>
-            )}
-          </ModalFooter>
-        </ModalContent>
-      </Modal>
-    </>
+  const downloaded = status === "downloaded";
+  const downloading = status === "downloading";
+
+  return (
+    <StageModal
+      title="lili 有新版本"
+      desc="下载更新后，重启 lili 完成安装。"
+      onClose={() => onOpenChange(false)}
+      actions={
+        <>
+          <StageButton variant="ghost" onClick={() => onOpenChange(false)}>
+            稍后
+          </StageButton>
+          {downloaded ? (
+            <StageButton
+              variant="lamp"
+              onClick={() =>
+                window.electron.isSupportAutoUpdate()
+                  ? window.electron.quitAndInstall()
+                  : void window.electron.showFileInFolder(info?.filePath ?? "")
+              }
+            >
+              {window.electron.isSupportAutoUpdate() ? "退出并安装更新" : "打开安装包文件夹"}
+            </StageButton>
+          ) : (
+            <StageButton variant="lamp" icon="download" disabled={downloading} onClick={() => void startDownload()}>
+              {downloading ? `正在下载 ${progress?.percent?.toFixed(0) ?? 0}%` : "下载更新"}
+            </StageButton>
+          )}
+        </>
+      }
+    >
+      <div className="release-stage">
+        {releaseNotes?.trim() ? <Typography content={releaseNotes} /> : <p className="lyric-note">暂无更新日志</p>}
+        {downloading && (
+          <div className="update-prog">
+            <div className="bar">
+              <i style={{ width: `${progress?.percent ?? 0}%` }} />
+            </div>
+            <span className="num">{progress?.percent?.toFixed(0) ?? 0}%</span>
+          </div>
+        )}
+        {downloading && progress && (
+          <p className="sec-count">
+            {filesize(progress.transferred || 0)} / {filesize(progress.total || 0)} ·{" "}
+            {filesize(progress.bytesPerSecond || 0)}/s
+          </p>
+        )}
+        {downloaded && <p className="sec-count">安装包已下载完成，可以退出并安装。</p>}
+        {status === "error" && <p className="set-note">{error || "下载失败"}</p>}
+      </div>
+    </StageModal>
   );
 };
 

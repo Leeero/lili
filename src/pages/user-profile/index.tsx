@@ -1,32 +1,34 @@
-import React, { useRef } from "react";
-import { NavLink, useParams, useSearchParams } from "react-router";
+import { useRef, type CSSProperties } from "react";
+import { useParams, useSearchParams } from "react-router";
 
 import { useRequest } from "ahooks";
 
 import { UserRelation } from "@/common/constants/relation";
-import ScrollContainer, { type ScrollRefObject } from "@/components/scroll-container";
+import { hueFromString } from "@/features/stage/hue";
+import { postRelationModify, UserRelationAction } from "@/service/relation-modify";
 import { getRelationStat } from "@/service/relation-stat";
 import { getXSpaceSettings } from "@/service/space-setting";
 import { getSpaceWbiAccInfo } from "@/service/space-wbi-acc-info";
 import { getSpaceWbiAccRelation } from "@/service/space-wbi-acc-relation";
+import { openLoginModal } from "@/store/login-modal";
 import { useUser } from "@/store/user";
-import { PageState } from "@/ui/states/page-state";
+import { StageAvatar } from "@/ui/stage/cover";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { formatCount } from "@/ui/stage/format";
+import { StageButton, StageTabs, StageTag } from "@/ui/stage/primitives";
+import { hslChannels } from "@/ui/stage/tint";
 
 import DynamicList from "./dynamic-list";
 import Favorites from "./favorites";
 import VideoPost from "./post";
 import VideoSeries from "./series";
-import SpaceInfo from "./space-info";
 
-/**
- * 用户个人中心
- */
 const UserProfile = () => {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
-  const user = useUser(s => s.user);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const user = useUser(state => state.user);
   const isSelf = String(user?.mid) === id;
-  const scrollRef = useRef<ScrollRefObject>(null);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const {
     data: userInfo,
@@ -35,145 +37,182 @@ const UserProfile = () => {
     refresh: retryUserInfo,
   } = useRequest(
     async () => {
-      const res = await getSpaceWbiAccInfo({
-        mid: id as string,
-      });
-
-      if (res.code === 0) {
-        return res.data;
-      }
-
-      // 失败必须抛出来：此前它静默返回 undefined，页面于是永远停在骨架 + 无限
-      // spinner 上，用户看不到「失败了」，也看不到「可以重试」。
+      const res = await getSpaceWbiAccInfo({ mid: id as string });
+      if (res.code === 0) return res.data;
       throw new Error(res.message || "获取创作者信息失败");
     },
-    {
-      ready: !!id,
-      refreshDeps: [user?.isLogin, id],
-    },
+    { ready: Boolean(id), refreshDeps: [user?.isLogin, id] },
   );
 
   const { data: relationWithMe, refreshAsync: refreshRelation } = useRequest(
     async () => {
-      const res = await getSpaceWbiAccRelation({
-        mid: Number(id),
-      });
-
+      const res = await getSpaceWbiAccRelation({ mid: Number(id) });
       return res.data?.relation?.attribute;
     },
-    {
-      ready: Boolean(user?.isLogin) && !!id,
-      refreshDeps: [id],
-    },
+    { ready: Boolean(user?.isLogin) && Boolean(id), refreshDeps: [id] },
   );
 
   const { data: relationStats } = useRequest(
     async () => {
-      const res = await getRelationStat({
-        vmid: Number(id),
-      });
-
+      const res = await getRelationStat({ vmid: Number(id) });
       return res.data;
     },
-    {
-      ready: Boolean(id) && relationWithMe !== UserRelation.Blocked,
-      refreshDeps: [id],
-    },
+    { ready: Boolean(id) && relationWithMe !== UserRelation.Blocked, refreshDeps: [id] },
   );
 
   const { data: spacePrivacy } = useRequest(
     async () => {
-      const res = await getXSpaceSettings({
-        mid: Number(id),
-        web_location: "333.1387",
-      });
-
+      const res = await getXSpaceSettings({ mid: Number(id), web_location: "333.1387" });
       return res.data?.privacy;
     },
-    {
-      ready: !!id,
-      refreshDeps: [id],
-    },
+    { ready: Boolean(id), refreshDeps: [id] },
   );
 
   const tabs = [
     {
-      label: "音乐内容",
       key: "video",
-      content: <VideoPost getScrollElement={() => scrollRef.current?.osInstance()?.elements().viewport || null} />,
+      label: "音乐内容",
+      content: <VideoPost />,
     },
     {
-      label: "播放列表",
       key: "union",
-      content: <VideoSeries getScrollElement={() => scrollRef.current?.osInstance()?.elements().viewport || null} />,
+      label: "播放列表",
+      content: <VideoSeries />,
     },
     {
-      label: "收藏",
       key: "collection",
+      label: "收藏",
       hidden: !isSelf && !spacePrivacy?.fav_video,
-      content: <Favorites getScrollElement={() => scrollRef.current?.osInstance()?.elements().viewport || null} />,
+      content: <Favorites />,
     },
     {
-      label: "动态",
       key: "dynamic",
-      content: (
-        <DynamicList
-          mid={Number(id)}
-          getScrollElement={() => scrollRef.current?.osInstance()?.elements().viewport || null}
-        />
-      ),
+      label: "动态",
+      content: <DynamicList mid={Number(id)} getScrollElement={() => scrollRef.current} />,
     },
   ].filter(item => !item.hidden);
+
   const requestedTab = searchParams.get("tab") ?? "video";
   const activeTab = tabs.find(item => item.key === requestedTab) ?? tabs[0];
 
   if (loading) {
-    return <PageState kind="loading" className="h-full" />;
-  }
-
-  // 接口失败、或无效 id（空间不存在）都在这里收口：可重试，而不是无限 spinner。
-  // 这里**不设**登录门禁：B 站的空间内容本身是公开的，未登录也能看，
-  // 缺的是「拿不到内容」的出口，不是登录态。
-  if (error || !userInfo) {
     return (
-      <PageState
-        kind="error"
-        className="h-full"
-        description={error?.message}
-        actionLabel="重新加载"
-        onAction={() => void retryUserInfo()}
-      />
+      <div className="stage-page">
+        <StageSkeleton rows={6} />
+      </div>
     );
   }
 
-  return (
-    <ScrollContainer enableBackToTop ref={scrollRef} className="h-full w-full">
-      <div className="social4188-profile">
-        <SpaceInfo
-          spaceInfo={userInfo}
-          relationStats={relationStats}
-          relationWithMe={relationWithMe}
-          refreshRelation={refreshRelation}
+  if (error || !userInfo) {
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="error"
+          title="创作者信息加载失败"
+          desc={error?.message || "这个主页可能不存在或已被注销。"}
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={() => void retryUserInfo()}>
+              重新加载
+            </StageButton>
+          }
         />
-        {relationWithMe !== UserRelation.Blocked && (
-          <>
-            <nav className="social4188-tabs" aria-label="创作者内容类型">
-              {tabs.map(tab => (
-                <NavLink
-                  key={tab.key}
-                  to={`/user/${id}?tab=${tab.key}`}
-                  className={activeTab?.key === tab.key ? "is-active" : undefined}
-                  aria-current={activeTab?.key === tab.key ? "page" : undefined}
-                >
-                  {tab.label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className="social4188-profile-content">{activeTab?.content}</div>
-          </>
-        )}
       </div>
-    </ScrollContainer>
+    );
+  }
+
+  if (relationWithMe === UserRelation.Blocked) {
+    return (
+      <div className="stage-page">
+        <div className="cr-head">
+          <StageAvatar name={userInfo.name} src={userInfo.face} hue={hueFromString(userInfo.name)} size={88} />
+          <div>
+            <h1 className="cr-name">{userInfo.name}</h1>
+            <p className="cr-sign">已拉黑这位创作者，内容与页签不再显示。</p>
+          </div>
+        </div>
+        <StageState
+          kind="guest"
+          icon="lock"
+          title="看不到这位创作者的内容"
+          desc="取消拉黑需要在 B 站客户端操作，完成后回到这里刷新。"
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={() => void retryUserInfo()}>
+              刷新数据
+            </StageButton>
+          }
+        />
+      </div>
+    );
+  }
+
+  const hue = hueFromString(userInfo.name || String(id));
+  const heroStyle = { "--hero-a": hslChannels(hue, 55, 42) } as CSSProperties;
+  const isFollow = [UserRelation.Followed, UserRelation.MutualFollowed].includes(relationWithMe as UserRelation);
+
+  const toggleFollow = async () => {
+    if (!user?.isLogin) return;
+    const act = isFollow
+      ? UserRelationAction.Unfollow
+      : relationWithMe === UserRelation.Unfollowed
+        ? UserRelationAction.Follow
+        : UserRelationAction.Unblock;
+    const res = await postRelationModify({ fid: Number(id), act });
+    if (res?.code === 0) await refreshRelation();
+  };
+
+  return (
+    <div className="stage-page profile-stage" ref={scrollRef}>
+      <div className="cr-banner" style={heroStyle} aria-hidden="true" />
+      <div className="cr-head">
+        <StageAvatar name={userInfo.name} src={userInfo.face} hue={hue} size={88} />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <h1 className="cr-name">
+            <span>{userInfo.name}</span>
+            {Boolean(userInfo.official?.role) && <StageTag>{userInfo.official.title || "认证"}</StageTag>}
+            {Boolean(userInfo.vip?.status) && <StageTag variant="lamp">大会员</StageTag>}
+            <StageTag>Lv{userInfo.level ?? 0}</StageTag>
+          </h1>
+          <p className="cr-sign">{userInfo.sign || "这个创作者还没有填写简介"}</p>
+          <div className="cr-stats">
+            <span>
+              <b className="num">{relationStats?.follower !== undefined ? formatCount(relationStats.follower) : "—"}</b>{" "}
+              粉丝
+            </span>
+            <span>
+              <b className="num">
+                {relationStats?.following !== undefined ? formatCount(relationStats.following) : "—"}
+              </b>{" "}
+              关注
+            </span>
+          </div>
+        </div>
+        {!isSelf &&
+          (user?.isLogin ? (
+            <StageButton
+              variant={isFollow ? "ghost" : "lamp"}
+              icon={isFollow ? "check" : "plus"}
+              onClick={() => void toggleFollow()}
+            >
+              {isFollow ? "已关注" : "关注"}
+            </StageButton>
+          ) : (
+            <StageButton variant="lamp" icon="plus" onClick={openLoginModal}>
+              关注
+            </StageButton>
+          ))}
+      </div>
+      <StageTabs
+        items={tabs.map(tab => ({ key: tab.key, label: tab.label }))}
+        active={activeTab?.key ?? "video"}
+        onChange={key => {
+          const next = new URLSearchParams(searchParams);
+          next.set("tab", key);
+          setSearchParams(next);
+        }}
+        label="创作者内容类型"
+      />
+      <div className="profile-stage-body">{activeTab?.content}</div>
+    </div>
   );
 };
 

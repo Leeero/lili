@@ -16,7 +16,7 @@ const createMiniPlayer = () => {
     show: true,
     hasShadow: true,
     width: 360,
-    height: 140,
+    height: 132,
     resizable: false,
     roundedCorners: false,
     center: true,

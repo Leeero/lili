@@ -19,6 +19,7 @@
 @import "./semantic.css";
 @import "./geometry.css";
 @import "./4188/index.css";
+@import "./stage/index.css";
 
 /* ============================================================================
    无障碍：减少动效

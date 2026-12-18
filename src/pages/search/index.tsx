@@ -1,328 +1,420 @@
-import React, { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 
-import { RiArrowRightSLine, RiFolderMusicLine } from "@remixicon/react";
+import { addToast } from "@heroui/react";
 
-import Empty from "@/components/empty";
-import ScrollContainer, { type ScrollRefObject } from "@/components/scroll-container";
-import { PLAYLIST_DETAIL_TRACK_ACTIONS } from "@/features/playlist/track-actions";
-import { useSearchFixture, useSearchFixtureData } from "@/features/search/fixture";
-import { SearchView } from "@/features/search/search-view";
+import type { Track } from "@/domain/track";
+
+import { adaptSearchVideoToTrack } from "@/adapters/track/search";
+import { formatUrlProtocol } from "@/common/utils/url";
+import { executePlaylistBulkAction } from "@/features/playlist/bulk-actions";
+import { StageTrackList, type StageTrackViewMode } from "@/features/stage/track-list";
+import { postRelationModify, UserRelationAction } from "@/service/relation-modify";
+import { getRelationRelations } from "@/service/relation-relations";
 import {
   getWebInterfaceWbiSearchType,
   type SearchUserItem,
   type SearchVideoItem,
 } from "@/service/web-interface-search-type";
+import { openLoginModal } from "@/store/login-modal";
 import { useSearchHistory } from "@/store/search-history";
-import { useSearchSegments } from "@/store/search-segments";
-import { useSettings } from "@/store/settings";
-import { AnnotationBand } from "@/ui/patterns/annotation-band";
+import { useUser } from "@/store/user";
+import { StageAvatar } from "@/ui/stage/cover";
+import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
+import { formatCount } from "@/ui/stage/format";
+import { StageIcon } from "@/ui/stage/icons";
+import { StageButton, StageChip, StageSegmented, StageTag, StageTabs } from "@/ui/stage/primitives";
 
-import { CreatorPreview } from "./creator-preview";
-import { DEFAULT_SORT_ORDER, isSortOrder, type SearchViewMode, type SortOrder } from "./search-sort";
-import { SearchTabs } from "./search-tabs";
-import { SearchType } from "./search-type";
-import UserList from "./user-list";
-import VideoList from "./video-list";
+import type { SortOrder } from "./search-sort";
 
-import "./search-4188.css";
+type Tab = "all" | "video" | "user";
 
-/**
- * 屏 06 的夹具渲染（`?fixture=06-search`）。
- *
- * 注解带放在 `<SearchView>` 的**兄弟**位置：它 `position: absolute; top 598`
- * （`anchor="high"`，屏 06 的 noteTop 容器相对值），定位上下文是壳层 `<main>`，
- * 必须落在滚动容器之外（见屏 01 LibraryView 的同款说明）。
- */
-const FixtureSearch = () => {
-  const fixture = useSearchFixtureData();
-  const [searchParams] = useSearchParams();
-  const setCounts = useSearchSegments(state => state.setCounts);
+const SORT_OPTIONS: { value: SortOrder; label: string }[] = [
+  { value: "totalrank", label: "综合排序" },
+  { value: "click", label: "最多播放" },
+  { value: "pubdate", label: "最新发布" },
+  { value: "dm", label: "最多弹幕" },
+  { value: "stow", label: "最多收藏" },
+];
 
-  useEffect(() => {
-    if (fixture) setCounts(fixture.counts);
-  }, [fixture, setCounts]);
+const VIEW_ITEMS = [
+  { key: "list", label: <StageIcon name="list" title="列表" />, ariaLabel: "列表" },
+  { key: "grid", label: <StageIcon name="grid" title="网格" />, ariaLabel: "网格" },
+  { key: "compact", label: <StageIcon name="rows" title="紧凑" />, ariaLabel: "紧凑" },
+];
 
-  if (!fixture) return null;
+interface UserResult extends SearchUserItem {
+  is_followed?: boolean;
+}
 
-  return (
-    <>
-      <SearchView
-        query={fixture.query}
-        localLink={fixture.localLink}
-        lead={fixture.lead}
-        videoSectionTitle={fixture.videoSectionTitle}
-        videos={fixture.videos}
-        creatorSectionTitle={fixture.creatorSectionTitle}
-        creators={fixture.creators}
-        rowActions={PLAYLIST_DETAIL_TRACK_ACTIONS}
-        demoActionRowIds={searchParams.get("preview") === "4188" ? [] : fixture.demoActionRowIds}
-        onQueryChange={() => {
-          /* 夹具模式不触网：比对需要画面稳定。 */
-        }}
-        onLocalLinkPress={() => {
-          /* 夹具模式不跳转。 */
-        }}
-        onRowAction={() => {
-          /* 夹具模式不触网。 */
-        }}
-      />
-      {/* 文字跨度收 1216px 复现设计的两行断点（行 2 = 「主操作。」）——
-          Chrome 排版比设计稿 PDF 窄，不收宽度会排成一行。
-          spec-lock meta.revisions 1.3.14（字体度量差补偿）。 */}
-      {searchParams.get("preview") !== "4188" && (
-        <AnnotationBand anchor="high" className="[&>span:last-child]:max-w-[1216px]">
-          {fixture.note}
-        </AnnotationBand>
-      )}
-    </>
-  );
-};
+const CreatorCard = ({
+  user,
+  followed,
+  onOpen,
+  onFollow,
+}: {
+  user: UserResult;
+  followed: boolean;
+  onOpen: () => void;
+  onFollow: () => void;
+}) => (
+  <div className="creator-card">
+    <StageAvatar
+      name={user.uname || "创作者"}
+      src={user.upic ? formatUrlProtocol(user.upic) : undefined}
+      hue={(user.mid * 37) % 360}
+      size={44}
+    />
+    <div style={{ minWidth: 0 }}>
+      <div className="n">
+        <button type="button" className="link" onClick={onOpen}>
+          {user.uname || "未知创作者"}
+        </button>
+        {user.official_verify?.type !== undefined && user.official_verify.type >= 0 && (
+          <StageTag>{user.official_verify.desc || "认证"}</StageTag>
+        )}
+      </div>
+      <div className="s">
+        {typeof user.fans === "number" ? `${formatCount(user.fans)} 粉丝` : "B 站创作者"}
+        {user.level !== undefined ? ` · Lv${user.level}` : ""}
+      </div>
+    </div>
+    <div className="acts">
+      <StageButton size="sm" variant={followed ? "ghost" : "default"} onClick={onFollow}>
+        {followed ? "已关注" : "关注"}
+      </StageButton>
+    </div>
+  </div>
+);
 
-const isSearchType = (value: string | null): value is SearchType =>
-  value !== null && Object.values(SearchType).includes(value as SearchType);
-
-const SearchResults = () => {
+const SearchPage = () => {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const scrollerRef = useRef<ScrollRefObject>(null);
-  const storeKeyword = useSearchHistory(s => s.keyword);
-  // 查询词本身也进 URL：否则刷新 / 分享链接时 order、music、mode 还在，结果却
-  // 因为 keyword 只活在内存里而变成空页。冷启动没有 store 值时用 `?q=` 兜底。
-  const queryParam = searchParams.get("q") ?? "";
-  const keyword = storeKeyword || queryParam;
+  const [params, setParams] = useSearchParams();
+  const keyword = useSearchHistory(state => state.keyword);
+  const user = useUser(state => state.user);
+  const tab = (params.get("type") as Tab) || "all";
+  const order = (params.get("order") as SortOrder) || "totalrank";
+  const musicOnly = params.get("music") !== "0";
+  const [view, setView] = useState<StageTrackViewMode>(params.get("mode") === "grid" ? "grid" : "list");
+  const [videos, setVideos] = useState<Track[]>([]);
+  const [videoTotal, setVideoTotal] = useState<number | null>(null);
+  const [videoPage, setVideoPage] = useState(1);
+  const [users, setUsers] = useState<UserResult[]>([]);
+  const [userTotal, setUserTotal] = useState<number | null>(null);
+  const [userPage, setUserPage] = useState(1);
+  const [loading, setLoading] = useState(false);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [error, setError] = useState(false);
+  const [followed, setFollowed] = useState<Record<number, boolean>>({});
+  const seq = useRef(0);
 
-  const videoCount = useSearchSegments(state => state.videoCount);
-  const creatorCount = useSearchSegments(state => state.creatorCount);
-  const setVideoCount = useSearchSegments(state => state.setVideoCount);
-  const setCreatorCount = useSearchSegments(state => state.setCreatorCount);
-  const resetCounts = useSearchSegments(state => state.reset);
-  const settingMode = useSettings(state => state.displayMode);
+  const setParam = (key: string, value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value === null) next.delete(key);
+    else next.set(key, value);
+    setParams(next, { replace: true });
+  };
 
-  const typeParam = searchParams.get("type");
-  const type = isSearchType(typeParam) ? typeParam : SearchType.All;
-  const orderParam = searchParams.get("order");
-  const order: SortOrder = isSortOrder(orderParam) ? orderParam : DEFAULT_SORT_ORDER;
-  const musicOnly = searchParams.get("music") !== "0";
-  const modeParam = searchParams.get("mode");
-  const mode: SearchViewMode =
-    modeParam === "card" || modeParam === "list" ? modeParam : settingMode === "card" ? "card" : "list";
-
-  useEffect(() => {
-    resetCounts();
-  }, [keyword, resetCounts]);
-
-  useEffect(() => {
-    if (!storeKeyword && queryParam) useSearchHistory.setState({ keyword: queryParam });
-  }, [storeKeyword, queryParam]);
-
-  useEffect(() => {
-    if (!keyword || searchParams.get("q") === keyword) return;
-    const next = new URLSearchParams(searchParams);
-    next.set("q", keyword);
-    setSearchParams(next, { replace: true });
-  }, [keyword, searchParams, setSearchParams]);
-
-  /**
-   * 非当前 tab 的结果数。每个列表只负责自己那一类（视频列表写视频数、创作者
-   * 列表写创作者数），所以直接落在 `?type=user` / `?type=video` 时另一侧的 tab
-   * 会没有数字。这里只补**当前 tab 不会产出**的那个计数，避免和列表请求重复。
-   */
-  useEffect(() => {
-    if (!keyword) return;
-    let cancelled = false;
-
-    if (type === SearchType.User && videoCount === null) {
-      void getWebInterfaceWbiSearchType<SearchVideoItem>({
+  const fetchVideos = useCallback(
+    async (page: number) => {
+      const res = await getWebInterfaceWbiSearchType<SearchVideoItem>({
         search_type: "video",
         keyword,
-        page: 1,
-        page_size: 1,
+        page,
+        page_size: 24,
         order,
         ...(musicOnly && { tids: 3 }),
-      })
-        .then(res => {
-          if (!cancelled) setVideoCount(res?.data?.numResults ?? null);
-        })
-        .catch(() => {
-          /* 计数失败不影响结果列表本身：tab 上不显示数字即可。 */
-        });
-    }
+      });
+      return {
+        items: (res?.data?.result ?? []).map(adaptSearchVideoToTrack),
+        total: res?.data?.numResults ?? 0,
+      };
+    },
+    [keyword, musicOnly, order],
+  );
 
-    if (type === SearchType.Video && creatorCount === null) {
-      void getWebInterfaceWbiSearchType<SearchUserItem>({
+  const fetchUsers = useCallback(
+    async (page: number) => {
+      const res = await getWebInterfaceWbiSearchType<SearchUserItem>({
         search_type: "bili_user",
         keyword,
-        page: 1,
-        page_size: 1,
+        page,
+        page_size: 20,
         order: 0,
         order_sort: 0,
-      })
-        .then(res => {
-          if (!cancelled) setCreatorCount(res?.data?.numResults ?? null);
-        })
-        .catch(() => {
-          /* 同上。 */
-        });
+      });
+      const items = res?.data?.result ?? [];
+      let withRelation: UserResult[] = items.map(item => ({ ...item, is_followed: false }));
+      if (items.length && user?.isLogin) {
+        try {
+          const relation = await getRelationRelations({ fids: items.map(item => item.mid).join(",") });
+          if (relation.code === 0 && relation.data) {
+            withRelation = items.map(item => ({
+              ...item,
+              is_followed: relation.data[item.mid]?.attribute === 2 || relation.data[item.mid]?.attribute === 6,
+            }));
+          }
+        } catch {
+          /* 关注状态拿不到时按未关注展示。 */
+        }
+      }
+      return { items: withRelation, total: res?.data?.numResults ?? 0 };
+    },
+    [keyword, user?.isLogin],
+  );
+
+  const loadAll = useCallback(async () => {
+    if (!keyword) return;
+    const requestId = ++seq.current;
+    setLoading(true);
+    setError(false);
+    try {
+      const [videoResult, userResult] = await Promise.all([fetchVideos(1), fetchUsers(1)]);
+      if (requestId !== seq.current) return;
+      setVideos(videoResult.items);
+      setVideoTotal(videoResult.total);
+      setVideoPage(1);
+      setUsers(userResult.items);
+      setUserTotal(userResult.total);
+      setUserPage(1);
+      setFollowed(Object.fromEntries(userResult.items.map(item => [item.mid, Boolean(item.is_followed)])));
+    } catch {
+      if (requestId === seq.current) setError(true);
+    } finally {
+      if (requestId === seq.current) setLoading(false);
     }
+  }, [fetchUsers, fetchVideos, keyword]);
 
-    return () => {
-      cancelled = true;
-    };
-  }, [keyword, type, order, musicOnly, videoCount, creatorCount, setVideoCount, setCreatorCount]);
+  useEffect(() => {
+    void loadAll();
+  }, [loadAll]);
 
-  const updateParams = (patch: Record<string, string | null>, options?: { push?: boolean }) => {
-    const next = new URLSearchParams(searchParams);
-    Object.entries(patch).forEach(([key, value]) => {
-      if (value === null) next.delete(key);
-      else next.set(key, value);
+  const loadMore = async (kind: "video" | "user") => {
+    if (loadingMore) return;
+    setLoadingMore(true);
+    try {
+      if (kind === "video") {
+        const next = await fetchVideos(videoPage + 1);
+        setVideos(previous => [...previous, ...next.items]);
+        setVideoPage(page => page + 1);
+      } else {
+        const next = await fetchUsers(userPage + 1);
+        setUsers(previous => [...previous, ...next.items]);
+        setUserPage(page => page + 1);
+        setFollowed(previous => ({
+          ...previous,
+          ...Object.fromEntries(next.items.map(item => [item.mid, Boolean(item.is_followed)])),
+        }));
+      }
+    } catch {
+      addToast({ title: "加载更多失败", color: "danger" });
+    } finally {
+      setLoadingMore(false);
+    }
+  };
+
+  const toggleFollow = async (creator: UserResult) => {
+    if (!user?.isLogin) {
+      openLoginModal();
+      return;
+    }
+    const isFollowed = followed[creator.mid] ?? false;
+    const res = await postRelationModify({
+      fid: creator.mid,
+      act: isFollowed ? UserRelationAction.Unfollow : UserRelationAction.Follow,
+      re_src: 11,
     });
-    if (keyword) next.set("q", keyword);
-    // tab 是可回退的浏览位置（后退应回到上一个 tab）；排序 / 过滤 / 视图只是
-    // 同一结果集的呈现开关，用 replace 避免每点一次就多一条历史。
-    setSearchParams(next, { replace: !options?.push });
+    if (res.code === 0) {
+      setFollowed(previous => ({ ...previous, [creator.mid]: !isFollowed }));
+      addToast({ title: isFollowed ? "已取消关注" : "已关注", color: "success" });
+    } else {
+      addToast({ title: res.message || "操作失败", color: "danger" });
+    }
   };
 
-  const setType = (next: SearchType) => {
-    if (next === type) return;
-    updateParams({ type: next === SearchType.All ? null : next }, { push: true });
-  };
-
-  const setOrder = (next: SortOrder) => {
-    updateParams({ order: next === DEFAULT_SORT_ORDER ? null : next });
-  };
-
-  const setMusicOnly = (next: boolean) => {
-    updateParams({ music: next ? null : "0" });
-  };
-
-  const setMode = (next: SearchViewMode) => {
-    updateParams({ mode: next });
-  };
+  const localSearch = () => navigate(`/local-music?key=${encodeURIComponent(keyword)}`);
 
   if (!keyword) {
-    return <Empty />;
+    return (
+      <div className="stage-page">
+        <StageState
+          kind="empty"
+          icon="search"
+          title="搜索音乐视频或创作者"
+          desc="输入歌名、创作者或一段旋律的关键词。"
+          actions={
+            <StageButton
+              variant="lamp"
+              onClick={() => {
+                useSearchHistory.getState().add("夏夜的风");
+              }}
+            >
+              试试「夏夜的风」
+            </StageButton>
+          }
+        />
+      </div>
+    );
   }
 
-  const total = videoCount !== null && creatorCount !== null ? videoCount + creatorCount : null;
-  const summary =
-    type === SearchType.Video
-      ? videoCount === null
-        ? "正在搜索…"
-        : `共 ${videoCount} 个音乐视频 · 来自 B 站`
-      : type === SearchType.User
-        ? creatorCount === null
-          ? "正在搜索…"
-          : `共 ${creatorCount} 个创作者 · 来自 B 站`
-        : videoCount === null
-          ? "正在搜索…"
-          : creatorCount === null
-            ? `共 ${videoCount} 个视频 · 来自 B 站`
-            : `共 ${total} 个结果 · 来自 B 站`;
-  const counts: Record<SearchType, number | null> = {
-    [SearchType.All]: total,
-    [SearchType.Video]: videoCount,
-    [SearchType.User]: creatorCount,
-  };
-  const getScrollElement = () => scrollerRef.current?.osInstance()?.elements().viewport ?? null;
-  const openLocalSearch = () => navigate(`/local-music?key=${encodeURIComponent(keyword)}`);
+  const head = (
+    <StagePageHead
+      title={`「${keyword}」`}
+      sub={`找到 ${videoTotal ?? "—"} 个音乐视频、${userTotal ?? "—"} 位创作者`}
+      actions={
+        <StageButton icon="disc" onClick={localSearch}>
+          在本地音乐中搜索
+        </StageButton>
+      }
+    />
+  );
+
+  const tabs = (
+    <StageTabs
+      items={[
+        { key: "all", label: "综合" },
+        { key: "video", label: "音乐视频", count: videoTotal ?? undefined },
+        { key: "user", label: "创作者", count: userTotal ?? undefined },
+      ]}
+      active={tab}
+      onChange={key => setParam("type", key === "all" ? null : key)}
+      label="搜索结果类型"
+    />
+  );
+
+  const tools = (
+    <div className="page-tools">
+      <StageSelect
+        label={SORT_OPTIONS.find(option => option.value === order)?.label ?? "综合排序"}
+        menuLabel="排序"
+        ariaLabel="排序方式"
+        items={SORT_OPTIONS.map(option => ({
+          key: option.value,
+          label: option.label,
+          checked: option.value === order,
+        }))}
+        onSelect={key => setParam("order", key === "totalrank" ? null : key)}
+      />
+      <StageChip label="仅音乐分区" active={musicOnly} onClick={() => setParam("music", null)} />
+      <StageChip label="全部分区" active={!musicOnly} onClick={() => setParam("music", "0")} />
+      <span className="sp" />
+      <StageButton
+        size="sm"
+        icon="play"
+        disabled={!videos.length}
+        onClick={() => void executePlaylistBulkAction("play-all", videos)}
+      >
+        播放全部 {videos.length} 首
+      </StageButton>
+      <StageSegmented
+        items={VIEW_ITEMS}
+        active={view}
+        onChange={key => {
+          setView(key as StageTrackViewMode);
+          setParam("mode", key);
+        }}
+        label="显示样式"
+      />
+    </div>
+  );
+
+  const creatorGrid = (list: UserResult[]) => (
+    <div className="creator-grid">
+      {list.map(creator => (
+        <CreatorCard
+          key={creator.mid}
+          user={creator}
+          followed={followed[creator.mid] ?? false}
+          onOpen={() => navigate(`/user/${creator.mid}`)}
+          onFollow={() => void toggleFollow(creator)}
+        />
+      ))}
+    </div>
+  );
+
+  const videoBlock = (list: Track[], preview = false) => (
+    <StageTrackList
+      tracks={preview ? list.slice(0, 6) : list}
+      view={view}
+      emptyText="没有找到音乐视频，换个关键词试试。"
+    />
+  );
 
   return (
-    <ScrollContainer
-      enableBackToTop
-      ref={scrollerRef}
-      className="h-full w-full"
-      resetOnChange={`${keyword}|${type}|${order}|${musicOnly}|${mode}`}
-    >
-      <div className="search4188-results-page">
-        <header className="search4188-head">
-          <div className="search4188-heading">
-            <h1>搜索 “{keyword}”</h1>
-            <p className="search4188-summary" aria-live="polite">
-              {summary}
-            </p>
-          </div>
-          <button type="button" className="search4188-local" onClick={openLocalSearch}>
-            <RiFolderMusicLine size={15} aria-hidden="true" />
-            在本地音乐中搜索
-            <RiArrowRightSLine size={14} aria-hidden="true" />
-          </button>
-        </header>
-
-        <SearchTabs value={type} counts={counts} onChange={setType} />
-
-        <div
-          id="search-panel-all"
-          role="tabpanel"
-          aria-labelledby="search-tab-all"
-          hidden={type !== SearchType.All}
-          className="search4188-panel"
-        >
-          {type === SearchType.All && (
-            <>
-              <CreatorPreview keyword={keyword} onSeeAll={() => setType(SearchType.User)} />
-              <VideoList
-                keyword={keyword}
-                getScrollElement={getScrollElement}
-                order={order}
-                musicOnly={musicOnly}
-                mode={mode}
-                onOrderChange={setOrder}
-                onMusicOnlyChange={setMusicOnly}
-                onModeChange={setMode}
-                onLocalSearch={openLocalSearch}
-                preview
-                onSeeAll={() => setType(SearchType.Video)}
-              />
-            </>
+    <div className="stage-page">
+      {head}
+      {tabs}
+      {loading ? (
+        <StageSkeleton rows={8} />
+      ) : error ? (
+        <StageState
+          kind="error"
+          title="搜索失败"
+          desc="搜索服务暂时没有响应。"
+          actions={
+            <StageButton variant="lamp" icon="refresh" onClick={() => void loadAll()}>
+              重新加载
+            </StageButton>
+          }
+        />
+      ) : tab === "user" ? (
+        <>
+          {users.length ? (
+            creatorGrid(users)
+          ) : (
+            <StageState kind="empty" icon="users" title="没有找到相关创作者" desc="换一个关键词试试。" />
           )}
-        </div>
-
-        <div
-          id="search-panel-video"
-          role="tabpanel"
-          aria-labelledby="search-tab-video"
-          hidden={type !== SearchType.Video}
-          className="search4188-panel"
-        >
-          {type === SearchType.Video && (
-            <VideoList
-              keyword={keyword}
-              getScrollElement={getScrollElement}
-              order={order}
-              musicOnly={musicOnly}
-              mode={mode}
-              onOrderChange={setOrder}
-              onMusicOnlyChange={setMusicOnly}
-              onModeChange={setMode}
-              onLocalSearch={openLocalSearch}
-            />
+          {users.length < (userTotal ?? 0) && (
+            <div className="load-more">
+              <StageButton disabled={loadingMore} onClick={() => void loadMore("user")}>
+                加载更多
+              </StageButton>
+            </div>
           )}
-        </div>
-
-        <div
-          id="search-panel-user"
-          role="tabpanel"
-          aria-labelledby="search-tab-user"
-          hidden={type !== SearchType.User}
-          className="search4188-panel"
-        >
-          {type === SearchType.User && <UserList keyword={keyword} getScrollElement={getScrollElement} />}
-        </div>
-      </div>
-    </ScrollContainer>
+        </>
+      ) : tab === "video" ? (
+        <>
+          {tools}
+          {videoBlock(videos)}
+          {videos.length < (videoTotal ?? 0) && (
+            <div className="load-more">
+              <StageButton disabled={loadingMore} onClick={() => void loadMore("video")}>
+                加载更多
+              </StageButton>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <section className="sec">
+            <div className="sec-head">
+              <h2 className="sec-title">创作者</h2>
+              <span className="sec-count num">{userTotal ?? 0}</span>
+              <div className="sec-actions">
+                <StageButton size="sm" variant="ghost" onClick={() => setParam("type", "user")}>
+                  查看全部
+                </StageButton>
+              </div>
+            </div>
+            {users.length ? creatorGrid(users.slice(0, 4)) : <div className="lyric-note">没有找到相关创作者。</div>}
+          </section>
+          <section className="sec">
+            <div className="sec-head">
+              <h2 className="sec-title">音乐视频</h2>
+              <span className="sec-count num">{videoTotal ?? 0}</span>
+              <div className="sec-actions">
+                <StageButton size="sm" variant="ghost" onClick={() => setParam("type", "video")}>
+                  查看全部
+                </StageButton>
+              </div>
+            </div>
+            {tools}
+            {videoBlock(videos, true)}
+          </section>
+        </>
+      )}
+    </div>
   );
 };
 
-/**
- * 路由入口只做一件事：夹具模式（`?fixture=06-search`）直接渲染设计稿的 SearchView，
- * 不挂真实结果页的取数 / 计数 effect —— 否则父组件的 `reset()` 会把夹具刚写入的
- * 顶栏分段计数清掉。
- */
-const Search = () => {
-  const fixtureEnabled = useSearchFixture();
-  if (fixtureEnabled) return <FixtureSearch />;
-  return <SearchResults />;
-};
-
-export default Search;
+export default SearchPage;

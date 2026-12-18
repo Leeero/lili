@@ -1,13 +1,13 @@
 import React from "react";
 
-import { Checkbox, addToast } from "@heroui/react";
+import { addToast } from "@heroui/react";
 import { useShallow } from "zustand/react/shallow";
 
 import AsyncButton from "@/components/async-button";
 import ShortcutKeyInput from "@/components/shortcut-key-input";
 import { useShortcutSettings } from "@/store/shortcuts";
 
-import { SettingsSection } from "./settings-layout";
+import { SettingsSection, SettingsSwitch } from "./settings-layout";
 
 const ShortcutSettingsPage = () => {
   const { shortcuts, globalShortcuts, enableGlobalShortcuts, refresh, update, reset } = useShortcutSettings(
@@ -136,14 +136,14 @@ const ShortcutSettingsPage = () => {
         })}
       </div>
       <div className="settings4188-shortcut-foot">
-        <Checkbox
-          color="primary"
-          size="sm"
-          isSelected={enableGlobalShortcuts}
-          onValueChange={handleToggleEnableGlobalShortcut}
-        >
-          启用全局快捷键
-        </Checkbox>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+          <SettingsSwitch
+            aria-label="启用全局快捷键"
+            isSelected={enableGlobalShortcuts}
+            onValueChange={value => void handleToggleEnableGlobalShortcut(value)}
+          />
+          <span>启用全局快捷键</span>
+        </span>
       </div>
     </SettingsSection>
   );

@@ -4,6 +4,7 @@ import type { List as NewMusicItem } from "@/service/web-interface-new-music";
 import type { List as NewMusicBannerItem } from "@/service/web-interface-new-music-banner";
 
 import { formatUrlProtocol } from "@/common/utils/url";
+import { normalizeCid } from "@shared/media/cid";
 
 const creator = (id?: number | string, name?: string) => {
   if (id === undefined && !name) return undefined;
@@ -44,7 +45,9 @@ export const adaptRankItemToTrack = (item: RankItem, fallback: string): Track =>
     sourceRef: {
       aid: aid ? String(aid) : undefined,
       bvid: bvid || undefined,
-      cid: archive?.cid || item.cid || undefined,
+      // 音乐榜单接口的 cid 不可信：related_archive.cid 填的是 aid，顶层 cid 属于
+      // 另一个稿件。这里留空，播放与下载都按 bvid 重新取真实 cid。
+      cid: undefined,
     },
   };
 };
@@ -56,12 +59,13 @@ export const adaptNewMusicToTrack = (item: NewMusicItem, fallback: string): Trac
   album: item.album || undefined,
   cover: item.cover,
   creator: creator(undefined, item.author),
+  duration: item.duration,
   playCount: item.total_vv,
   publishedAt: item.publish_time,
   sourceRef: {
     aid: item.aid,
     bvid: item.bvid,
-    cid: item.cid,
+    cid: normalizeCid(item.cid),
   },
 });
 
@@ -75,7 +79,7 @@ export const adaptNewMusicBannerToTrack = (item: NewMusicBannerItem, fallback: s
   sourceRef: {
     aid: item.aid === undefined ? undefined : String(item.aid),
     bvid: item.bvid,
-    cid: item.cid === undefined ? undefined : String(item.cid),
+    cid: normalizeCid(item.cid),
   },
 });
 

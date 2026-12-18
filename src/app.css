@@ -1,13 +1,9 @@
 @import "tailwindcss";
 @import "./ui/tokens/index.css";
-@import "./features/discover/discover-4188.css";
-@import "./features/player/queue-4188.css";
-@import "./features/assets/assets-4188.css";
-@import "./features/social/social-4188.css";
-@import "./features/downloads/manage-4188.css";
+@import "./ui/stage/stage.css";
+@import "./layout/stage/stage-shell.css";
+@import "./pages/stage-pages.css";
 @import "./pages/settings/settings-4188.css";
-@import "./pages/mini-player/mini-player-4188.css";
-@import "./pages/now-playing/now-playing-4188.css";
 
 @plugin "./hero.ts";
 @plugin "@tailwindcss/typography";
@@ -16,6 +12,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant lili-theme-4188 (&:is(.lili-theme-4188 *));
+@custom-variant lili-theme-stage (&:is(.lili-theme-stage *));
 
 @layer base {
   h1 {

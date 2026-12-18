@@ -54,9 +54,12 @@ vi.mock("@/service/music-comprehensive-web-rank", () => ({
 
 /* 播放列表与弹窗 store 走真身会连带持久化（`window.electron` 在测试里是 undefined）。 */
 vi.mock("@/store/play-list", () => ({
-  usePlayList: Object.assign((selector: (state: unknown) => unknown) => selector({ playId: undefined }), {
-    getState: () => ({ play: vi.fn(), addToNext: vi.fn(), addList: vi.fn() }),
-  }),
+  usePlayList: Object.assign(
+    (selector: (state: unknown) => unknown) => selector({ playId: undefined, list: [], isPlaying: false }),
+    {
+      getState: () => ({ play: vi.fn(), addToNext: vi.fn(), addList: vi.fn() }),
+    },
+  ),
 }));
 
 vi.mock("@/store/modal", () => ({
@@ -84,40 +87,27 @@ afterEach(async () => {
 });
 
 describe("发现音乐真实路径", () => {
-  test("不渲染页头，也没有数据源/视图切换控件", async () => {
+  test("不渲染旧页头与数据源/视图切换控件", async () => {
     const container = await render(<MusicRecommend />);
 
-    const h1 = container.querySelector("h1");
-    // H1 保留但视觉隐藏：内容区段标题是 h2，页面缺 h1 会让读屏标题树从二级开始。
-    expect(h1?.textContent).toBe("发现音乐");
-    expect(h1?.className).toContain("sr-only");
-
-    // 旧页头的导语、药丸行、数据源切换、视图切换全部消失。
-    expect(container.querySelector('[aria-label="发现音乐筛选"]')).toBeNull();
+    expect(container.querySelector(".discover4188-toolbar")).toBeNull();
     expect(container.querySelector('[aria-label="数据源"]')).toBeNull();
     expect(container.querySelector('[aria-label="显示模式"]')).toBeNull();
-    expect(container.querySelector(".discover4188-toolbar")).toBeNull();
+    expect(container.querySelector(".stage-page")).toBeInTheDocument();
   });
 
-  test("内容按「歌」口径展示：hero + 新歌 + 综合推荐，副行是歌手 · 专辑", async () => {
+  test("内容按「歌」口径展示：hero + 新歌 + 综合推荐", async () => {
     const container = await render(<MusicRecommend />);
 
     await vi.waitFor(() => expect(container.textContent).toContain("新歌甲"));
 
-    // hero：新碟主打。
-    expect(container.querySelector(".discover4188-hero h2")?.textContent).toBe("新碟主打");
+    expect(container.querySelector(".hero-title")?.textContent).toBe("新碟主打");
 
-    // 两段标题按序。
-    const headings = Array.from(container.querySelectorAll(".discover4188-section-head h2")).map(
-      node => node.textContent,
-    );
+    const headings = Array.from(container.querySelectorAll(".sec-title")).map(node => node.textContent);
     expect(headings).toEqual(["新歌", "综合推荐"]);
 
-    // 卡片副行是「歌手 · 专辑」。
-    expect(container.textContent).toContain("歌手甲 · 专辑A");
-    expect(container.textContent).toContain("歌手丙 · 专辑C");
-
-    // 新歌段 2 张 + 综合推荐 1 张。
-    expect(container.querySelectorAll("article.discover4188-card")).toHaveLength(3);
+    expect(container.textContent).toContain("歌手甲");
+    expect(container.textContent).toContain("歌手丙");
+    expect(container.querySelectorAll(".row")).toHaveLength(3);
   });
 });

@@ -110,6 +110,8 @@ interface Action {
   toggleMute: () => void;
   setVolume: (volume: number) => void; // 0-1
   togglePlayMode: () => void;
+  /** 直接切到某个播放模式（舞台模式菜单用，避免连续 toggle）。 */
+  setPlayMode: (mode: PlayMode) => void;
   setRate: (rate: number) => void; // 0.5-2.0
   seek: (s: number) => void;
   setShouldKeepPagesOrderInRandomPlayMode: (shouldKeep: boolean) => void;
@@ -522,6 +524,14 @@ export const usePlayList = create<State & Action>()(
           }
           set(state => {
             state.playMode = nextPlayMode;
+          });
+        },
+        setPlayMode: mode => {
+          if (audio) {
+            audio.loop = mode === PlayMode.Single;
+          }
+          set(state => {
+            state.playMode = mode;
           });
         },
         setRate: rate => {

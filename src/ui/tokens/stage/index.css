@@ -1,0 +1,8 @@
+/**
+ * 「场灯」令牌入口。
+ *
+ * 引入顺序是契约：原始色板 → 几何 / 排版 / 动效。
+ * 本层不覆盖旧 C+ 与 4188 变量；只有 `.lili-theme-stage` 作用域下的元素可见。
+ */
+@import "./palette.css";
+@import "./geometry.css";

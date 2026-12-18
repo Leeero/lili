@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
-import { addToast, Spinner } from "@heroui/react";
+import { addToast } from "@heroui/react";
 
 import { CollectionType } from "@/common/constants/collection";
-import VirtualGridPageList from "@/components/virtual-grid-page-list";
+import { hueFromString } from "@/features/stage/hue";
 import { getSpaceSeasonsSeriesList } from "@/service/space-seasons-series-list";
-
-import GridCard from "../grid-card";
+import { StageCover } from "@/ui/stage/cover";
+import { StageSkeleton, StageState } from "@/ui/stage/display";
+import { StageButton } from "@/ui/stage/primitives";
 
 interface VideoSeriesItem {
   id: number;
@@ -18,12 +19,8 @@ interface VideoSeriesItem {
   type: CollectionType;
 }
 
-interface Props {
-  getScrollElement: () => HTMLElement | null;
-}
-
 /** 个人空间视频合集和系列 */
-const VideoSeries = ({ getScrollElement }: Props) => {
+const VideoSeries = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
@@ -109,33 +106,48 @@ const VideoSeries = ({ getScrollElement }: Props) => {
   }, [retryInitial]);
 
   if (initialLoading) {
-    return (
-      <div className="flex h-[280px] items-center justify-center">
-        <Spinner label="加载中" />
-      </div>
-    );
+    return <StageSkeleton kind="tiles" />;
+  }
+
+  if (!list.length) {
+    return <StageState kind="empty" icon="library" title="暂无合集或系列" desc="这位创作者还没有创建合集或系列。" />;
   }
 
   return (
-    <VirtualGridPageList
-      items={list}
-      loading={loadingMore}
-      hasMore={hasMore}
-      onLoadMore={loadMore}
-      getScrollElement={getScrollElement}
-      rowHeight={250}
-      itemKey="id"
-      renderItem={item => (
-        <GridCard
-          title={item?.title}
-          cover={item?.cover}
-          type={item.type}
-          createTime={item.ctime}
-          mediaCount={item.total}
-          onPress={() => navigate(`/collection/${item.id}?type=${item.type}`)}
-        />
+    <>
+      <div className="tiles">
+        {list.map(item => (
+          <div
+            className="tile"
+            key={item.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate(`/collection/${item.id}?type=${item.type}`)}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                navigate(`/collection/${item.id}?type=${item.type}`);
+              }
+            }}
+          >
+            <div className="tile-cover">
+              <StageCover src={item.cover} alt={item.title} hue={hueFromString(String(item.id))} seed={item.id % 4} />
+            </div>
+            <div className="tile-title">{item.title}</div>
+            <div className="tile-sub">
+              {item.type === CollectionType.VideoCollections ? "合集" : "系列"} · {item.total} 个
+            </div>
+          </div>
+        ))}
+      </div>
+      {hasMore && (
+        <div className="load-more">
+          <StageButton disabled={loadingMore} onClick={() => void loadMore()}>
+            {loadingMore ? "加载中…" : "加载更多"}
+          </StageButton>
+        </div>
       )}
-    />
+    </>
   );
 };
 

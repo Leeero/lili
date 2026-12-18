@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useNavigate } from "react-router";
 
 import { usePlayList } from "@/store/play-list";
+import { useStageUi } from "@/store/stage-ui";
 
 interface PlayerActionDependencies {
   togglePlay: () => void;
@@ -52,7 +53,7 @@ export const usePlayerActions = () => {
         clearQueue,
         togglePlayMode,
         openQueue: () => navigate("/queue"),
-        openNowPlaying: () => navigate("/now-playing"),
+        openNowPlaying: () => useStageUi.getState().setLights("dark"),
       }),
     [clearQueue, next, playQueueItem, previous, removeQueueItem, seek, navigate, togglePlay, togglePlayMode],
   );
