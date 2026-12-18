@@ -29,3 +29,7 @@
 - 阶段 1：已完成。令牌真值见 [`phase1/tokens.json`](./phase1/tokens.json)，状态规则见 [`phase1/component-state-contract.md`](./phase1/component-state-contract.md)。
 - 阶段 2：已完成。壳层实现、视觉证据与 QA 结果见 [`phase2/README.md`](./phase2/README.md) 和 [`phase2/design-qa.md`](./phase2/design-qa.md)。
 - 阶段 3：已完成。通用组件、八态合同、测试与 QA 结果见 [`phase3/README.md`](./phase3/README.md) 和 [`phase3/design-qa.md`](./phase3/design-qa.md)。
+
+## 视觉稿
+
+- [`mockups/settings-page/`](./mockups/settings-page/README.md)：设置页重做期间的静态视觉稿（`index.html` + 1440/390 宽导出图）。仅作参照，色值与几何不得直接带进组件；实现必须消费 `--lili-4188-*` 令牌，冲突时以实现为准。

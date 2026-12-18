@@ -115,6 +115,8 @@ tools/design-fidelity/.venv
 
 # 智能体工作区（本地记忆与技能，与 .trae 同类）
 .workbuddy/
+# 本机 agent 工具配置（Claude Code 的 launch / 权限白名单）
+.claude/
 # pnpm 本地缓存目录（不应入库）
 .pnpm-store/
 
