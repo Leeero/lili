@@ -1047,9 +1047,15 @@
 
 /* 计数旁的「恢复」是行内动作：11px 灰字里只靠悬停变色太弱，加下划线点明可点。 */
 .lili-theme-stage .lib-hidden-note .link {
-  /* 11px 行高的点击区只有 17px，用负外边距撑到 ~25px 而不改变排版。 */
-  margin: -4px -2px;
-  padding: 4px 2px;
+  /*
+   * 点击区要够高，但**不能靠行内 padding 撑**：行内元素的 padding 不进行盒，
+   * 会溢出 `<p>` 的内容盒，进而把 `.lib-rail` 的 scrollHeight 顶高 4px ——
+   * 内容明明装得下，左栏右侧却冒出一条滚动条。改成 inline-flex 让高度参与行盒。
+   */
+  display: inline-flex;
+  min-height: 24px;
+  align-items: center;
+  padding: 0 2px;
   text-decoration: underline;
   text-underline-offset: 2px;
 }

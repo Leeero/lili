@@ -263,6 +263,11 @@
 }
 
 .lili-theme-stage .seg button {
+  /* 和 `.btn` 一样走 flex：项里放的是 18px 的 `.ic`，行盒默认把图标顶在按钮上沿
+   *（26px 高的项里上 1.2px、下 6.8px），三个视图图标看着没垂直居中。 */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 26px;
   padding: 0 12px;
   border-radius: 7px;
