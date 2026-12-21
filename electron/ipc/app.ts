@@ -4,7 +4,8 @@ import log from "electron-log";
 
 import { handleTrustedIpc } from "../security/ipc";
 import { parseProxySettings } from "../security/validation";
-import { autoUpdater } from "../updater";
+import { autoUpdater, getDownloadedFile } from "../updater";
+import { installMacUpdate } from "../updater/install-mac";
 import { channel } from "./channel";
 
 export const applyProxySettings = async (proxySettings?: ProxySettings) => {
@@ -71,8 +72,30 @@ export function registerAppHandlers() {
     await autoUpdater.downloadUpdate();
   });
 
-  handleTrustedIpc(channel.app.quitAndInstall, async () => {
-    return autoUpdater.quitAndInstall();
+  handleTrustedIpc(channel.app.quitAndInstall, async (): Promise<InstallAppUpdateResult> => {
+    // Windows / AppImage 走 electron-updater 自带的 Squirrel 安装。
+    if (process.platform !== "darwin") {
+      autoUpdater.quitAndInstall();
+      return { ok: true };
+    }
+
+    // macOS 是 ad-hoc 签名，Squirrel.Mac 装不了，自己解压覆盖再重启。
+    const zipPath = getDownloadedFile();
+    if (!zipPath) {
+      return { ok: false, error: "没有可用的更新包，请重新检查更新" };
+    }
+
+    try {
+      await installMacUpdate(zipPath);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      log.error("[updater] macOS 安装更新失败：", error);
+      return { ok: false, error: message };
+    }
+
+    app.relaunch();
+    app.exit(0);
+    return { ok: true };
   });
 
   handleTrustedIpc(channel.app.isDev, async () => {

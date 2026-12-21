@@ -114,7 +114,9 @@ const api: ElectronAPI = {
   // 检查是否支持自动更新
   isSupportAutoUpdate: () => {
     const platform = process.platform;
-    if (platform === "darwin") return false;
+    // macOS 由主进程手动解压覆盖安装（见 electron/updater/install-mac.ts），
+    // 不再退化成“打开缓存目录里的 zip 让用户自己拖”。
+    if (platform === "darwin") return true;
     if (platform === "win32") {
       const isPortable = Boolean(process.env.PORTABLE_EXECUTABLE_DIR || process.env.PORTABLE_EXECUTABLE_FILE);
       return !isPortable;

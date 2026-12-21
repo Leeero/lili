@@ -31,3 +31,10 @@ interface DownloadAppMessage {
   downloadInfo?: DownloadInfo;
   error?: string;
 }
+
+interface InstallAppUpdateResult {
+  /** 是否已成功替换安装包（成功时进程会立即重启，通常收不到该结果） */
+  ok: boolean;
+  /** 失败原因，直接展示给用户 */
+  error?: string;
+}

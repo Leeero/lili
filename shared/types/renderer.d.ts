@@ -79,7 +79,7 @@ declare global {
     /** 监听应用更新下载进度 */
     onDownloadAppProgress: (cb: (payload: DownloadAppMessage) => void) => VoidFunction;
     /** 安装更新 */
-    quitAndInstall: () => Promise<void>;
+    quitAndInstall: () => Promise<InstallAppUpdateResult>;
     /** 切换 mini/主窗口 */
     toggleMiniPlayer: () => Promise<void>;
     /** 最小化窗口 */

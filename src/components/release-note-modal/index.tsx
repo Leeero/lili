@@ -33,6 +33,24 @@ const ReleaseNoteModal = () => {
     }
   };
 
+  const install = async () => {
+    if (!window.electron.isSupportAutoUpdate()) {
+      window.electron.showFileInFolder(info?.filePath ?? "");
+      return;
+    }
+
+    try {
+      const result = await window.electron.quitAndInstall();
+      if (!result.ok) {
+        setStatus("error");
+        setError(result.error ?? "安装失败");
+      }
+    } catch (reason) {
+      setStatus("error");
+      setError(reason instanceof Error ? reason.message : String(reason));
+    }
+  };
+
   useEffect(() => {
     return window.electron.onDownloadAppProgress(next => {
       setStatus(next.status);
@@ -58,14 +76,7 @@ const ReleaseNoteModal = () => {
             稍后
           </StageButton>
           {downloaded ? (
-            <StageButton
-              variant="lamp"
-              onClick={() =>
-                window.electron.isSupportAutoUpdate()
-                  ? window.electron.quitAndInstall()
-                  : void window.electron.showFileInFolder(info?.filePath ?? "")
-              }
-            >
+            <StageButton variant="lamp" onClick={() => void install()}>
               {window.electron.isSupportAutoUpdate() ? "退出并安装更新" : "打开安装包文件夹"}
             </StageButton>
           ) : (
