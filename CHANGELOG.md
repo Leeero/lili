@@ -10,6 +10,75 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.6
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.5...v2.0.6)
+
+### 🚀 新功能
+
+- **ui:** 落地场灯 stage 令牌与基础组件 ([ca9c770](https://github.com/Leeero/lili/commit/ca9c770))
+- **ui:** 接入场灯壳层与常驻舞台 ([52e74d7](https://github.com/Leeero/lili/commit/52e74d7))
+- **ui:** 迁移页面 A 组到场灯样式 ([3ad6f62](https://github.com/Leeero/lili/commit/3ad6f62))
+- **ui:** 迁移页面 B 组到场灯样式 ([0a0a4bd](https://github.com/Leeero/lili/commit/0a0a4bd))
+- **ui:** 迁移页面 C 组壳层与全局弹层 ([a0c2478](https://github.com/Leeero/lili/commit/a0c2478))
+- **ui:** 迁移关注、动态与创作者内容页签 ([ef3a745](https://github.com/Leeero/lili/commit/ef3a745))
+- **ui:** 收口设置控件与分组弹窗 ([b658211](https://github.com/Leeero/lili/commit/b658211))
+- **ui:** 迁移独立窗口与窄窗灯光 ([8bfd341](https://github.com/Leeero/lili/commit/8bfd341))
+- **design:** V1.2 提亮 paper-3 并补齐顶栏逐页元素 ([c2ec85e](https://github.com/Leeero/lili/commit/c2ec85e))
+- **design:** 落地夹具态验收并修复内容偏差 ([fc1d16c](https://github.com/Leeero/lili/commit/fc1d16c))
+- **design:** 补齐登录失效态与曲目空态 ([2d83c3e](https://github.com/Leeero/lili/commit/2d83c3e))
+- **library:** 我的音乐改成左栏播放列表 + 右栏内容 ([ba3e17a](https://github.com/Leeero/lili/commit/ba3e17a))
+
+### 🩹 修复问题
+
+- **playlist:** 列表失败时保留页头并显示错误块 ([ab2cc6d](https://github.com/Leeero/lili/commit/ab2cc6d))
+- **stage:** 瓦片封面改 16:9，下拉菜单贴锚点定位 ([5a6e19a](https://github.com/Leeero/lili/commit/5a6e19a))
+- **download:** 修正取流 cid 与会员质量判定，恢复下载 ([fe1eea1](https://github.com/Leeero/lili/commit/fe1eea1))
+- **stage:** 暗场视频模式的独占、切换与占位文案 ([5992877](https://github.com/Leeero/lili/commit/5992877))
+- **stage:** 浮层贴窗口下沿时不再被裁掉 ([8d496eb](https://github.com/Leeero/lili/commit/8d496eb))
+- **tray:** 菜单窗口四周不再留一圈半透明底色 ([b0c3980](https://github.com/Leeero/lili/commit/b0c3980))
+- **tray:** 菜单项 hover 高亮与文字不再贴边 ([b6bfd68](https://github.com/Leeero/lili/commit/b6bfd68))
+- **library:** 消掉左栏多余滚动条并让视图分段图标垂直居中 ([f0d22e1](https://github.com/Leeero/lili/commit/f0d22e1))
+
+### 💅 Refactors
+
+- **copy:** 精简非必需提示文案，收敛未登录提示 ([be23ffc](https://github.com/Leeero/lili/commit/be23ffc))
+
+### 📖 Documentation
+
+- **design:** 「场灯」交互与视觉重构方案及可运行原型 ([5391a36](https://github.com/Leeero/lili/commit/5391a36))
+- **design:** 完成场灯 S0 规格与保真闸门 ([81f06b1](https://github.com/Leeero/lili/commit/81f06b1))
+- **design:** 整理 S8 逐屏签字表 ([3487209](https://github.com/Leeero/lili/commit/3487209))
+- **design:** 单列原型超出功能边界的元素 ([b3d6a7a](https://github.com/Leeero/lili/commit/b3d6a7a))
+- **design:** 补齐 S8 手工回归清单与项目状态 ([0ddfd0c](https://github.com/Leeero/lili/commit/0ddfd0c))
+- **readme:** 重写 README 并按当前界面重截截图 ([46bd3bd](https://github.com/Leeero/lili/commit/46bd3bd))
+
+### 🏡 Chore
+
+- **ui:** 下线旧壳层、旧页面与旧设计夹具 ([c45ae6a](https://github.com/Leeero/lili/commit/c45ae6a))
+- 合并 refactor/stage-lights 到 master ([a048095](https://github.com/Leeero/lili/commit/a048095))
+- **repo:** 归档设置页视觉稿并忽略本机 agent 配置 ([3224ae5](https://github.com/Leeero/lili/commit/3224ae5))
+- 合并 refactor/stage-lights 到 master ([e822c36](https://github.com/Leeero/lili/commit/e822c36))
+
+### ✅ Tests
+
+- **design:** 完成 S8 路由与可访问性审计 ([a308116](https://github.com/Leeero/lili/commit/a308116))
+- **design:** 收口 S8 设置与登录视觉缺口 ([488b371](https://github.com/Leeero/lili/commit/488b371))
+- **design:** 完成 S8 登录控件与壳层探针 ([31dc9e6](https://github.com/Leeero/lili/commit/31dc9e6))
+- **design:** 完善 S8 壳层探针与全量测试门禁 ([212511a](https://github.com/Leeero/lili/commit/212511a))
+- **design:** 落地 S8 抗锯齿例外与壳层带比对 ([c22b5b8](https://github.com/Leeero/lili/commit/c22b5b8))
+- **design:** 补齐 S8 内容区与舞台几何比对 ([852deb6](https://github.com/Leeero/lili/commit/852deb6))
+- **design:** 落地 S8 交互回归探针 ([a561d1c](https://github.com/Leeero/lili/commit/a561d1c))
+- **design:** 扩展 S8 交互回归到设置页签 ([72f3392](https://github.com/Leeero/lili/commit/72f3392))
+- **design:** 补齐 S8 键盘与焦点可见性探针 ([5d50cb4](https://github.com/Leeero/lili/commit/5d50cb4))
+- **design:** 扩展 S8 键盘遍历至全部路由 ([87decc4](https://github.com/Leeero/lili/commit/87decc4))
+- **design:** 补齐 S8 运行时对比度探针 ([a43a964](https://github.com/Leeero/lili/commit/a43a964))
+- **design:** 串起 S8 一键实现侧门禁 ([6eeef90](https://github.com/Leeero/lili/commit/6eeef90))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.5
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.4...v2.0.5)
