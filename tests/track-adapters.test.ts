@@ -44,15 +44,18 @@ describe("track adapters", () => {
       "rank-1",
     );
 
-    // 展示是「歌」：歌名 / 歌手 / 专辑 / 音乐封面；播放源是 related_archive 的 bvid/aid/cid。
+    // 展示是「歌」：歌名 / 歌手 / 专辑 / 音乐封面；播放源是 related_archive 的 bvid/aid。
+    // cid 一律不取清单里的值：榜单的 related_archive.cid 实际填的是 aid，播放与下载
+    // 都按 bvid 重新取真实 cid（见 src/adapters/track/recommendation.ts 的同名说明）。
     expect(track).toMatchObject({
       id: "bilibili-video:BVNEW",
       title: "I Met A Boy",
       album: "Confessions",
       cover: "https://i0.hdslb.com/music-cover.jpg",
       creator: { name: "Mimi Webb" },
-      sourceRef: { aid: "20", bvid: "BVNEW", cid: "new-cid" },
+      sourceRef: { aid: "20", bvid: "BVNEW" },
     });
+    expect(track.sourceRef.cid).toBeUndefined();
   });
 
   test("榜单项没有歌名/封面时回落到关联稿件", () => {
