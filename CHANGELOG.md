@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.7
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.6...v2.0.7)
+
+### 🩹 修复问题
+
+- **updater:** MacOS 走原地解压安装，并清理失效的差分基线 ([48af8b6](https://github.com/Leeero/lili/commit/48af8b6))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.6
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.5...v2.0.6)
