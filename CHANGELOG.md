@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.8
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.7...v2.0.8)
+
+### 🩹 修复问题
+
+- **search:** 补齐 StageSelect 导入修复搜索页渲染报错 ([432ee8f](https://github.com/Leeero/lili/commit/432ee8f))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.7
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.6...v2.0.7)
