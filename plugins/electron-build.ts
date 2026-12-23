@@ -17,7 +17,9 @@ export async function buildElectron() {
       buildVersion: pkg.version,
       asar: true,
       electronCompile: false,
-      compression: "maximum",
+      // 发版耗时大头是 zip 的 7za 最高级别压缩（mac Intel runner 上约 18–21 分钟/次）；
+      // normal 保留压缩率与 blockmap 增量更新，体积略增但构建时间降一个数量级。
+      compression: "normal",
       removePackageScripts: true,
       removePackageKeywords: true,
       npmRebuild: false,
