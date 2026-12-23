@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.9
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.8...v2.0.9)
+
+### 📦 Build
+
+- **release:** 降低打包压缩级别并将测试移出三平台构建 ([bd76ffb](https://github.com/Leeero/lili/commit/bd76ffb))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.8
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.7...v2.0.8)
