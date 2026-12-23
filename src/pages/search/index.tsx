@@ -23,7 +23,7 @@ import { StageAvatar } from "@/ui/stage/cover";
 import { StagePageHead, StageSkeleton, StageState } from "@/ui/stage/display";
 import { formatCount } from "@/ui/stage/format";
 import { StageIcon } from "@/ui/stage/icons";
-import { StageButton, StageChip, StageSegmented, StageTag, StageTabs } from "@/ui/stage/primitives";
+import { StageButton, StageChip, StageSegmented, StageSelect, StageTag, StageTabs } from "@/ui/stage/primitives";
 
 import type { SortOrder } from "./search-sort";
 
