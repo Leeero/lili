@@ -37,7 +37,16 @@ export const StageSearch = () => {
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
 
-  useClickAway(() => setOpen(false), rootRef);
+  useClickAway(event => {
+    // 删除 / 清除全部会让被点按钮在 click 冒泡到 document 前就随列表卸载。
+    // ahooks 用 root.contains(event.target) 判内外，target 脱离 DOM 后会被
+    // 误判成点了外部而收起下拉；此时输入框仍保持焦点（mousedown 已
+    // preventDefault），再点输入框不会重新触发 focus，下拉就再也唤不出。
+    // 改用事件派发时确定的 composedPath 判断是否仍来自搜索区域。
+    const root = rootRef.current;
+    if (root && event.composedPath().includes(root)) return;
+    setOpen(false);
+  }, rootRef);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
