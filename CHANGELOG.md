@@ -10,6 +10,18 @@
 > `com.biu.wood3n` 之间不存在自动升级路径，因此版本号不延续旧线反而更准确）。
 > 新条目由 `changelogen` 追加在本注释上方。
 
+## v2.0.10
+
+[compare changes](https://github.com/Leeero/lili/compare/v2.0.9...v2.0.10)
+
+### 🩹 修复问题
+
+- **download:** 合并增量任务更新，避免下载管理页崩溃 ([cee36e1](https://github.com/Leeero/lili/commit/cee36e1))
+
+### ❤️ Contributors
+
+- Lero ([@Leeero](https://github.com/Leeero))
+
 ## v2.0.9
 
 [compare changes](https://github.com/Leeero/lili/compare/v2.0.8...v2.0.9)
