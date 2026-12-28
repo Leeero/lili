@@ -16,7 +16,7 @@ export class DownloadQueue {
   private taskMap: Map<string, DownloadCore>;
   private controllerMap: Map<string, AbortController>;
   private getMainWindow: () => BrowserWindow | null;
-  private pendingUpdates: Map<string, MediaDownloadTask>;
+  private pendingUpdates: Map<string, MediaDownloadTaskUpdate>;
   private flushUpdates: () => void;
 
   constructor(getMainWindow: () => BrowserWindow | null) {
@@ -37,11 +37,12 @@ export class DownloadQueue {
     this.restoreQueue();
   }
 
-  private broadcast({ type, data }: Partial<MediaDownloadBroadcastPayload>) {
+  private broadcast(payload: { type: "full" } | { type: "update"; data: MediaDownloadTaskUpdate[] }) {
     const window = this.getMainWindow();
     if (window) {
-      const payload = type === "full" ? { type: "full", data: this.getTaskList() } : { type: "update", data };
-      window.webContents.send(channel.download.sync, payload);
+      const message: MediaDownloadBroadcastPayload =
+        payload.type === "full" ? { type: "full", data: this.getTaskList() } : payload;
+      window.webContents.send(channel.download.sync, message);
     }
   }
 

@@ -57,4 +57,39 @@ describe("下载管理舞台页", () => {
     expect(container.querySelectorAll(".tab")).toHaveLength(3);
     expect(container.textContent).toContain("打开下载目录");
   });
+
+  test("下载中的增量更新只合并运行时字段，不丢失标题与类型", async () => {
+    let listener: ((payload: MediaDownloadBroadcastPayload) => void) | undefined;
+    g.window.electron.getMediaDownloadTaskList = vi.fn(async () => [
+      {
+        id: "task-1",
+        outputFileType: "audio",
+        title: "测试曲目",
+        status: "waiting",
+        downloadProgress: 0,
+        createdTime: 1766900000000,
+      } satisfies MediaDownloadTask,
+    ]);
+    g.window.electron.syncMediaDownloadTaskList = vi.fn(
+      (callback: (payload: MediaDownloadBroadcastPayload) => void) => {
+        listener = callback;
+        return () => undefined;
+      },
+    );
+
+    const container = await render();
+    await vi.waitFor(() => expect(container.textContent).toContain("测试曲目"));
+
+    await act(async () => {
+      listener?.({
+        type: "update",
+        data: [{ id: "task-1", status: "downloading", downloadProgress: 42 }],
+      });
+    });
+
+    expect(container.textContent).toContain("测试曲目");
+    expect(container.textContent).toContain("下载中");
+    expect(container.textContent).toContain("42%");
+    expect(container.textContent).toContain("音频");
+  });
 });

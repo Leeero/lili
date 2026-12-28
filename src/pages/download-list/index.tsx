@@ -72,9 +72,16 @@ const DownloadList = () => {
   useEffect(() => {
     void load();
     return window.electron.syncMediaDownloadTaskList(payload => {
-      if (payload?.type === "full") setTasks(payload.data as MediaDownloadTask[]);
+      if (payload?.type === "full") setTasks(payload.data);
       if (payload?.type === "update") {
-        setTasks(previous => previous.map(task => payload.data.find(item => item.id === task.id) ?? task));
+        // 增量更新只带状态/进度等运行时字段，必须合并进已有任务；
+        // 整条替换会丢掉 title、outputFileType 等静态字段，页面随即读 title 崩溃。
+        setTasks(previous =>
+          previous.map(task => {
+            const update = payload.data.find(item => item.id === task.id);
+            return update ? { ...task, ...update } : task;
+          }),
+        );
       }
     });
   }, [load]);

@@ -55,7 +55,9 @@ interface MediaDownloadTask extends MediaDownloadInfo {
   error?: string;
 }
 
-interface MediaDownloadBroadcastPayload {
-  type: "full" | "update";
-  data: MediaDownloadTask[];
-}
+/** 下载中的增量更新：只带运行时字段，不重复携带标题、类型等静态信息。 */
+type MediaDownloadTaskUpdate = Pick<MediaDownloadTask, "id"> & Partial<Omit<MediaDownloadTask, "id">>;
+
+type MediaDownloadBroadcastPayload =
+  | { type: "full"; data: MediaDownloadTask[] }
+  | { type: "update"; data: MediaDownloadTaskUpdate[] };
